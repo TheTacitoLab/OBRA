@@ -58,7 +58,7 @@ components/
 content/
   site.ts                Nav, audiences, products, services, form options
   home.ts                Homepage copy, section by section
-  about.ts               About page copy and figurine photography (Rob, Q,
+  about.ts               About page copy and figurine photography (Rob, Kam,
                          Brad; the team banner is #how-we-work)
   homeMedia.ts           Homepage photography: files, labels, links, alt
                          text, crops and collage slots
@@ -241,8 +241,8 @@ off-white alternate; lime and lilac carry the call-outs.
   photograph-first on phones, then Why we created madebyobra and a short
   close. The group photograph closes the page, uncropped, once its
   filename is confirmed (`closing.photo`, GROUP_PHOTO_TO_CONFIRM). Who is
-  who comes from the brief and the files, never from faces; Q's
-  photograph is the file the brief names for him.
+  who comes from the brief and the files, never from faces: the three
+  "MBO Figures" files are Brad, Rob (1) and Kam (2).
 - **Calls to action**: on the homepage and About, every call to action is
   a plain text link with an arrow (`ArrowLink strong`); the desktop
   header's Get in touch is the one boxed button. The phone and tablet

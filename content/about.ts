@@ -1,5 +1,3 @@
-import { v3 } from "@/lib/media";
-
 /**
  * The About page, section by section (app/about/page.tsx). Approved copy:
  * edit the words here, not in the page. The page tells one story: who we
@@ -9,14 +7,15 @@ import { v3 } from "@/lib/media";
  * about merchandise. Nothing about ownership, pay, agreements or any other
  * internal business matter belongs on this page.
  *
- * Photography is the figurine set in the V3 Website folder of the public
- * bucket (lib/media.ts). Who is who comes from the brief and the files,
- * never from faces: Rob is Rob.jpg (the cat and the motorcycle helmet),
- * Q is the file the brief names for him (the car key and the football
- * shirts), Brad is brad.png (the cap, the bat and the iPad). Every
- * photograph is shown whole (no crop): `width` and `height` are the
- * file's own. scripts/check-media.mjs confirms each file resolves: run
- * `npm run check:media` after any change.
+ * Photography is the figurine set at the top of the madebyobra folder in
+ * the public bucket (lib/media.ts). Who is who comes from the brief and
+ * the files, never from faces: "MBO Figures.png" is Brad (the cap, the
+ * bat and the iPad), "MBO Figures (1).png" is Rob (the cat and the
+ * motorcycle helmet) and "MBO Figures (2).png" is Kam (the car key and
+ * the football shirts). Every photograph is shown whole (no crop):
+ * `width` and `height` are the file's own. scripts/check-media.mjs
+ * confirms each file resolves: run `npm run check:media` after any
+ * change.
  */
 
 export const aboutMeta = {
@@ -29,8 +28,8 @@ export const aboutMeta = {
 
 export type TeamPhoto = { file: string; width: number; height: number; alt: string };
 
-/** The figurine portraits: 2:3, the whole figure on its plinth. */
-const figurine = { width: 1024, height: 1536 };
+/** The figurine portraits: square, the whole figure on its plinth. */
+const figurine = { width: 1080, height: 1080 };
 
 export const aboutHero = {
   title: "About madebyobra.",
@@ -67,35 +66,35 @@ export type Person = {
 export const people: Person[] = [
   {
     name: "Rob",
-    role: "Co-founder / Commercial Director",
+    role: "Co-founder / Managing Director",
     paragraphs: [
-      "Rob leads the commercial side of madebyobra, working with clients from the first conversation through to the final brief.",
+      "Rob is the managing director of madebyobra, working with clients from the first conversation through to delivery.",
       "He is responsible for understanding what the project needs to achieve, who the product is for, how the collection should work commercially and making sure the creative and manufacturing teams are solving the right problem.",
+      "He also looks after the client experience. Merchandise projects have a habit of creating headaches and his job is to take them away, keeping every project clear, organised and on track so clients do not have to chase it.",
       "His role is to keep the original idea clear all the way through the process.",
       "Not just get something made.",
     ],
     closing: "Get the right thing made.",
     photo: {
-      file: v3("Rob.jpg"),
+      file: "MBO Figures (1).png",
       ...figurine,
       alt: "Rob as a figurine on a grass plinth, holding a black and white cat and an open-face motorcycle helmet",
     },
   },
   {
-    name: "Q",
+    name: "Kam",
     role: "Co-founder / Operations Director",
     paragraphs: [
-      "Q leads manufacturing, sourcing and production.",
+      "Kam leads manufacturing, sourcing and production.",
       "He works directly with our factory network on materials, construction, costing, feasibility, quality control and delivery.",
       "His experience means design decisions are considered alongside how the product will actually be made, rather than discovering problems after the artwork has been signed off.",
       "That matters because a good product is not just a good visual.",
     ],
     closing: "It has to feel right in your hands too.",
     photo: {
-      // The file the brief names for Q, exactly as stored.
-      file: v3("file_00000000bc08821087dc3bb02f4180f1.jpg"),
+      file: "MBO Figures (2).png",
       ...figurine,
-      alt: "Q as a figurine on a grass plinth, holding out a car key with a stack of football shirts over his other arm",
+      alt: "Kam as a figurine on a grass plinth in a cap, holding out a car key with a stack of football shirts over his other arm",
     },
   },
   {
@@ -110,10 +109,9 @@ export const people: Person[] = [
     ],
     closing: "That distinction is central to how we work.",
     photo: {
-      // The file is named in lower case, unlike the others.
-      file: v3("brad.png"),
+      file: "MBO Figures.png",
       ...figurine,
-      alt: "Brad as a figurine on a grass plinth in a cap, with a bat on his shoulder and an iPad and pencil under his arm",
+      alt: "Brad as a figurine on a grass plinth in a cap, with a bat on his shoulder and an iPad and pencil in his hand",
     },
   },
 ];
@@ -132,8 +130,8 @@ export const why = {
 export const closing = {
   line: "Original merchandise for agencies, festivals, events, artists and brands.",
   /**
-   * GROUP_PHOTO_TO_CONFIRM: the group photograph of Rob, Q and Brad, as a
-   * TeamPhoto (its V3 Website filename exactly as stored, its pixel size
+   * GROUP_PHOTO_TO_CONFIRM: the group photograph of Rob, Kam and Brad, as a
+   * TeamPhoto (its filename in the bucket exactly as stored, its pixel size
    * and alt text), once the filename is confirmed. Shown whole above the
    * closing line; left null, the page closes on the line alone.
    */
