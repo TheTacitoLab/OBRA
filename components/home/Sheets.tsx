@@ -76,7 +76,7 @@ export function Sheets({ children }: { children: ReactNode }) {
       }
     };
 
-    // The tone under the header's midline (the bar is 3.5rem tall, 4.25rem
+    // The tone under the header's midline (the bar is 3.5rem tall, 4.75rem
     // from lg): whatever is painted there, read from the section or footer
     // around the topmost element that is not the header itself. Toned
     // tiles inside a section do not count, or the bar would flicker as

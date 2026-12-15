@@ -287,7 +287,7 @@ off-white alternate; lime and lilac carry the call-outs.
   (`--radius-btn`).
 - **Header** (`components/site/Header.tsx`): from 1024px the menu sits in
   one thin pill outline (`.nav-pill`) between the logo and the round Get
-  in touch button. A lime pill rests behind the current page's link and
+  in touch button, all three 12% over their base sizes (`--header-scale`). A lime pill rests behind the current page's link and
   slides to whichever link is hovered or focused, its label turning navy;
   it stays put under reduced motion. Below 1024px the header is a solid
   bar (the page colour, or navy over a navy section), except at the top of

@@ -1153,10 +1153,16 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     background-color: var(--nav-fg);
     color: var(--nav-bg);
     border: 1px solid var(--nav-fg);
-    min-height: 2.75rem;
-    padding: 0.5rem 1.05rem 0.5rem 1.3rem;
-    gap: 0.75rem;
-    font-size: 0.875rem;
+    min-height: calc(2.75rem * var(--header-scale));
+    padding: calc(0.5rem * var(--header-scale))
+      calc(1.05rem * var(--header-scale)) calc(0.5rem * var(--header-scale))
+      calc(1.3rem * var(--header-scale));
+    gap: calc(0.75rem * var(--header-scale));
+    font-size: calc(0.875rem * var(--header-scale));
+  }
+  .btn-nav .btn__arrow {
+    width: calc(1rem * var(--header-scale));
+    height: calc(1rem * var(--header-scale));
   }
   /* Over navy the header's button is the lime highlight too. */
   html[data-nav="dark"] .btn-nav,
@@ -1299,10 +1305,15 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     justify-content: space-between;
     height: var(--spacing-header);
   }
+  /* From 1024px the logo, the menu and the button are 12% larger than
+     their base sizes (--header-scale), in a bar deepened to suit. */
+  .site-header {
+    --header-scale: 1.12;
+  }
   @media (min-width: 1024px) {
     .site-header__bar {
       position: relative;
-      height: 4.25rem;
+      height: 4.75rem;
     }
     /* The menu sits in the middle of the bar, the logo and the button at
        its ends. */
@@ -1322,8 +1333,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .nav-pill {
     display: flex;
     align-items: center;
-    height: 2.75rem;
-    padding: 0.25rem;
+    height: calc(2.75rem * var(--header-scale));
+    padding: calc(0.25rem * var(--header-scale));
     border: 1px solid currentColor;
     border-radius: var(--radius-btn);
     isolation: isolate;
@@ -1331,12 +1342,12 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .nav-pill > ul {
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: calc(0.125rem * var(--header-scale));
   }
   .nav-pill__fill {
     position: absolute;
-    top: 0.25rem;
-    bottom: 0.25rem;
+    top: calc(0.25rem * var(--header-scale));
+    bottom: calc(0.25rem * var(--header-scale));
     left: 0;
     z-index: -1;
     width: var(--pill-w, 0px);
@@ -1359,11 +1370,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .nav-pill__link {
     display: inline-flex;
     align-items: center;
-    height: 2.25rem;
-    padding-inline: 1.125rem;
+    height: calc(2.25rem * var(--header-scale));
+    padding-inline: calc(1.125rem * var(--header-scale));
     border-radius: var(--radius-btn);
     font-weight: 500;
-    font-size: 0.875rem;
+    font-size: calc(0.875rem * var(--header-scale));
     line-height: 1;
     letter-spacing: -0.005em;
     white-space: nowrap;
