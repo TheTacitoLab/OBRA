@@ -247,11 +247,13 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      the left, on a hero that is exactly the first screen, with a quiet
      film behind (.hero-video). "MADE" stands on the lime block. A small
      line and an arrow (.hero-sub) sit beside it.
-     From 768px: three lines at one size, set so "WHERE GREAT" (6.598em of
-     ink at weight 900, -0.045em) spans the column on tablets and nine
-     tenths of it from 1024px, less only where the screen is too short for
-     three lines of it. The block is the site's own (.mark), proud of the
-     column on the left.
+     Tablets, 768 to 1023px: three lines at one size, set so "WHERE GREAT"
+     (6.598em of ink at weight 900, -0.045em) spans the column, less only
+     where the screen is too short for three lines of it. The block is the
+     site's own (.mark), proud of the column on the left.
+     Desktop, from 1024px: an editorial lockup in the middle of the first
+     screen, all three lines the same width ("MADE" far larger, on a
+     block), the small line to the right on the block's foot.
      Phones: four lines, each fitted to the full width and laid out as its
      capitals alone (0.7em) so the gaps are even: "WHERE" 3.348em, "GREAT"
      3.035em, "IDEAS ARE" 4.712em, and "MADE" on a block the full width. */
@@ -305,17 +307,34 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       --lock: min(100cqw, max(20rem, calc((100vh - 16rem) / 0.4456)));
     }
   }
+  /* Desktop: the lockup's width, from the screen's width and height
+     together. No wider than two thirds of the column; no taller than
+     0.78 of the hero's free height (the lockup is 0.6375 as tall as it is
+     wide); and never so wide that it meets the small line beside it.
+     Every line spans the lockup: --a is the first line's size ("WHERE
+     GREAT", 6.598em of ink), --a2 the second's ("IDEAS ARE", 4.706em) and
+     --b is "MADE", set so its block does too (2.667em of ink and a
+     0.12em pad each side). */
   @media (min-width: 1024px) {
+    .sheet--hero {
+      --hero-foot: clamp(2.5rem, 6.5vh, 4.5rem);
+    }
     .hero-title {
-      /* Desktop: nine tenths of the column, or of what fits the screen's
-         height (4.5rem: the hero's bottom padding and a little air). */
-      --lock: calc(
-        0.9 *
-          min(
-            100cqw,
-            max(20rem, calc((100vh - var(--hero-top) - 4.5rem) / 0.4456))
-          )
+      --sub-w: clamp(14rem, 23cqw, 22rem);
+      --sub-gap: clamp(2rem, 4cqw, 4.5rem);
+      --lock: max(
+        20rem,
+        min(
+          66cqw,
+          calc(
+            (100vh - var(--hero-top) - var(--hero-foot)) * 0.78 / 0.6375
+          ),
+          calc(100cqw - var(--sub-w) - var(--sub-gap) - 4.5rem)
+        )
       );
+      --a: calc(var(--lock) / 6.598);
+      --a2: calc(var(--lock) / 4.706);
+      --b: calc(var(--lock) / 2.907);
     }
   }
   .type-hero {
@@ -389,6 +408,48 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       margin-left: -0.047em;
     }
   }
+  /* Desktop: an editorial lockup in the middle of the first screen, every
+     line the same width. "WHERE GREAT", then "IDEAS ARE" larger so it
+     spans the same measure, close beneath it (each laid out as its
+     capitals alone, 0.7em), then "MADE" far larger on a lime block the
+     lockup's full width, its edges on the edges of the type. */
+  @media (min-width: 1024px) {
+    .type-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      row-gap: calc(var(--a) * 0.16);
+      width: var(--lock);
+      font-size: var(--a);
+      line-height: 0.7;
+    }
+    .type-hero__l2 {
+      font-size: var(--a2);
+    }
+    /* A little more room above the block than between the lines. */
+    .type-hero > .type-hero__l3 {
+      margin-top: calc(var(--a) * 0.05 - 0.12em);
+    }
+    /* Each line starts on the block's left edge: "IDEAS" is pulled back
+       by its first letter's side bearing, the block is not. */
+    .type-hero__l2 > span {
+      margin-left: -0.062em;
+    }
+    .type-hero__l3 > span {
+      margin-left: 0;
+    }
+    .type-hero .hero-made {
+      display: flex;
+      align-items: center;
+      width: var(--lock);
+      height: calc(var(--b) * 0.943);
+      margin: 0;
+      /* The pad, less the M's side bearing, so the word sits centred. */
+      padding: 0 0 0 0.06em;
+      background: var(--color-lime);
+      font-size: var(--b);
+    }
+  }
   /* The small line beside the headline, and the arrow on to the pitch.
      Under the headline below 1024px, the arrow at the far end. */
   .hero-sub {
@@ -431,30 +492,35 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       transform: translateY(0.25rem);
     }
   }
-  /* From 1024px: on the right, level with "MADE", its last line on the
-     headline's baseline (0.22em above the headline's foot: the last
-     line's mask, and the room under a capital). */
+  /* Desktop: to the right of the lockup, standing on the foot of the lime
+     block: the last line's baseline and the arrow's tip on the block's
+     bottom edge. A narrow column, so it never reaches the lockup. Its
+     size follows the screen's width and height. */
   @media (min-width: 1024px) {
     .hero-sub {
       position: absolute;
       right: 0;
-      bottom: calc(var(--lock) / 6.598 * 0.22 - 0.36em);
-      gap: clamp(1.5rem, 2.5vw, 2.75rem);
+      bottom: 0;
+      justify-content: flex-end;
+      gap: clamp(1rem, 1.6vw, 1.75rem);
       margin-top: 0;
-      font-size: clamp(1rem, 0.8rem + 0.55vw, 1.375rem);
+      font-size: clamp(1rem, 0.5rem + 0.55vw + 0.45vh, 1.5rem);
     }
     .hero-sub__text {
+      width: var(--sub-w);
       max-width: none;
+      /* The room under the last line's baseline. */
+      margin-bottom: -0.36em;
       font-size: 1em;
-      text-wrap: wrap;
     }
-    .hero-sub__text > .line {
-      display: block;
-      white-space: nowrap;
-    }
-    /* The arrow's tip rests on the same baseline. */
     .hero-sub__arrow {
-      margin: 0 -0.5rem -0.3rem 0;
+      width: 2.25em;
+      height: 2.25em;
+      margin: 0 -0.375em -0.6em 0;
+    }
+    .hero-sub__arrow > svg {
+      width: 1.5em;
+      height: 1.5em;
     }
   }
 

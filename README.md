@@ -106,18 +106,27 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   typeface changes. The footer signs off with the line set enormous and cut
   by the page edge (`.footer-mark`).
 - **Hero headline**: "Where great ideas are made" (`components/home/Hero.tsx`),
-  extra large and to the left on a navy hero that is exactly the first
-  screen, the last word on the lime block. From 768px it is three lines at
-  one size ("Where great" / "ideas are" / "made"), set so the first spans
-  the column on tablets and nine tenths of it from 1024px, less only
-  where the screen is too short for three lines of it. On phones it is four lines, each fitted to the full width ("Where" /
-  "great" / "ideas are" / "made" on a full-width block). Beside it, a
-  small line saying what the studio does (`hero.sub` in
-  `content/home.ts`) and a lime arrow linking on to the pitch: from
-  1024px on the right, its last line on the same baseline as "made";
-  below that, under the headline with the arrow at the far end. The
-  headline's width is `--lock` on `.hero-title`; re-measure the ink
-  widths in `app/globals.css` if the wording changes.
+  to the left on a navy hero that is exactly the first screen, the last
+  word on the lime block, with a small line saying what the studio does
+  (`hero.sub` in `content/home.ts`) and a lime arrow linking on to the
+  pitch. Three layouts, each sized from the headline's width (`--lock` on
+  `.hero-title`):
+  - **Desktop, from 1024px**: an editorial lockup in the middle of the
+    first screen, every line the same width: "Where great", "ideas are"
+    larger and close beneath it, then "made" far larger on a lime block
+    whose edges sit on the edges of the type. The lockup is at most two
+    thirds of the column and 0.78 of the hero's free height, so its type
+    scales with the screen's width and height together and the film
+    stays in view around it. The small line stands to the right in a
+    narrow column, its last baseline and the arrow's tip on the block's
+    bottom edge.
+  - **Tablets, 768 to 1023px**: three lines at one size across the
+    column, the small line and arrow underneath.
+  - **Phones**: four lines, each fitted to the full width ("Where" /
+    "great" / "ideas are" / "made" on a full-width block), the small line
+    and arrow underneath.
+
+  Re-measure the ink widths in `app/globals.css` if the wording changes.
 - **Hero film** (`components/home/HeroVideo.tsx`, `public/media/`): dark,
   navy-graded footage of the work being made, muted and looping behind
   the title. It is kept out of the page's loading: the element has no

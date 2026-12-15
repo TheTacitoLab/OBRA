@@ -9,20 +9,24 @@ import { hero } from "@/content/home";
  * are made", extra large and to the left, the last word on the lime
  * block. What the studio is sits on its own band beneath (Pitch.tsx).
  *
- * From 768px it is three lines at one size, "Where great" / "ideas are" /
- * "made", the first spanning the column. On phones it is four lines, each
- * fitted to the full width: "Where" / "great" / "ideas are" / "made" on a
- * full-width block.
+ * Desktop, from 1024px: an editorial lockup in the middle of the first
+ * screen, to the left, every line the same width: "Where great", then
+ * "ideas are" larger and close beneath it, then "made", far larger, on a
+ * lime block. The small line saying what the studio does and the arrow
+ * on to the pitch stand to the right, on the block's foot. Everything
+ * is sized from the screen's width and height together, so the film
+ * stays in view around it.
  *
- * Beside it, a small line saying what the studio does and an arrow on to
- * the pitch: from 1024px on the right, level with "made"; below that,
- * under the headline.
+ * Tablets, 768 to 1023px: three lines at one size across the column, the
+ * small line and arrow underneath. Phones: four lines, each fitted to
+ * the full width ("Where" / "great" / "ideas are" / "made" on a
+ * full-width block), the small line and arrow underneath.
  */
 export function Hero() {
   return (
     <Sheet id="top" tone="navy" sectionClassName="sheet--hero">
       <HeroVideo />
-      <Container className="relative flex flex-1 flex-col pb-7 pt-[5.75rem] sm:pb-9 sm:pt-28 lg:pb-9 lg:pt-[var(--hero-top)]">
+      <Container className="relative flex flex-1 flex-col pb-7 pt-[5.75rem] sm:pb-9 sm:pt-28 lg:pb-[var(--hero-foot)] lg:pt-[var(--hero-top)]">
         <div className="hero-stage">
           <div className="hero-lockup">
             <div className="hero-title">
