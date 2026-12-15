@@ -44,10 +44,17 @@ export function Collage({
   layout,
   event,
   section,
+  tall,
   className = "",
 }: {
   tiles: Tile[];
   layout: CollageLayout;
+  /**
+   * Makes the whole collage taller at a breakpoint: 1.3 is 30% taller at
+   * the same width. Every tile grows by the same share, so the layout is
+   * unchanged and each photograph simply shows a taller cut of its frame.
+   */
+  tall?: Partial<Record<Breakpoint, number>>;
   /** The click event, e.g. "product_tile_click". */
   event: string;
   /** The analytics section name, e.g. "what_we_make". */
@@ -77,7 +84,7 @@ export function Collage({
 
   const gridStyle: Record<string, string> = {};
   for (const bp of BREAKPOINTS) {
-    gridStyle[`--ar-${bp}`] = grids[bp].aspect.toFixed(4);
+    gridStyle[`--ar-${bp}`] = (grids[bp].aspect / (tall?.[bp] ?? 1)).toFixed(4);
     gridStyle[`--cols-${bp}`] = grids[bp].columns;
     gridStyle[`--rows-${bp}`] = grids[bp].rows;
   }

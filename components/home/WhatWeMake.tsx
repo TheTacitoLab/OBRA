@@ -6,9 +6,10 @@ import { whatWeMake } from "@/content/home";
 import { makeLayout, makeTiles } from "@/content/homeMedia";
 
 /**
- * The products, as a lookbook: the title alone on the right, the
- * photographs framed around their subjects, then the way into the full
- * range. On navy, where the dark photographs and their lime labels sit
+ * The products, as a lookbook: the photographs framed around their
+ * subjects and by the same margin on every side, then the way into the
+ * full range. Its title is there for screen readers and the page outline
+ * only. On navy, where the dark photographs and their lime labels sit
  * best. Rises over the first statement, and sizes to its content.
  */
 export function WhatWeMake() {
@@ -19,16 +20,12 @@ export function WhatWeMake() {
       last
       sectionClassName="sheet--round sheet--auto"
     >
-      <Container className="home-chapter home-chapter--make">
-        <div className="chapter-head chapter-head--reverse">
-          <h2 className="type-display" data-reveal="right">
-            {whatWeMake.title}
-          </h2>
-        </div>
+      <Container className="home-chapter home-chapter--frame home-chapter--make">
+        <h2 className="sr-only">{whatWeMake.title}</h2>
         <Collage
-          className="home-chapter__media"
           tiles={makeTiles}
           layout={makeLayout}
+          tall={{ sm: 1.15, md: 1.2, lg: 1.3 }}
           event="product_tile_click"
           section="what_we_make"
         />

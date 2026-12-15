@@ -6,10 +6,11 @@ import { whoForLayout, whoForTiles } from "@/content/homeMedia";
 
 /**
  * The first chapter, on navy, rising over the off-white pitch: the five
- * audiences as one quick editorial row, each leading to its own page. A
- * compact head (the title alone), and the section sizes to its content
- * rather than the screen, so the lime statement is already arriving
- * beneath it.
+ * audiences as one editorial spread, each leading to its own page. The
+ * photographs are the whole section, framed by the same margin on every
+ * side; its title is there for screen readers and the page outline only.
+ * The section sizes to its content rather than the screen, so the lime
+ * statement is already arriving beneath it.
  */
 export function WhoFor() {
   return (
@@ -19,16 +20,12 @@ export function WhoFor() {
       last
       sectionClassName="sheet--round sheet--auto"
     >
-      <Container className="home-chapter home-chapter--who">
-        <div className="chapter-head">
-          <h2 className="type-display" data-reveal="left">
-            {whoFor.title}
-          </h2>
-        </div>
+      <Container className="home-chapter home-chapter--frame home-chapter--who">
+        <h2 className="sr-only">{whoFor.title}</h2>
         <Collage
-          className="home-chapter__media"
           tiles={whoForTiles}
           layout={whoForLayout}
+          tall={{ sm: 1.2, md: 1.16, lg: 1.3 }}
           event="who_for_tile_click"
           section="who_for"
         />

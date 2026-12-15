@@ -240,9 +240,12 @@ export const makeTiles: Tile[] = [
       file: "STREETWEAR.png",
       ...portrait,
       alt: "A man in sunglasses seen from behind in an oversized black T-shirt printed madebyobra. across the back",
-      // His head and the back print both in frame.
+      // His head and the back print both in frame. From 768px the tile is
+      // a taller cut of the photograph, so the frame moves right to keep
+      // the whole print in.
       aspect: 4 / 5,
-      position: "50% 30%",
+      position: "100% 30%",
+      mobile: { position: "50% 30%" },
     },
   },
   {
