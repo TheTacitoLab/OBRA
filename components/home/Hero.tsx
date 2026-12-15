@@ -6,21 +6,23 @@ import { hero } from "@/content/home";
 /**
  * The opening statement, on navy and exactly the first screen, over a
  * quiet film of the work being made (HeroVideo.tsx): "Where great ideas
- * are made", extra large and to the left, the last word on the lime
- * block. What the studio is sits on its own band beneath (Pitch.tsx).
+ * are made". What the studio is sits on its own band beneath (Pitch.tsx).
  *
- * Desktop, from 1024px: an editorial lockup in the middle of the first
- * screen, to the left, every line the same width: "Where great", then
- * "ideas are" larger and close beneath it, then "made", far larger, on a
- * lime block. The small line saying what the studio does and the arrow
- * on to the pitch stand to the right, on the block's foot. Everything
- * is sized from the screen's width and height together, so the film
- * stays in view around it.
+ * Desktop, from 1024px: centred on the screen, across and down. A small,
+ * widely spaced eyebrow, then the headline in two lines, "Where great" /
+ * "ideas are made", all off-white at the display size (about 60% of the
+ * screen wide), then the line saying what the studio does and the lime
+ * arrow on to the pitch. Sizes and gaps follow the screen's width and
+ * height, so the film stays in view around it.
  *
- * Tablets, 768 to 1023px: three lines at one size across the column, the
- * small line and arrow underneath. Phones: four lines, each fitted to
- * the full width ("Where" / "great" / "ideas are" / "made" on a
- * full-width block), the small line and arrow underneath.
+ * Tablets, 768 to 1023px: three lines at one size across the column,
+ * "made" on the lime block, the line and arrow underneath. Phones: four
+ * lines, each fitted to the full width ("Where" / "great" / "ideas are"
+ * / "made" on a full-width lime block), the line and arrow underneath.
+ * Neither shows the eyebrow.
+ *
+ * One h1 serves all three: the same three spans are laid out as two,
+ * three or four lines in globals.css (.type-hero).
  */
 export function Hero() {
   return (
@@ -30,6 +32,12 @@ export function Hero() {
         <div className="hero-stage">
           <div className="hero-lockup">
             <div className="hero-title">
+              <p
+                className="hero-eyebrow fade-in"
+                style={{ "--d": "0.3s" } as React.CSSProperties}
+              >
+                {hero.eyebrow}
+              </p>
               <h1 className="type-hero">
                 <span className="rise-line type-hero__l1">
                   <span>
@@ -42,7 +50,7 @@ export function Hero() {
                   style={{ "--d": "0.08s" } as React.CSSProperties}
                 >
                   <span>ideas are </span>
-                </span>
+                </span>{" "}
                 <span
                   className="rise-line type-hero__l3"
                   style={{ "--d": "0.16s" } as React.CSSProperties}

@@ -21,19 +21,23 @@
      1.8:1): form errors and the like. */
   --color-lilac-deep: #5f3d8f;
 
-  /* Two families. Display (headings, navigation, buttons): --font-aeonik is
-     defined only once the licensed Aeonik files are wired up in
-     app/layout.tsx; until then the stack falls through to Figtree from
-     next/font. Text: DM Sans from next/font. */
+  /* Two families (the type system itself is further down). Display: PP
+     Monument Extended Bold. Text: Söhne. Both are licensed and not in the
+     repository; --font-monument and --font-sohne are defined only once
+     their files are wired up in app/layout.tsx, and until then the stacks
+     fall through to the stand-ins from next/font (Archivo at its widest,
+     Inter). */
   --font-display:
-    var(--font-aeonik, var(--font-figtree)), "Aeonik", "Helvetica Neue",
-    Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+    var(--font-monument, var(--font-archivo)), "PP Monument Extended",
+    "Arial Black", "Helvetica Neue", Helvetica, Arial, ui-sans-serif,
+    system-ui, sans-serif;
   --font-sans:
-    var(--font-dm-sans), "DM Sans", "Helvetica Neue", Helvetica, Arial,
-    ui-sans-serif, system-ui, sans-serif;
+    var(--font-sohne, var(--font-inter)), "Söhne", "Helvetica Neue",
+    Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
 
   /* Responsive rhythm. Mobile values sit at the low end of each clamp. */
   --spacing-section: clamp(3rem, 4.5vw + 2rem, 10rem);
@@ -137,12 +141,69 @@
   --accent: var(--color-navy);
 }
 
-/* Vertical metrics of the display face, in em, for the lime block behind a
-   heading word (.mark below). Figtree: ascent 950, cap height 700 per 1000.
-   Update both when Aeonik is dropped in. */
+/* =========================================================================
+   Type tokens.
+
+   Display face metrics, in em, measured in the browser from the face that
+   is loaded (now the stand-in, Archivo at 125% width, weight 700, at the
+   display tracking). Remeasure all of them, and the tables in
+   lib/titleFit.ts, when PP Monument Extended Bold replaces it:
+     --font-ascent, --font-cap   vertical metrics, for the lime block behind
+                                 a heading word (.mark) and the phone hero.
+     --display-fit               "IDEAS ARE MADE", the longer line of the
+                                 homepage headline, which the display sizes
+                                 are worked out from.
+     --hero-*                    ink widths of the homepage headline's
+                                 lines and first-letter side bearings, for
+                                 the fitted phone and tablet lockups.
+     --display-narrow            how much narrower the face the phone and
+                                 tablet sizes were drawn for was (the least
+                                 of the ratios across the site's headings),
+                                 so those layouts keep their fit.
+     --display-stretch           the stand-in's width axis; `normal` once
+                                 the licensed face is in.
+   ========================================================================= */
 :root {
-  --font-ascent: 0.95;
-  --font-cap: 0.7;
+  --font-ascent: 0.878;
+  --font-cap: 0.6875;
+  --display-fit: 10.76;
+  --hero-a: 9.291; /* WHERE GREAT */
+  --hero-where: 4.678;
+  --hero-great: 4.251;
+  --hero-ideas: 6.622; /* IDEAS ARE */
+  --hero-made: 3.638;
+  --hero-lsb: 0.078; /* I, M */
+  --hero-lsb-w: 0;
+  --hero-lsb-g: 0.047;
+  --display-narrow: 0.7;
+  --display-stretch: 125%;
+
+  /* The display voice. */
+  --display-weight: 700;
+  --display-leading: 0.95;
+  --display-tracking: -0.025em;
+  /* The homepage headline from 1024px: scaled so its longer line is 70% of
+     the screen wide. Less only on a screen too short for its two lines
+     with the eyebrow, the line and the arrow around them (22rem), and
+     held between 52px and 192px. */
+  --text-hero: clamp(
+    3.25rem,
+    min(calc(70vw / var(--display-fit)), calc((100vh - 22rem) / 1.9)),
+    12rem
+  );
+  /* One size for every other display heading from 1024px: the homepage
+     headline as it sets at 60% of the screen's width, held between 52px
+     and 136px. The ceiling is where the page stops growing: the container
+     tops out at 140rem, and past that a heading that kept scaling with the
+     screen would outgrow its columns ("TRAININGWEAR" in eight of twelve). */
+  --text-display: clamp(3.25rem, calc(60vw / var(--display-fit)), 8.5rem);
+
+  /* The text voice: the smaller headings, and running copy. */
+  --heading-weight: 600;
+  --heading-leading: 1.1;
+  --title-leading: 1.25;
+  --heading-tracking: -0.02em;
+  --copy-tracking: -0.005em;
 }
 
 /* The fixed header follows whichever surface is beneath it. Sheets.tsx
@@ -178,6 +239,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     font-family: var(--font-sans);
     font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem);
     line-height: 1.45;
+    letter-spacing: var(--copy-tracking);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -199,7 +261,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
 
   h1,
   h2 {
-    font-weight: 900;
+    font-weight: var(--display-weight);
   }
 
   b,
@@ -209,57 +271,120 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
 }
 
 /* =========================================================================
-   Type scale - the identity lives here.
-   Display sizes are tuned to measured glyph widths at weight 900 so the
-   longest word in each role fits the narrowest viewport it appears at.
+   Components. The type system opens the layer: the identity lives there.
    ========================================================================= */
 @layer components {
-  /* Everything set in the display face; running text inherits DM Sans from
-     the body. */
+  /* -------------------------------------------------------------------
+     The type system. Two voices, each set once here; every class below
+     only chooses a size.
+
+     Display: PP Monument Extended Bold, capitals, set tight. The major
+     headings, the hero titles and the statement banners. From 1024px
+     every one of them is the size of the homepage headline
+     (--text-display, with the tokens above): nothing is scaled to fill
+     its own container, a longer heading simply takes more lines. Below
+     1024px the phone and tablet sizes are the ones those layouts were
+     built on, narrowed once for the wider face (--display-narrow).
+
+     Text: Söhne, which everything else inherits from the body. The
+     smaller headings share one weight and tracking (two line heights:
+     headings and short titles); running copy is set in the base layer.
+     ------------------------------------------------------------------- */
   .type-hero,
-  .fit-title,
   .type-display,
-  .type-display-sm,
   .type-display-xl,
   .type-page,
+  .fit-title,
+  .agency-hero__title,
+  .type-statement-xl,
   .type-link,
   .type-link-sm,
   .type-link-xs,
-  .type-headline,
-  .type-title,
-  .type-statement,
-  .btn,
-  .link-arrow,
-  .nav-link,
-  .upload__cta,
-  .footer-mark,
-  .prose-note > h2,
-  .privacy-h2,
-  .agency-hero__title,
-  .intro-callout,
-  .eyebrow,
-  .price-list dd,
-  .faq-q {
+  .person__name,
+  .footer-mark {
     font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    line-height: var(--display-leading);
+    letter-spacing: var(--display-tracking);
+    text-transform: uppercase;
+  }
+  .type-headline,
+  .type-display-sm,
+  .type-statement,
+  .type-pitch,
+  .overview-title,
+  .overview-topic__title,
+  .guide-title,
+  .chapter__title,
+  .callout__text,
+  .intro-callout,
+  .about-statement,
+  .about-team-line,
+  .about-close__line,
+  .consent__title,
+  .band__qty,
+  .price-list dd,
+  .tile__label,
+  .prose-note > h2,
+  .privacy-h2 {
+    font-family: var(--font-sans);
+    font-weight: var(--heading-weight);
+    line-height: var(--heading-leading);
+    letter-spacing: var(--heading-tracking);
+  }
+  .type-title,
+  .faq-q,
+  .chapter__sub,
+  .principles > li,
+  .short-close,
+  .person__closing,
+  .consent__option-name {
+    font-family: var(--font-sans);
+    font-weight: var(--heading-weight);
+    line-height: var(--title-leading);
+    letter-spacing: var(--heading-tracking);
+  }
+  /* From 1024px: one size for every heading in the display voice. */
+  @media (min-width: 1024px) {
+    .type-hero {
+      font-size: var(--text-hero);
+    }
+    .type-display,
+    .type-display-xl,
+    .type-page,
+    .fit-title,
+    .agency-hero__title,
+    .type-statement-xl,
+    .type-link,
+    .type-link-sm,
+    .type-link-xs,
+    .person__name {
+      font-size: var(--text-display);
+    }
   }
 
-  /* Hero statement: "WHERE GREAT / IDEAS ARE / MADE", extra large and to
-     the left, on a hero that is exactly the first screen, with a quiet
-     film behind (.hero-video). "MADE" stands on the lime block. A small
-     line and an arrow (.hero-sub) sit beside it.
-     Tablets, 768 to 1023px: three lines at one size, set so "WHERE GREAT"
-     (6.598em of ink at weight 900, -0.045em) spans the column, less only
-     where the screen is too short for three lines of it. The block is the
-     site's own (.mark), proud of the column on the left.
-     Desktop, from 1024px: an editorial lockup in the middle of the first
-     screen, all three lines the same width ("MADE" far larger, on a
-     block), the small line to the right on the block's foot.
-     Phones: four lines, each fitted to the full width and laid out as its
-     capitals alone (0.7em) so the gaps are even: "WHERE" 3.348em, "GREAT"
-     3.035em, "IDEAS ARE" 4.712em, and "MADE" on a block the full width. */
+  /* Hero statement: "WHERE GREAT IDEAS ARE MADE" on a hero that is
+     exactly the first screen, with a quiet film behind (.hero-video).
+     Desktop, from 1024px: exactly two lines, "WHERE GREAT" over "IDEAS
+     ARE MADE", both at the display size and all off-white (the longer
+     line is about 70% of the screen wide, in a container of at most
+     85%). A small, widely spaced eyebrow sits close above it; the line
+     saying what the studio does and the lime arrow sit beneath. The
+     whole group is centred on the screen, across and down.
+     Tablets, 768 to 1023px: three lines at one size, set so "WHERE
+     GREAT" (--hero-a of ink) spans the column, less only where the
+     screen is too short for three lines of it; "MADE" on the site's lime
+     block (.mark), proud of the column on the left.
+     Phones: four lines, each fitted to the full width and laid out as
+     its capitals alone (--font-cap) so the gaps are even: "WHERE",
+     "GREAT", "IDEAS ARE", and "MADE" on a lime block the full width.
+     The ink widths are the tokens with the face's metrics above. */
   .sheet--hero {
-    /* The hero's top padding from 1024px, shared with the headline's sum. */
-    --hero-top: clamp(5.5rem, 11vh, 7.5rem);
+    /* The hero's padding from 1024px, the same above and below, so the
+       group is centred on the screen itself. */
+    --hero-top: clamp(5rem, 10vh, 7rem);
+    --hero-foot: var(--hero-top);
   }
   .sheet.sheet--hero {
     min-height: 100vh;
@@ -291,61 +416,35 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     width: 100%;
     container-type: inline-size;
   }
-  /* The headline and the line beside it. --lock is the headline's width:
-     set here so both can be sized and placed from it. */
+  /* The headline and the line with it. Below 1024px --lock is the
+     headline's width: set here so the lines can be sized from it. */
   .hero-title {
     /* Phones. 15rem: the hero's padding and the line under the headline,
-       which is 1.082 of its width tall. */
-    --lock: min(100cqw, max(15rem, calc((100vh - 15rem) / 1.082)));
+       which is 0.834 of its width tall. */
+    --lock: min(100cqw, max(15rem, calc((100vh - 15rem) / 0.834)));
     position: relative;
   }
   @media (min-width: 768px) {
     .hero-title {
       /* Tablets: the column, or what fits the screen's height (three
-         lines are 0.4456 of the first line's width tall; 16rem is the
-         hero's padding and the line under the headline). */
-      --lock: min(100cqw, max(20rem, calc((100vh - 16rem) / 0.4456)));
-    }
-  }
-  /* Desktop: the lockup's width, from the screen's width and height
-     together. No wider than two thirds of the column; no taller than
-     0.78 of the hero's free height (the lockup is 0.6375 as tall as it is
-     wide); and never so wide that it meets the small line beside it.
-     Every line spans the lockup: --a is the first line's size ("WHERE
-     GREAT", 6.598em of ink), --a2 the second's ("IDEAS ARE", 4.706em) and
-     --b is "MADE", set so its block does too (2.667em of ink and a
-     0.12em pad each side). */
-  @media (min-width: 1024px) {
-    .sheet--hero {
-      --hero-foot: clamp(2.5rem, 6.5vh, 4.5rem);
-    }
-    .hero-title {
-      --sub-w: clamp(14rem, 23cqw, 22rem);
-      --sub-gap: clamp(2rem, 4cqw, 4.5rem);
-      --lock: max(
-        20rem,
-        min(
-          66cqw,
-          calc(
-            (100vh - var(--hero-top) - var(--hero-foot)) * 0.78 / 0.6375
-          ),
-          calc(100cqw - var(--sub-w) - var(--sub-gap) - 4.5rem)
-        )
+         lines at 0.9 are 2.7em; 16rem is the hero's padding and the line
+         under the headline). */
+      --lock: min(
+        100cqw,
+        max(20rem, calc((100vh - 16rem) * var(--hero-a) / 2.7))
       );
-      --a: calc(var(--lock) / 6.598);
-      --a2: calc(var(--lock) / 4.706);
-      --b: calc(var(--lock) / 2.907);
     }
   }
   .type-hero {
-    font-weight: 900;
-    text-transform: uppercase;
     white-space: nowrap;
   }
   /* Tracking is set on every element so it follows each one's own size. */
-  .type-hero,
   .type-hero * {
-    letter-spacing: -0.045em;
+    letter-spacing: var(--display-tracking);
+  }
+  /* The eyebrow above the headline: desktop only. */
+  .hero-eyebrow {
+    display: none;
   }
   @media (max-width: 767.98px) {
     .type-hero {
@@ -355,7 +454,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       gap: var(--gap);
       width: var(--lock);
       font-size: 1rem;
-      line-height: 0.7;
+      line-height: var(--font-cap);
     }
     /* The masks the lines rise from, with room for round letters. */
     .type-hero > .rise-line {
@@ -366,92 +465,99 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
        ink starts on the edge. */
     .type-hero__l1 .word {
       display: block;
-      margin-left: -0.01em;
-      font-size: calc(var(--lock) / 3.348);
+      margin-left: calc(var(--hero-lsb-w) * -1em);
+      font-size: calc(var(--lock) / var(--hero-where));
     }
     .type-hero__l1 .word + .word {
       margin-top: var(--gap);
-      margin-left: -0.025em;
-      font-size: calc(var(--lock) / 3.035);
+      margin-left: calc(var(--hero-lsb-g) * -1em);
+      font-size: calc(var(--lock) / var(--hero-great));
     }
     .type-hero__l2 {
-      font-size: calc(var(--lock) / 4.712);
+      font-size: calc(var(--lock) / var(--hero-ideas));
     }
     .type-hero__l2 > span {
-      margin-left: -0.047em;
+      margin-left: calc(var(--hero-lsb) * -1em);
     }
     /* "MADE" on a block the full width: the word fills it, a pad in from
-       each side (its ink is 2.681em wide and starts 0.047em in). */
+       each side, and the same pad above and below its capitals. */
     .type-hero .hero-made {
       --pad: calc(var(--lock) * 0.0376);
+      --made: calc((var(--lock) - var(--pad) * 2) / var(--hero-made));
       display: flex;
       align-items: center;
-      height: calc(var(--lock) * 0.316);
+      height: calc(var(--made) * var(--font-cap) + var(--pad) * 2);
       margin: 0;
-      padding: 0 0 0 calc(var(--pad) - 0.047em);
+      padding: 0 0 0 calc(var(--pad) - var(--hero-lsb) * var(--made));
       background: var(--color-lime);
-      font-size: calc((var(--lock) - var(--pad) * 2) / 2.681);
+      font-size: var(--made);
     }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (max-width: 1023.98px) {
     .type-hero {
-      font-size: calc(var(--lock) / 6.598);
+      font-size: calc(var(--lock) / var(--hero-a));
       line-height: 0.9;
     }
     /* Pulled back by the first letter's side bearing, so the three lines
        start on one edge. */
     .type-hero__l1 > span {
-      margin-left: -0.009em;
+      margin-left: calc(var(--hero-lsb-w) * -1em);
     }
     .type-hero__l2 > span,
     .type-hero__l3 > span {
-      margin-left: -0.047em;
+      margin-left: calc(var(--hero-lsb) * -1em);
     }
   }
-  /* Desktop: an editorial lockup in the middle of the first screen, every
-     line the same width. "WHERE GREAT", then "IDEAS ARE" larger so it
-     spans the same measure, close beneath it (each laid out as its
-     capitals alone, 0.7em), then "MADE" far larger on a lime block the
-     lockup's full width, its edges on the edges of the type. */
+  /* Desktop: the eyebrow, the headline and the line with its arrow as one
+     group, centred across and down (.hero-stage centres it in the hero's
+     height). */
   @media (min-width: 1024px) {
-    .type-hero {
+    .hero-title {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      row-gap: calc(var(--a) * 0.16);
-      width: var(--lock);
-      font-size: var(--a);
-      line-height: 0.7;
-    }
-    .type-hero__l2 {
-      font-size: var(--a2);
-    }
-    /* A little more room above the block than between the lines. */
-    .type-hero > .type-hero__l3 {
-      margin-top: calc(var(--a) * 0.05 - 0.12em);
-    }
-    /* Each line starts on the block's left edge: "IDEAS" is pulled back
-       by its first letter's side bearing, the block is not. */
-    .type-hero__l2 > span {
-      margin-left: -0.062em;
-    }
-    .type-hero__l3 > span {
-      margin-left: 0;
-    }
-    .type-hero .hero-made {
-      display: flex;
       align-items: center;
-      width: var(--lock);
-      height: calc(var(--b) * 0.943);
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: block;
+      margin-bottom: clamp(0.625rem, 0.3rem + 1vh, 1.125rem);
+      /* The tracking after the last letter, taken back so the line is
+         centred on its letters. */
+      padding-left: 0.32em;
+      font-weight: 500;
+      font-size: clamp(0.75rem, 0.56rem + 0.3vw, 1rem);
+      line-height: 1.2;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    /* Two lines, always: the first span is the first line; "IDEAS ARE"
+       and "MADE" share the second, a word space apart, and nothing in
+       the headline can wrap (white-space: nowrap on .type-hero). The
+       size is the one that fits the longer line to its target width, so
+       it never reaches the container's edge. */
+    .type-hero {
+      max-width: 85vw;
+    }
+    .type-hero > .type-hero__l1 {
+      display: block;
+    }
+    .type-hero > .type-hero__l2,
+    .type-hero > .type-hero__l3 {
+      display: inline-block;
+      vertical-align: top;
+    }
+    /* All off-white: the block and its navy lettering are for the
+       smaller screens. */
+    .type-hero .hero-made {
       margin: 0;
-      /* The pad, less the M's side bearing, so the word sits centred. */
-      padding: 0 0 0 0.06em;
-      background: var(--color-lime);
-      font-size: var(--b);
+      padding: 0;
+      background: none;
+      color: inherit;
     }
   }
-  /* The small line beside the headline, and the arrow on to the pitch.
-     Under the headline below 1024px, the arrow at the far end. */
+  /* The line saying what the studio does, and the arrow on to the pitch.
+     Under the headline; below 1024px the arrow is at the far end. */
   .hero-sub {
     display: flex;
     align-items: flex-end;
@@ -461,8 +567,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .hero-sub__text {
     max-width: 22em;
-    font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 500;
     font-size: clamp(1rem, 0.8rem + 0.55vw, 1.375rem);
     line-height: 1.3;
     letter-spacing: -0.015em;
@@ -492,35 +597,37 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       transform: translateY(0.25rem);
     }
   }
-  /* Desktop: to the right of the lockup, standing on the foot of the lime
-     block: the last line's baseline and the arrow's tip on the block's
-     bottom edge. A narrow column, so it never reaches the lockup. Its
-     size follows the screen's width and height. */
+  /* Desktop: centred under the headline, the two lines as written, the
+     arrow beneath them. --sub-gap is the clear space between the foot of
+     the headline's letters and the top of the line's (24 to 32px): the
+     margin is that, less the room each line box keeps around its own
+     letters (0.14 of the headline's size under its baseline, about a
+     quarter of the line's own size above its capitals). */
   @media (min-width: 1024px) {
     .hero-sub {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      justify-content: flex-end;
-      gap: clamp(1rem, 1.6vw, 1.75rem);
-      margin-top: 0;
-      font-size: clamp(1rem, 0.5rem + 0.55vw + 0.45vh, 1.5rem);
+      --sub-gap: clamp(1.625rem, 1.2rem + 1vh, 1.875rem);
+      --sub-size: clamp(1rem, 0.58rem + 0.42vw + 0.36vh, 1.5rem);
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: clamp(0.875rem, 2.2vh, 1.5rem);
+      margin-top: calc(
+        var(--sub-gap) - var(--text-hero) * 0.141 - var(--sub-size) * 0.27
+      );
     }
     .hero-sub__text {
-      width: var(--sub-w);
       max-width: none;
-      /* The room under the last line's baseline. */
-      margin-bottom: -0.36em;
-      font-size: 1em;
+      font-weight: 500;
+      font-size: var(--sub-size);
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub__text > .line {
+      display: block;
+      white-space: nowrap;
     }
     .hero-sub__arrow {
-      width: 2.25em;
-      height: 2.25em;
-      margin: 0 -0.375em -0.6em 0;
-    }
-    .hero-sub__arrow > svg {
-      width: 1.5em;
-      height: 1.5em;
+      margin: 0;
     }
   }
 
@@ -536,11 +643,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .type-pitch {
     max-width: 21em;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(1.375rem, 0.85rem + 1.75vw, 2.5rem);
-    line-height: 1.2;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.3125rem, 0.75rem + 1.7vw, 2.375rem);
+    line-height: 1.22;
     text-wrap: balance;
   }
   @media (min-width: 768px) {
@@ -553,145 +657,101 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     }
   }
 
-  /* Section titles that sit in a column. Limit: "COLLECTION." 6.23em in
-     seven columns from 1024px; full width below. */
-  .type-display {
-    font-weight: 900;
-    font-size: clamp(2.25rem, 10.5vw, 9.5rem);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
+  /* Display sizes below 1024px (from there, the one size above). Each is
+     the size its layout was built on, times --display-narrow. */
+  /* Section titles that sit in a column. */
+  .type-display,
+  .type-display-sm,
+  .type-display-xl,
+  .type-page,
+  .fit-title,
+  .type-statement-xl {
     text-wrap: balance;
   }
-  @media (min-width: 1024px) {
+  @media (max-width: 1023.98px) {
     .type-display {
-      font-size: clamp(4rem, 7.9vw, 11rem);
+      font-size: calc(clamp(2.25rem, 10.5vw, 9.5rem) * var(--display-narrow));
     }
   }
-  /* A display heading whose lines are long ("YOUR MERCHANDISE" 9.67em):
-     four lines on phones (the first word alone), three from 768px, eight
-     columns from 1024px. */
-  .type-display-long {
-    font-size: clamp(2rem, 10.4vw, 7.5rem);
-  }
-  @media (min-width: 768px) {
+  /* A display heading whose lines are long ("YOUR MERCHANDISE"): four
+     lines on phones (the first word alone), three from 768px. */
+  @media (max-width: 767.98px) {
     .type-display-long {
-      font-size: clamp(1.75rem, 9vw, 7.5rem);
+      font-size: calc(clamp(2rem, 10.4vw, 7.5rem) * var(--display-narrow));
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) and (max-width: 1023.98px) {
     .type-display-long {
-      font-size: clamp(3.5rem, 5.9vw, 8.125rem);
+      font-size: calc(clamp(1.75rem, 9vw, 7.5rem) * var(--display-narrow));
     }
   }
-
-  /* Mid-level section titles in the display voice (The studio., Handled in
-     one place.), sized below type-display so hierarchy holds. */
+  /* Mid-level section titles that share a row with their copy (About's
+     "Why we created madebyobra."): a column is too narrow for the display
+     size, so these are smaller headings, capitals in the text face. */
   .type-display-sm {
-    font-weight: 900;
-    font-size: clamp(2.125rem, 4.7vw, 5.5rem);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
+    font-size: clamp(2rem, 1.1rem + 2.6vw, 4.25rem);
+    line-height: 1;
     text-transform: uppercase;
-    text-wrap: balance;
   }
-
   /* Short-word titles (Notes., Services., Who for.): full width on phones
-     and tablets, eight columns from 1024px. Limit "FESTIVALS." 5.1em. */
-  .type-display-xl {
-    font-weight: 900;
-    font-size: clamp(3.5rem, 17.5vw, 15rem);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    text-wrap: balance;
-  }
-  @media (min-width: 1024px) {
+     and tablets. */
+  @media (max-width: 1023.98px) {
     .type-display-xl {
-      font-size: clamp(6rem, 11.5vw, 16rem);
+      font-size: calc(clamp(3.5rem, 17.5vw, 15rem) * var(--display-narrow));
     }
   }
-  /* Homepage chapter titles (What we make., Notes.): the display-xl voice a
-     step below the hero so the h1 leads the page. */
-  .type-chapter {
-    font-size: clamp(3rem, 15vw, 12rem);
-  }
-  @media (min-width: 768px) {
-    .type-chapter {
-      font-size: clamp(3rem, 11vw, 15rem);
-    }
-  }
-
   /* Page titles, full width. Below 1024px the size steps by the title's
-     longest word (PageHero picks the tier: "MERCHANDISE" 6.82em is the
-     default limit); from 1024px every tier shares one size. */
-  .type-page {
-    font-weight: 900;
-    font-size: clamp(2.5rem, 12.6vw, 16rem);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    text-wrap: balance;
-  }
-  .type-page-short {
-    font-size: clamp(3rem, 18.5vw, 16rem);
-  }
-  .type-page-mid {
-    font-size: clamp(2.75rem, 14.5vw, 16rem);
-  }
-  .type-page-long {
-    font-size: clamp(2.25rem, 11.6vw, 16rem);
-  }
-  @media (min-width: 1024px) {
-    .type-page,
-    .type-page-short,
-    .type-page-mid {
-      font-size: min(13vw, 19.5rem);
+     longest word (PageHero picks the tier: "MERCHANDISE" is the default
+     limit). */
+  @media (max-width: 1023.98px) {
+    .type-page {
+      font-size: calc(clamp(2.5rem, 12.6vw, 16rem) * var(--display-narrow));
     }
-    /* "TRAININGWEAR" (7.39em) needs the smaller step at every width. */
+    .type-page-short {
+      font-size: calc(clamp(3rem, 18.5vw, 16rem) * var(--display-narrow));
+    }
+    .type-page-mid {
+      font-size: calc(clamp(2.75rem, 14.5vw, 16rem) * var(--display-narrow));
+    }
     .type-page-long {
-      font-size: min(12vw, 16.5rem);
+      font-size: calc(clamp(2.25rem, 11.6vw, 16rem) * var(--display-narrow));
     }
   }
 
-  /* Fitted heroes (PageHero `full` on the product pages; About's title via
-     .fit-hero--solo). The h1
-     is sized from its own words: --fit-em (set inline from lib/titleFit.ts)
-     is the longest word's width in em, so the largest size at which that
-     word still fits is the available width divided by it, 3% held back for
-     kerning. The cap stops a very short title growing without end, and is
-     higher for a short one (TOPS) than for the rest. Side by side, the
-     copy hugs the title rather than being pinned to the far edge, and the
-     title fits the width the copy leaves; stacked otherwise. */
+  /* Fitted heroes below 1024px (PageHero `full` on the product pages;
+     About's title via .fit-hero--solo). The h1 is sized from its own
+     words: --fit-em (set inline from lib/titleFit.ts) is the longest
+     word's width in em, so the largest size at which that word still
+     fits is the available width divided by it, 3% held back for kerning.
+     The cap stops a very short title growing without end, and is higher
+     for a short one (TOPS) than for the rest. From 1024px the title is
+     the display size like every other, and the copy sits beside it:
+     hugging the title rather than pinned to the far edge. */
   .fit-hero {
-    --fit-cap: min(13vw, 19.5rem);
+    --fit-cap: calc(min(13vw, 19.5rem) * var(--display-narrow));
     --fit-space: 100cqi;
     container-type: inline-size;
   }
   .fit-hero--short {
-    --fit-cap: min(20vw, 22rem);
+    --fit-cap: calc(min(20vw, 22rem) * var(--display-narrow));
   }
-  .fit-title {
-    font-weight: 900;
-    font-size: min(var(--fit-cap), calc(var(--fit-space) * 0.97 / var(--fit-em)));
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    text-wrap: balance;
+  @media (max-width: 1023.98px) {
+    .fit-title {
+      font-size: min(
+        var(--fit-cap),
+        calc(var(--fit-space) * 0.97 / var(--fit-em))
+      );
+    }
   }
   .fit-aside {
     margin-top: var(--spacing-head);
     max-width: 34rem;
   }
-  /* Side by side: a short title from lg, the rest from xl. Below 1280px
-     a single long word (TRAININGWEAR) would have to shrink by half to
-     share the row, so it keeps the full width and the copy stacks. */
+  /* Side by side: a short title from lg, the rest from xl. */
   @media (min-width: 1024px) {
     .fit-hero--short {
-      --fit-cap: min(18vw, 22rem);
       --fit-aside: 24rem;
       --fit-gap: clamp(2.5rem, 4vw, 5rem);
-      --fit-space: calc(100cqi - var(--fit-aside) - var(--fit-gap));
       display: grid;
       grid-template-columns: minmax(0, max-content) var(--fit-aside);
       column-gap: var(--fit-gap);
@@ -708,7 +768,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     .fit-hero:not(.fit-hero--short) {
       --fit-aside: 26rem;
       --fit-gap: clamp(2.5rem, 4vw, 5rem);
-      --fit-space: calc(100cqi - var(--fit-aside) - var(--fit-gap));
       display: grid;
       grid-template-columns: minmax(0, max-content) var(--fit-aside);
       column-gap: var(--fit-gap);
@@ -728,79 +787,68 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     padding-top: calc(var(--spacing-header) + var(--spacing-section));
   }
 
-  /* The audience links. Limit: "FESTIVALS" 4.81em, eight columns from lg. */
+  /* The audience links. */
   .type-link {
     --u-y: calc(var(--font-ascent) * 1em + 0.08em);
-    font-weight: 900;
-    font-size: clamp(3rem, 15vw, 12.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
   }
-  @media (min-width: 768px) {
+  @media (max-width: 767.98px) {
     .type-link {
-      font-size: clamp(3.25rem, 10vw, 15rem);
+      font-size: calc(clamp(3rem, 15vw, 12.5rem) * var(--display-narrow));
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .type-link {
+      font-size: calc(clamp(3.25rem, 10vw, 15rem) * var(--display-narrow));
     }
   }
 
-  /* Product links. "RETRO FOOTBALL" (8.13em) on one line on phones with
-     "SHIRTS" beneath; the whole name on one line from 1024px. */
+  /* Product links. "RETRO FOOTBALL" on one line on phones with "SHIRTS"
+     beneath. */
   .type-link-sm {
     --u-y: calc(var(--font-ascent) * 1em + 0.08em);
-    font-weight: 900;
-    font-size: clamp(2rem, 10.5vw, 9.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
   }
-  @media (min-width: 768px) {
+  @media (max-width: 767.98px) {
     .type-link-sm {
-      font-size: clamp(2rem, 9.5vw, 9.5rem);
+      font-size: calc(clamp(2rem, 10.5vw, 9.5rem) * var(--display-narrow));
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) and (max-width: 1023.98px) {
     .type-link-sm {
-      font-size: clamp(2rem, 7.7vw, 10.5rem);
+      font-size: calc(clamp(2rem, 9.5vw, 9.5rem) * var(--display-narrow));
     }
   }
 
   /* Product index labels that share a row with copy from md up. */
   .type-link-xs {
     --u-y: calc(var(--font-ascent) * 1em + 0.08em);
-    font-weight: 900;
-    font-size: clamp(1.875rem, 9.5vw, 6.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
   }
-  @media (min-width: 768px) {
+  @media (max-width: 767.98px) {
     .type-link-xs {
-      font-size: clamp(2.25rem, 5.3vw, 6.5rem);
+      font-size: calc(clamp(1.875rem, 9.5vw, 6.5rem) * var(--display-narrow));
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .type-link-xs {
+      font-size: calc(clamp(2.25rem, 5.3vw, 6.5rem) * var(--display-narrow));
     }
   }
 
-  /* Mid-size heavy titles: notes, article headlines, block titles. */
+  /* Mid-size titles: notes, article headlines, block titles. */
   .type-headline {
-    font-weight: 700;
     font-size: clamp(1.75rem, 2vw + 1rem, 3.25rem);
-    line-height: 1;
-    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   /* Service and column titles */
   .type-title {
-    font-weight: 700;
     font-size: clamp(1.25rem, 0.7vw + 1rem, 1.625rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
   }
 
-  /* Supporting statements - the bold paragraph under a title */
+  /* Supporting statements - the paragraph under a title */
   .type-lede {
     font-weight: 500;
     font-size: clamp(1.1875rem, 0.95rem + 0.55vw, 1.5rem);
-    line-height: 1.25;
+    line-height: 1.3;
     letter-spacing: -0.015em;
     text-wrap: pretty;
     max-width: 34ch;
@@ -808,10 +856,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
 
   /* Larger statement for about / proposition asides */
   .type-statement {
-    font-weight: 600;
     font-size: clamp(1.25rem, 1rem + 1.1vw, 2.25rem);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
     text-wrap: pretty;
     max-width: 26ch;
   }
@@ -863,10 +908,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     margin-top: 0.5em;
   }
   .prose-note > h2 {
-    font-weight: 700;
     font-size: clamp(1.375rem, 1vw + 1rem, 1.75rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
     margin-top: 2.25em;
     margin-bottom: 0.75em;
   }
@@ -949,6 +991,31 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .reveal-after {
     --reveal-base: 90ms;
+  }
+
+  /* Text-only banners (the statements): the one entrance that is not a
+     settle. The whole banner, its colour and its words together, slides
+     in from the right the first time it enters the screen (Reveal.tsx
+     adds .is-in, once), just under a second on a gentler ease-out than
+     the settles use, so it is still visibly travelling for most of that
+     time, and comes to rest exactly where it always was: the transform is gone
+     when it lands. Until then its parent clips it, so nothing is ever
+     wider than the page; `clip` rather than `hidden`, so the sheets
+     inside still stick to the screen. Browsers without it skip the
+     entrance. */
+  @supports (overflow: clip) {
+    html[data-reveal] :has(> [data-banner]) {
+      overflow-x: clip;
+    }
+    html[data-reveal] [data-banner] {
+      transform: translate3d(100%, 0, 0);
+      transition: transform 0.95s var(--ease-out-cubic);
+      will-change: transform;
+    }
+    html[data-reveal] [data-banner].is-in {
+      transform: none;
+      will-change: auto;
+    }
   }
 
   /* -------------------------------------------------------------------
@@ -1068,7 +1135,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      and the underline are painted per line fragment, sized to the caps.
      The padding grows on small type so the link is at least 44px tall. */
   .biglink {
-    --biglink-pad: max(0.16em, calc((2.75rem - 0.92em) / 2));
+    --biglink-pad: max(0.16em, calc((2.75rem - 1em) / 2));
     display: block;
     padding-block: var(--biglink-pad);
     color: inherit;
@@ -1091,6 +1158,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     display: block;
     margin-top: 1.25rem;
     font-family: var(--font-sans);
+    font-stretch: normal;
     max-width: 40ch;
     font-weight: 400;
     font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem);
@@ -1217,7 +1285,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    font-family: var(--font-display);
     font-weight: 600;
     font-size: 0.9375rem;
     color: inherit;
@@ -1264,7 +1331,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      text's own colour (navy on light surfaces, off-white on navy). */
   .link-arrow--strong {
     gap: 0.55rem;
-    font-weight: 700;
+    font-weight: 600;
     font-size: clamp(1.0625rem, 0.97rem + 0.35vw, 1.3125rem);
     letter-spacing: -0.015em;
   }
@@ -1300,11 +1367,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     overflow: hidden;
     height: 1.62em;
     margin-top: clamp(2.5rem, 6vw, 5rem);
-    font-weight: 900;
-    font-size: clamp(2.5rem, 13.5vw, 5rem);
-    line-height: 1;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
+    font-size: calc(clamp(2.5rem, 13.5vw, 5rem) * var(--display-narrow));
     white-space: nowrap;
     color: var(--fg);
   }
@@ -1314,7 +1377,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   @media (min-width: 768px) {
     .footer-mark {
       height: 0.62em;
-      font-size: min(7.1vw, 10.5rem);
+      font-size: calc(min(7.1vw, 10.5rem) * var(--display-narrow));
     }
     .footer-mark > span {
       display: inline;
@@ -1665,29 +1728,23 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       padding-block: var(--spacing-section-lg);
     }
   }
-  /* Sized so the longest word ("MERCHANDISE", 6.82em) fits a 320px phone,
-     and the longest line breaks in balanced lines beyond that. */
+  /* Below 1024px: sized so the longest word ("MERCHANDISE") fits a 320px
+     phone, and the longest line breaks in balanced lines beyond that.
+     From 1024px, the display size. */
   .type-statement-xl {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(2.25rem, 12.4vw, 5.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    text-wrap: balance;
     max-width: 100%;
   }
   .type-statement-xl > .line {
     display: block;
   }
-  @media (min-width: 768px) {
+  @media (max-width: 767.98px) {
     .type-statement-xl {
-      font-size: min(9.4vw, 11rem);
+      font-size: calc(clamp(2.25rem, 12.4vw, 5.5rem) * var(--display-narrow));
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 768px) and (max-width: 1023.98px) {
     .type-statement-xl {
-      font-size: min(8.4vw, 13rem);
+      font-size: calc(min(9.4vw, 11rem) * var(--display-narrow));
     }
   }
 
@@ -1808,15 +1865,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       max-width: 34ch;
     }
   }
-  /* The display title a step tighter from 1024px, so a chapter title sits
-     on one line ("WHAT WE MAKE." 7.8em in eight columns). Still the
-     display voice: about 100px on a 1440px screen. */
-  @media (min-width: 1024px) {
-    .type-display-tight {
-      font-size: min(7vw, 9.5rem);
-    }
-  }
-
   /* -------------------------------------------------------------------
      Collage (Collage.tsx): the homepage's image-led chapters. An
      asymmetric mosaic per section, recomposed for phones, tablets and
@@ -1937,16 +1985,12 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     right: var(--inset);
     bottom: calc(var(--inset) * 0.8);
     z-index: 1;
-    font-family: var(--font-display);
-    font-weight: 900;
     /* The tile's own scale, floored for small tiles, and never wider than
        the longest word allows. */
     font-size: min(
       calc((100cqi - var(--inset) * 2) * 0.96 / var(--label-em, 5)),
       max(1.75rem, min(var(--k), 24cqh, 9rem))
     );
-    line-height: 0.9;
-    letter-spacing: -0.045em;
     text-wrap: balance;
     transition: transform 0.45s var(--ease-out-quart);
   }
@@ -2033,11 +2077,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   /* The opening heading: 1.2x the topic headings, the strongest heading
      here but an article heading, never the display scale. */
   .overview-title {
-    font-family: var(--font-display);
-    font-weight: 900;
     font-size: clamp(1.8rem, 1.38rem + 1.32vw, 3rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
     text-transform: uppercase;
     text-wrap: balance;
   }
@@ -2070,11 +2110,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     padding-bottom: 0;
   }
   .overview-topic__title {
-    font-family: var(--font-display);
-    font-weight: 800;
     font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
     text-transform: uppercase;
     text-wrap: balance;
     max-width: 18ch;
@@ -2119,11 +2155,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     }
   }
   .consent__title {
-    font-family: var(--font-display);
-    font-weight: 900;
     font-size: 1.5rem;
-    line-height: 1;
-    letter-spacing: -0.04em;
     text-transform: uppercase;
   }
   .consent__text {
@@ -2161,10 +2193,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     border-bottom: 1px solid var(--line);
   }
   .consent__option-name {
-    font-family: var(--font-display);
-    font-weight: 700;
     font-size: 1rem;
-    letter-spacing: -0.01em;
   }
   .consent__option-text {
     grid-column: 1;
@@ -2419,26 +2448,27 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .agency-hero {
     container-type: inline-size;
   }
-  .agency-hero__title {
-    font-weight: 900;
-    font-size: min(15vw, calc(100cqi * 0.97 / var(--fit-word)));
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-  }
-  @media (min-width: 768px) {
+  @media (max-width: 767.98px) {
     .agency-hero__title {
-      font-size: min(9.5vw, 11rem, calc(100cqi * 0.97 / var(--fit-line)));
+      font-size: min(
+        calc(15vw * var(--display-narrow)),
+        calc(100cqi * 0.97 / var(--fit-word))
+      );
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .agency-hero__title {
+      font-size: min(
+        calc(min(9.5vw, 11rem) * var(--display-narrow)),
+        calc(100cqi * 0.97 / var(--fit-line))
+      );
     }
   }
   /* The one lime line in the navy intro section (lime on navy, 13:1). */
   .intro-callout {
     margin-top: 0.5rem;
     max-width: 16ch;
-    font-weight: 900;
     font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
     text-transform: uppercase;
     color: var(--color-lime);
   }
@@ -2492,7 +2522,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.8125rem;
     line-height: 1.2;
     letter-spacing: 0.08em;
@@ -2528,7 +2558,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     padding: 0.05em 0.3em;
     border-radius: 2px;
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.45;
   }
@@ -2607,11 +2637,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
 
   /* The guide's own heading and lead-in. */
   .guide-title {
-    font-family: var(--font-display);
-    font-weight: 900;
     font-size: clamp(2.25rem, 1.4rem + 3.2cqi, 4rem);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
     text-transform: uppercase;
     text-wrap: balance;
   }
@@ -2674,18 +2700,16 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     background-color: var(--color-lime);
     color: var(--color-navy);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
   }
   .chapter__title {
     margin-top: 0.75rem;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(1.75rem, 1.35rem + 1.1vw, 2.75rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    /* Tops out at 40px: "MANUFACTURING?" is the longest word a chapter
+       title holds, and it has to stay inside the title column. */
+    font-size: clamp(1.75rem, 1.35rem + 1.1vw, 2.5rem);
     text-transform: uppercase;
     text-wrap: balance;
   }
@@ -2713,15 +2737,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     max-width: none;
   }
   .chapter__body strong {
-    font-weight: 650;
+    font-weight: 600;
   }
   .chapter__sub {
     margin-top: var(--g-block) !important;
-    font-family: var(--font-display);
-    font-weight: 700;
     font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
   }
   .chapter__caption {
     margin-top: var(--g-block) !important;
@@ -2787,11 +2807,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .callout__text {
     max-width: 26ch;
-    font-family: var(--font-display);
-    font-weight: 900;
     font-size: clamp(1.3rem, 0.9rem + 2.6cqi, 2.75rem);
-    line-height: 0.98;
-    letter-spacing: -0.04em;
     text-transform: uppercase;
     text-wrap: balance;
   }
@@ -2821,23 +2837,19 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     padding-top: calc(1rem - 4px);
   }
   .band__qty {
-    font-family: var(--font-display);
-    font-weight: 900;
     font-size: clamp(2rem, 1.2rem + 2.2cqi, 2.75rem);
-    line-height: 0.95;
-    letter-spacing: -0.04em;
   }
   .band__qty small {
     margin-inline-start: 0.35em;
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
   .band__tag {
     justify-self: start;
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
@@ -2887,10 +2899,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .price-list dd {
     margin-top: 0.35rem;
-    font-weight: 900;
     font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem);
-    line-height: 1;
-    letter-spacing: -0.04em;
   }
   .price-list dd.price-list__words {
     font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
@@ -2899,7 +2908,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .price-list dd small {
     font-size: 0.45em;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
 
@@ -2952,10 +2961,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     display: none;
   }
   .faq-q {
-    font-weight: 700;
     font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
     text-wrap: pretty;
   }
   .faq-summary:hover .faq-q {
@@ -3005,19 +3011,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .principles > li {
     padding-block: 1rem;
     border-bottom: 1px solid var(--line-strong);
-    font-family: var(--font-display);
-    font-weight: 700;
     font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
     text-wrap: pretty;
   }
   .short-close {
-    font-family: var(--font-display);
-    font-weight: 700;
     font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
-    line-height: 1.2;
-    letter-spacing: -0.03em;
   }
 
   /* "On this page" for long notes: one quiet block, two columns where it
@@ -3084,11 +3082,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   /* The belief, set as the page's statement: strong, not a banner. */
   .about-statement {
     margin-top: 1rem;
-    font-family: var(--font-display);
-    font-weight: 800;
     font-size: clamp(1.75rem, 1.2rem + 1.8vw, 3.125rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   .about-prose > p {
@@ -3102,11 +3096,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   /* The banner's one accent: the three disciplines in lime. */
   .about-team-line {
-    font-family: var(--font-display);
-    font-weight: 800;
     font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
     text-wrap: balance;
     color: var(--color-lime);
   }
@@ -3162,18 +3152,16 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .person__text {
     max-width: 34rem;
   }
-  .person__name {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(2.75rem, 1.75rem + 3vw, 5rem);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
+  @media (max-width: 1023.98px) {
+    .person__name {
+      font-size: calc(
+        clamp(2.75rem, 1.75rem + 3vw, 5rem) * var(--display-narrow)
+      );
+    }
   }
   .person__role {
     margin-top: 0.875rem;
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.8125rem;
     line-height: 1.3;
     letter-spacing: 0.08em;
@@ -3197,11 +3185,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .person__closing {
     margin-top: 1.25rem;
-    font-family: var(--font-display);
-    font-weight: 800;
     font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -3234,11 +3218,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .about-close__line {
     max-width: 24ch;
-    font-family: var(--font-display);
-    font-weight: 800;
     font-size: clamp(1.75rem, 1.2rem + 1.8vw, 3.125rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
@@ -3248,10 +3228,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .privacy-h2 {
     margin-top: 2.25em;
     margin-bottom: 0.5em;
-    font-weight: 700;
     font-size: clamp(1.375rem, 1vw + 1rem, 1.75rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   .privacy-p {
@@ -3356,6 +3333,12 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     transform: none;
     transition: none;
   }
+  /* The banners are simply in place. */
+  html[data-reveal] [data-banner] {
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
   .biglist > li,
   .site-header,
   .site-menu,
@@ -3392,7 +3375,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
    is not part of the page. */
 @media print {
   html[data-reveal] [data-reveal],
-  html[data-reveal] [data-reveal-group] > * {
+  html[data-reveal] [data-reveal-group] > *,
+  html[data-reveal] [data-banner] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

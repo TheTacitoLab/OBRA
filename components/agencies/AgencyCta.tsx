@@ -10,6 +10,7 @@ export function AgencyCta() {
   return (
     <Section id="send-a-brief" tone="navy" size="large" className="cta-dark">
       <Editorial
+        stackMd
         heading={
           <h2 className="type-display">
             <MarkedTitle title="Got something live?" mark="live?" />

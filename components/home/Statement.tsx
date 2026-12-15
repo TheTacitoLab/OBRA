@@ -10,6 +10,11 @@ import type { Tone } from "../site/Section";
  * the chapter before with a rounded edge, holds while it is read, and the
  * next chapter slides over it (Sheets.tsx).
  *
+ * It arrives as one piece: the whole banner, colour and words together,
+ * slides in from the right the first time it comes into view (`banner`
+ * on the sheet; Reveal.tsx and [data-banner] in globals.css), so its
+ * words carry no entrance of their own.
+ *
  * `lines` are forced line breaks; within a line the browser balances the
  * wrap. `textClassName` sets the type colour where the surface's own
  * foreground is not the one wanted (lime on navy).
@@ -28,9 +33,14 @@ export function Statement({
   children?: ReactNode;
 }) {
   return (
-    <Sheet id={id} tone={tone} sectionClassName="sheet--round sheet--statement">
+    <Sheet
+      id={id}
+      tone={tone}
+      banner
+      sectionClassName="sheet--round sheet--statement"
+    >
       <Container className="statement">
-        <h2 className={`type-statement-xl ${textClassName}`} data-reveal="up">
+        <h2 className={`type-statement-xl ${textClassName}`}>
           {lines.map((line) => (
             // The trailing space keeps the lines apart in the text itself
             // (search, copy and paste); visually the block break hides it.
@@ -39,11 +49,7 @@ export function Statement({
             </span>
           ))}
         </h2>
-        {children && (
-          <div data-reveal="up" data-reveal-delay="2">
-            {children}
-          </div>
-        )}
+        {children && <div>{children}</div>}
       </Container>
     </Sheet>
   );

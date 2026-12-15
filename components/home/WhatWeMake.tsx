@@ -26,7 +26,7 @@ export function WhatWeMake() {
     >
       <Container className="home-chapter home-chapter--make">
         <div className="chapter-head chapter-head--reverse">
-          <h2 className="type-display type-display-tight" data-reveal="right">
+          <h2 className="type-display" data-reveal="right">
             {lead}
             <span className="mark mark--mid">{MARK}</span>
           </h2>

@@ -10,6 +10,9 @@ import { longestWordEm } from "@/lib/titleFit";
  * ("Merchandise") still fits a 320px viewport and a longer one
  * ("Trainingwear") drops a step. The desktop cap is the same for all.
  */
+/** A title no wider than this in em ("TOPS") takes the short composition. */
+const SHORT_TITLE_EM = 4.9;
+
 export type TitleTier = "short" | "mid" | "default" | "long";
 
 export function pageTitleClass(title: string, tier?: TitleTier) {
@@ -65,7 +68,7 @@ export function PageHero({
     return (
       <Section tone="paper" size={size} hero>
         <div
-          className={`fit-hero ${em <= 3.5 ? "fit-hero--short" : ""}`}
+          className={`fit-hero ${em <= SHORT_TITLE_EM ? "fit-hero--short" : ""}`}
           style={{ "--fit-em": em } as React.CSSProperties}
         >
           <h1 className="fit-title">{heading}</h1>

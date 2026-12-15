@@ -21,7 +21,7 @@ export function WhoFor() {
     >
       <Container className="home-chapter home-chapter--who">
         <div className="chapter-head">
-          <h2 className="type-display type-display-tight" data-reveal="left">
+          <h2 className="type-display" data-reveal="left">
             {whoFor.title}
           </h2>
         </div>

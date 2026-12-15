@@ -18,9 +18,12 @@ export function Footer() {
             <span className="logo w-[8.5rem]" aria-hidden="true" />
           </p>
 
+          {/* Three equal columns from lg, except that the last is never
+              narrower than the email address it holds (it would otherwise
+              run past the page edge at 1024px). */}
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 gap-x-6 gap-y-8 md:col-span-7 lg:grid-cols-3"
+            className="grid grid-cols-2 gap-x-6 gap-y-8 md:col-span-7 lg:grid-cols-[1fr_1fr_minmax(max-content,1fr)]"
           >
             <div>
               <h2 className="type-meta text-muted">

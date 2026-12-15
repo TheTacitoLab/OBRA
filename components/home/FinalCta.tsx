@@ -20,6 +20,7 @@ export function FinalCta() {
     >
       <Container className="py-section-lg">
         <Editorial
+          stackMd
           heading={
             <h2 className="type-display">
               <MarkedTitle title={finalCta.title} mark={finalCta.mark} />

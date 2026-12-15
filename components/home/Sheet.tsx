@@ -9,6 +9,7 @@ export function Sheet({
   id,
   tone,
   last = false,
+  banner = false,
   className = "",
   sectionClassName = "",
   children,
@@ -16,6 +17,8 @@ export function Sheet({
   id: string;
   tone: Tone;
   last?: boolean;
+  /** A text-only banner: slides in whole from the right (Reveal.tsx). */
+  banner?: boolean;
   className?: string;
   sectionClassName?: string;
   children: ReactNode;
@@ -25,6 +28,7 @@ export function Sheet({
       id={id}
       data-tone={tone}
       data-last={last ? "true" : undefined}
+      data-banner={banner ? "" : undefined}
       className={`sheet ${sectionClassName}`}
     >
       <div className={`sheet__inner ${className}`}>{children}</div>

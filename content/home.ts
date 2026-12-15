@@ -15,9 +15,11 @@ export const homeMeta = {
 };
 
 export const hero = {
+  /** The small line above the headline, from 1024px. */
+  eyebrow: "The merchandise studio",
   /**
-   * The headline is "Where great / ideas are / made" (Hero.tsx sets the
-   * lines). This is the small line beside it: each entry is a line from
+   * The headline is "Where great ideas are made" (Hero.tsx sets the
+   * lines). This is the line beneath it: each entry is a line from
    * 1024px, and it wraps as it falls below that.
    */
   sub: [

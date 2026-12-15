@@ -24,7 +24,9 @@ export function Editorial({
   reverse?: boolean;
   /** Heading takes 8 columns from lg (used with `reverse` for long lines). */
   wide?: boolean;
-  /** Stack on tablets and split only from lg (for asides that hold lists). */
+  /** Stack on tablets and split only from lg (for asides that hold lists,
+      and for headings with a word too long for seven tablet columns in the
+      display face, such as "SOMETHING" or "RELATIONSHIP."). */
   stackMd?: boolean;
   headingAlign?: "left" | "right";
   mobileAlignRight?: boolean;

@@ -105,28 +105,27 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   `--font-cap` in `app/globals.css`); update those two numbers when the
   typeface changes. The footer signs off with the line set enormous and cut
   by the page edge (`.footer-mark`).
-- **Hero headline**: "Where great ideas are made" (`components/home/Hero.tsx`),
-  to the left on a navy hero that is exactly the first screen, the last
-  word on the lime block, with a small line saying what the studio does
-  (`hero.sub` in `content/home.ts`) and a lime arrow linking on to the
-  pitch. Three layouts, each sized from the headline's width (`--lock` on
-  `.hero-title`):
-  - **Desktop, from 1024px**: an editorial lockup in the middle of the
-    first screen, every line the same width: "Where great", "ideas are"
-    larger and close beneath it, then "made" far larger on a lime block
-    whose edges sit on the edges of the type. The lockup is at most two
-    thirds of the column and 0.78 of the hero's free height, so its type
-    scales with the screen's width and height together and the film
-    stays in view around it. The small line stands to the right in a
-    narrow column, its last baseline and the arrow's tip on the block's
-    bottom edge.
+- **Hero headline**: "Where great ideas are made" (`components/home/Hero.tsx`)
+  on a navy hero that is exactly the first screen, with a line saying what
+  the studio does (`hero.sub` in `content/home.ts`) and a lime arrow
+  linking on to the pitch. One h1, three layouts:
+  - **Desktop, from 1024px**: one group centred on the screen, across and
+    down. A small, widely spaced eyebrow (`hero.eyebrow`), then the
+    headline in exactly two lines, "Where great" / "ideas are made", all
+    off-white at its own size (`--text-hero`: the longer line is 70% of
+    the screen wide, in a container of at most 85%, line height 0.95),
+    then the line in the text face at weight 500 and the arrow beneath it.
+    Nothing in the headline can wrap, and its size follows the screen's
+    width and height.
   - **Tablets, 768 to 1023px**: three lines at one size across the
-    column, the small line and arrow underneath.
+    column, "made" on the lime block, the line and arrow underneath.
   - **Phones**: four lines, each fitted to the full width ("Where" /
-    "great" / "ideas are" / "made" on a full-width block), the small line
+    "great" / "ideas are" / "made" on a full-width lime block), the line
     and arrow underneath.
 
-  Re-measure the ink widths in `app/globals.css` if the wording changes.
+  The tablet and phone lockups are fitted from the ink widths of those
+  lines (`--hero-*` in `app/globals.css`); re-measure them if the wording
+  or the display face changes.
 - **Hero film** (`components/home/HeroVideo.tsx`, `public/media/`): dark,
   navy-graded footage of the work being made, muted and looping behind
   the title. It is kept out of the page's loading: the element has no
@@ -143,18 +142,35 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   off-white, on its own band under the hero (`components/home/Pitch.tsx`,
   the `pitch` lines in `content/home.ts`): four lines as written from
   768px, wrapping as it falls on phones.
-- **Type**: two families. Display (headings, navigation, buttons) is
-  Aeonik by intent (Black for display, Bold and Medium below it); it is
-  licensed and not bundled, so Figtree from next/font stands in with the
-  same weights and `app/layout.tsx` documents the drop-in (`--font-aeonik`
-  takes over the display stack once the files are wired; update
-  `--font-ascent` / `--font-cap` for the lime block). Running text is DM
-  Sans from next/font (`--font-sans`). Display sizes (`type-hero`,
-  `type-display`, `type-display-xl`, `type-page`, `type-link`,
-  `type-link-sm`) are tuned to measured glyph widths so the longest word in
-  each role fits the narrowest viewport it appears at, with separate
-  formulas for phones, tablets and desktop; the container widens to 140rem
-  so 1900px and 2200px screens use their width.
+- **Type**: one system, two voices, set once at the top of the components
+  layer in `app/globals.css` (tokens in the "Type tokens" block above it).
+  - **Display**: PP Monument Extended Bold, capitals, tracking -0.025em,
+    line height 0.95. The major headings, hero titles and statement
+    banners (`type-hero`, `type-display`, `type-display-xl`, `type-page`,
+    `fit-title`, `type-statement-xl`, the enormous links, the people's
+    names). From 1024px every one of them is one size (`--text-display`:
+    the homepage headline as it sets at 60% of the screen's width, up to
+    136px); only the homepage headline itself is larger (`--text-hero`,
+    70%). Nothing is scaled to fill its container, a longer heading takes
+    more lines. Below 1024px the phone and tablet sizes are the ones those
+    layouts were built on, narrowed once for the wider face
+    (`--display-narrow`). A heading with a word too long for seven tablet
+    columns stacks above its copy until 1024px (`stackMd` on `Editorial`).
+  - **Text**: Söhne. Body copy, subtitles, navigation, buttons and the
+    smaller headings (weight 600, tracking -0.02em), which include the
+    mid-level titles that share a row with copy (`type-display-sm`);
+    weights 400, 500 and 600 only.
+  - **The files**: both faces are licensed and not in this repository (it
+    is public). Until they are supplied the stand-ins load from next/font:
+    Archivo at its widest for display, Inter for text. `app/layout.tsx`
+    documents the drop-in (`--font-monument` and `--font-sohne` take over
+    the stacks once wired). Then re-measure the display metrics
+    (`--font-ascent`, `--font-cap`, `--display-fit`, `--hero-*`,
+    `--display-narrow`, and `--display-stretch: normal`) and the tables in
+    `lib/titleFit.ts`.
+
+  The container widens to 140rem so 1900px and 2200px screens use their
+  width.
 - **Rhythm**: `--spacing-section`, `-sm`, `-lg`, `--spacing-head`,
   `--spacing-body` drive `py-section`, `mt-head`, `mt-body` and friends;
   mobile sits at the low end of each clamp.
@@ -166,15 +182,14 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   `--radius-section` (24px on desktop down to 12px on phones) that laps the
   section above by the same amount (`.section-round` on other pages;
   `.sheet--round` and `.sheets--lap` on the homepage; the footer).
-- **Fitted titles**: the product-page hero (PageHero `full`), About's
-  title (on its own line, `.fit-hero--solo`) and the agencies hero size the
-  h1 from its own words. `lib/titleFit.ts`
-  measures the title in em from the display face's glyph widths at build
-  time; CSS divides the space available by that (`--fit-em`, container
-  units), capped, so a short title (TOPS) runs large and a long one wraps
-  without overflowing. The copy sits beside the title rather than at the
-  far edge: from lg for a short title, from xl for the rest; stacked
-  otherwise. Remeasure the widths when Aeonik replaces Figtree.
+- **Fitted titles**, below 1024px only: the product-page hero (PageHero
+  `full`), About's title (`.fit-hero--solo`) and the agencies hero size the
+  h1 from its own words. `lib/titleFit.ts` measures the title in em from
+  the display face's glyph widths at build time; CSS divides the space
+  available by that (`--fit-em`, container units), capped, so a short
+  title (TOPS) runs large and a long one wraps without overflowing. From
+  1024px the title is the display size and the copy sits beside it rather
+  than at the far edge: from lg for a short title, from xl for the rest.
 - **Agencies page**: two halves. First a commercial landing page in the
   homepage's voice (fitted hero with the scroll cue, three alternating
   sections, one choice: read the guide or enquire). Then the full guide on
@@ -222,6 +237,13 @@ off-white alternate; lime and lilac carry the call-outs.
   the first laps the one before with the rounded section edge. Phones and
   `prefers-reduced-motion` get plain flow. The header tone follows the
   section actually under it.
+- **Statement banners** (`Statement.tsx`): the one entrance that is not a
+  settle. The whole banner, colour and words together, slides in from the
+  right the first time it enters the screen (0.95s, ease-out), then
+  rests exactly where it was; its stack clips the slide so the page never
+  scrolls sideways. `banner` on a `Sheet` opts in (`[data-banner]` in
+  `globals.css`, triggered once by `Reveal.tsx`). Reduced motion and
+  browsers without `overflow: clip` get the banner in place.
 - **Compact chapters** (`.home-chapter`, not `.chapter`, which the agency
   guide owns): Who for and What we make size to their content (about 70-85%
   and 86-97% of a desktop screen), with the title on one line and the copy

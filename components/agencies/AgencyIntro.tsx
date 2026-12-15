@@ -133,6 +133,7 @@ export function AgencyIntro() {
       <Section tone="paper" size="large" rounded>
         <Editorial
           align="start"
+          stackMd
           heading={
             <h2 className="type-display">
               <MarkedTitle title={"Your client.\nYour relationship."} mark="relationship." />

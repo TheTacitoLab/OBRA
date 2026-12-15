@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Figtree } from "next/font/google";
+import { Archivo, Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -9,39 +9,54 @@ import { consentBootstrapScript } from "@/lib/consent";
 import { ogImage } from "@/lib/metadata";
 import { siteConfig } from "@/lib/siteConfig";
 
-// Two families: the display face for headings, navigation and buttons, and
-// DM Sans for running text. Both are variable fonts, so every weight comes
-// from one file each.
+// Two families, held in one place (the type system is in globals.css):
 //
-// Aeonik is the intended display typeface. It is a licensed font and is not
-// bundled here; Figtree is the closest available stand-in (geometric-leaning,
-// round full stop, weights to 900). To drop Aeonik in once the licensed
-// files are in the repo:
+//   Display  PP Monument Extended Bold: major headings, hero titles and
+//            the text-only statement banners.
+//   Text     Söhne: body copy, subtitles, navigation, buttons and the
+//            smaller headings.
+//
+// Both are licensed typefaces and their files are not in this repository
+// (it is public, and neither licence allows the files to be published in
+// one). Until they are supplied the closest open-licensed stand-ins load
+// from next/font: Archivo at its widest (125%) for the display face and
+// Inter for the text face.
+//
+// To switch to the licensed faces, with the .woff2 files in app/fonts/
+// (kept out of a public repository):
 //
 //   import localFont from "next/font/local";
-//   const aeonik = localFont({
+//   const monument = localFont({
+//     src: "./fonts/PPMonumentExtended-Bold.woff2",
+//     weight: "700",
+//     variable: "--font-monument",
+//     display: "swap",
+//   });
+//   const sohne = localFont({
 //     src: [
-//       { path: "./fonts/Aeonik-Regular.woff2", weight: "400" },
-//       { path: "./fonts/Aeonik-Medium.woff2", weight: "500" },
-//       { path: "./fonts/Aeonik-Bold.woff2", weight: "700" },
-//       { path: "./fonts/Aeonik-Black.woff2", weight: "900" },
+//       { path: "./fonts/Sohne-Buch.woff2", weight: "400" },
+//       { path: "./fonts/Sohne-Kraftig.woff2", weight: "500" },
+//       { path: "./fonts/Sohne-Halbfett.woff2", weight: "600" },
+//       { path: "./fonts/Sohne-Dreiviertelfett.woff2", weight: "700" },
 //     ],
-//     variable: "--font-aeonik",
+//     variable: "--font-sohne",
 //     display: "swap",
 //   });
 //
-// and add `aeonik.variable` to the <html> className below. The display
-// stack in globals.css prefers --font-aeonik when it is defined and falls
-// back to --font-figtree otherwise, so nothing else changes; update
-// --font-ascent and --font-cap there to Aeonik's metrics for the lime block.
-const figtree = Figtree({
+// and add `monument.variable` and `sohne.variable` to the <html> className
+// below. The stacks in globals.css prefer --font-monument and --font-sohne
+// when they are defined, so nothing else changes family; then remeasure
+// the display face (the "Display face metrics" block in globals.css and
+// the tables in lib/titleFit.ts) so the fitted lines still fit.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-figtree",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -71,7 +86,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${figtree.variable} ${dmSans.variable} h-full`}
+      className={`${archivo.variable} ${inter.variable} h-full`}
     >
       <head>
         {/* First in <head>: Consent Mode defaults (everything denied) and
