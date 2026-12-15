@@ -47,7 +47,7 @@ export function pageTitleClass(title: string, tier?: TitleTier) {
  * with the copy beside it, bottom-aligned (the index pages: What we make,
  * Who for, Services).
  *
- * `mark` is the end of the title to set on the lime block, on its own line.
+ * `mark` is the end of the title that takes a line of its own.
  */
 export function PageHero({
   title,

@@ -7,7 +7,7 @@ import { Section } from "../site/Section";
 import { agencyEvents, agencyLinks } from "@/content/agencies";
 import { longestLineEm, longestWordEm } from "@/lib/titleFit";
 
-/** The h1, one forced line per entry (the last on the lime block). */
+/** The h1, one forced line per entry. */
 const titleLines = ["Custom merchandise", "production for", "agencies."];
 
 /**
@@ -33,7 +33,7 @@ export function AgencyHero() {
                 className="rise-line"
                 style={{ "--d": `${index * 0.08}s` } as React.CSSProperties}
               >
-                <span>{last ? <MarkedTitle title={line} mark={line} /> : `${line} `}</span>
+                <span>{last ? line : `${line} `}</span>
               </span>
             );
           })}

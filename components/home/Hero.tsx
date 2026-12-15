@@ -8,27 +8,20 @@ import { hero } from "@/content/home";
  * quiet film of the work being made (HeroVideo.tsx): "Where great ideas
  * are made". What the studio is sits on its own band beneath (Pitch.tsx).
  *
- * Desktop, from 1024px: centred on the screen, across and down. A small,
- * widely spaced eyebrow, then the headline in two lines, "Where great" /
- * "ideas are made", all off-white at the display size (about 60% of the
- * screen wide), then the line saying what the studio does and the lime
- * arrow on to the pitch. Sizes and gaps follow the screen's width and
- * height, so the film stays in view around it.
+ * One composition at every width, centred on the screen, across and down:
+ * a small, widely spaced eyebrow, the headline in two lines ("Where great"
+ * / "ideas are made"), all off-white, then the line saying what the studio
+ * does in its own two lines and the lime arrow on to the pitch.
  *
- * Tablets, 768 to 1023px: three lines at one size across the column,
- * "made" on the lime block, the line and arrow underneath. Phones: four
- * lines, each fitted to the full width ("Where" / "great" / "ideas are"
- * / "made" on a full-width lime block), the line and arrow underneath.
- * Neither shows the eyebrow.
- *
- * One h1 serves all three: the same three spans are laid out as two,
- * three or four lines in globals.css (.type-hero).
+ * Only the sizes differ (globals.css, .type-hero): from 1024px the
+ * headline is Bold with its longer line 70% of the screen wide; below, it
+ * is Regular and fitted to the width of the screen.
  */
 export function Hero() {
   return (
     <Sheet id="top" tone="navy" sectionClassName="sheet--hero">
       <HeroVideo />
-      <Container className="relative flex flex-1 flex-col pb-7 pt-[5.75rem] sm:pb-9 sm:pt-28 lg:pb-[var(--hero-foot)] lg:pt-[var(--hero-top)]">
+      <Container className="relative flex flex-1 flex-col pb-[var(--hero-foot)] pt-[var(--hero-top)]">
         <div className="hero-stage">
           <div className="hero-lockup">
             <div className="hero-title">
@@ -55,9 +48,7 @@ export function Hero() {
                   className="rise-line type-hero__l3"
                   style={{ "--d": "0.16s" } as React.CSSProperties}
                 >
-                  <span>
-                    <span className="mark hero-made">made</span>
-                  </span>
+                  <span>made</span>
                 </span>
               </h1>
               <div

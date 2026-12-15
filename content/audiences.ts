@@ -21,7 +21,7 @@ export type AudienceContent = {
   slug: string;
   /** Hero statement in sentence case, 2-5 words, ending with a full stop. */
   headline: string;
-  /** The end of the headline set on the lime block, when it has one. */
+  /** The end of the headline that takes its own line, when it has one. */
   headlineMark?: string;
   /** Overrides the phone title tier when the longest word is glyph-narrow. */
   headlineTier?: "short" | "mid" | "default" | "long";

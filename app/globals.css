@@ -10,7 +10,7 @@
   --color-navy: #092742; /* Navy - primary dark background, main text */
   --color-paper: #f9f9fa; /* Off-white - primary light background */
   --color-lilac: #c8b8de; /* Lilac - the secondary: call-out sections with bold type */
-  --color-lime: #ccff00; /* Lime - the accent: the block behind one heading word, call-out sections, hover blocks, focus, underlines */
+  --color-lime: #ccff00; /* Lime - the accent: call-out sections, buttons, arrows, focus, underlines */
 
   /* Washed variants of the brand hues (each mixed into off-white) for the
      quieter surfaces between the main ones and the occasional block. */
@@ -92,7 +92,7 @@
 }
 
 /* Lilac as a surface: the call-out sections. Navy type; running copy stays
-   close to full navy (5.6:1). The lime block still reads on it. */
+   close to full navy (5.6:1). */
 [data-tone="lilac"] {
   --bg: var(--color-lilac);
   --fg: var(--color-navy);
@@ -144,18 +144,20 @@
 /* =========================================================================
    Type tokens.
 
-   Display face metrics, in em, measured in the browser from the face that
-   is loaded (now the stand-in, Archivo at 125% width, weight 700, at the
-   display tracking). Remeasure all of them, and the tables in
-   lib/titleFit.ts, when PP Monument Extended Bold replaces it:
-     --font-ascent, --font-cap   vertical metrics, for the lime block behind
-                                 a heading word (.mark) and the phone hero.
-     --display-fit               "IDEAS ARE MADE", the longer line of the
-                                 homepage headline, which the display sizes
-                                 are worked out from.
-     --hero-*                    ink widths of the homepage headline's
-                                 lines and first-letter side bearings, for
-                                 the fitted phone and tablet lockups.
+   Face metrics, in em, measured in the browser from the faces that are
+   loaded (now the stand-ins: Archivo at 125% width for display, Inter for
+   text). Remeasure all of them, and the tables in lib/titleFit.ts, when
+   PP Monument Extended and Söhne replace them:
+     --font-ascent               the display face's ascent, for the
+                                 underline under the enormous links.
+     --display-fit               "IDEAS ARE MADE" in Bold at the display
+                                 tracking: the longer line of the homepage
+                                 headline, which the display sizes are
+                                 worked out from.
+     --hero-fit-regular          the same line in Regular, which the
+                                 headline is set in below 1024px.
+     --hero-sub-fit              the longer of the two lines under the
+                                 headline, in the text face at weight 500.
      --display-narrow            how much narrower the face the phone and
                                  tablet sizes were drawn for was (the least
                                  of the ratios across the site's headings),
@@ -165,16 +167,9 @@
    ========================================================================= */
 :root {
   --font-ascent: 0.878;
-  --font-cap: 0.6875;
   --display-fit: 10.76;
-  --hero-a: 9.291; /* WHERE GREAT */
-  --hero-where: 4.678;
-  --hero-great: 4.251;
-  --hero-ideas: 6.622; /* IDEAS ARE */
-  --hero-made: 3.638;
-  --hero-lsb: 0.078; /* I, M */
-  --hero-lsb-w: 0;
-  --hero-lsb-g: 0.047;
+  --hero-fit-regular: 10.62;
+  --hero-sub-fit: 19.3;
   --display-narrow: 0.7;
   --display-stretch: 125%;
 
@@ -366,26 +361,29 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
 
   /* Hero statement: "WHERE GREAT IDEAS ARE MADE" on a hero that is
      exactly the first screen, with a quiet film behind (.hero-video).
-     Desktop, from 1024px: exactly two lines, "WHERE GREAT" over "IDEAS
-     ARE MADE", both at the display size and all off-white (the longer
-     line is about 70% of the screen wide, in a container of at most
-     85%). A small, widely spaced eyebrow sits close above it; the line
-     saying what the studio does and the lime arrow sit beneath. The
+     One composition at every width: a small, widely spaced eyebrow, the
+     headline in exactly two lines ("WHERE GREAT" over "IDEAS ARE MADE",
+     all off-white, and nothing in it can wrap), the line saying what the
+     studio does in its own two lines, and the lime arrow beneath. The
      whole group is centred on the screen, across and down.
-     Tablets, 768 to 1023px: three lines at one size, set so "WHERE
-     GREAT" (--hero-a of ink) spans the column, less only where the
-     screen is too short for three lines of it; "MADE" on the site's lime
-     block (.mark), proud of the column on the left.
-     Phones: four lines, each fitted to the full width and laid out as
-     its capitals alone (--font-cap) so the gaps are even: "WHERE",
-     "GREAT", "IDEAS ARE", and "MADE" on a lime block the full width.
-     The ink widths are the tokens with the face's metrics above. */
+     What changes with the screen is the size. From 1024px the headline
+     is Bold and its longer line is 70% of the screen wide (--text-hero).
+     Below that it is Regular and fitted to the width there is: the full
+     column on phones, easing to that 70% by 1024px, with the line under
+     it scaled to match. */
   .sheet--hero {
-    /* The hero's padding from 1024px, the same above and below, so the
-       group is centred on the screen itself. */
-    --hero-top: clamp(5rem, 10vh, 7rem);
+    /* The hero's padding, the same above and below, so the group is
+       centred on the screen itself (the header floats over the top). */
+    --hero-top: clamp(4.25rem, 10vh, 7rem);
     --hero-foot: var(--hero-top);
   }
+  @media (min-width: 1024px) {
+    .sheet--hero {
+      --hero-top: clamp(5rem, 10vh, 7rem);
+    }
+  }
+  /* One full screen. svh is the screen with the phone browser's bars
+     showing, so the hero is exactly what is visible when the page opens. */
   .sheet.sheet--hero {
     min-height: 100vh;
     min-height: 100svh;
@@ -405,36 +403,82 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .hero-video[data-on="true"] {
     opacity: 1;
   }
-  /* The headline sits in the middle of the hero's height. */
+  /* The group sits in the middle of the hero's height. */
   .hero-stage {
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: center;
   }
+  /* The column the headline is fitted to (cqw below is this width). */
   .hero-lockup {
     width: 100%;
     container-type: inline-size;
   }
-  /* The headline and the line with it. Below 1024px --lock is the
-     headline's width: set here so the lines can be sized from it. */
+  /* The eyebrow, the headline and the line with its arrow, as one group. */
   .hero-title {
-    /* Phones. 15rem: the hero's padding and the line under the headline,
-       which is 0.834 of its width tall. */
-    --lock: min(100cqw, max(15rem, calc((100vh - 15rem) / 0.834)));
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
-  @media (min-width: 768px) {
+  /* Below 1024px. --hero-w is the width the headline's longer line is
+     fitted to: the column up to about 430px (99% of it, so rounding can
+     never push the line past the edge), then a share of the screen that
+     eases to the desktop's 70% at 1024px. --hero-size is the size that
+     gives it: less only on a screen too short for the group (16.5rem is
+     everything in the hero that does not scale with the headline; its
+     two lines and the gap under them are 2.2 of its size), and never
+     wider than the column whatever else. */
+  @media (max-width: 1023.98px) {
     .hero-title {
-      /* Tablets: the column, or what fits the screen's height (three
-         lines at 0.9 are 2.7em; 16rem is the hero's padding and the line
-         under the headline). */
-      --lock: min(
-        100cqw,
-        max(20rem, calc((100vh - 16rem) * var(--hero-a) / 2.7))
+      --hero-vh: 100vh;
+      --hero-w: min(99cqw, 16rem + 45vw);
+      --hero-size: min(
+        calc(99cqw / var(--hero-fit-regular)),
+        clamp(
+          1.375rem,
+          min(
+            calc(var(--hero-w) / var(--hero-fit-regular)),
+            calc((var(--hero-vh) - 16.5rem) / 2.2)
+          ),
+          6rem
+        )
       );
     }
+    @supports (height: 100svh) {
+      .hero-title {
+        --hero-vh: 100svh;
+      }
+    }
   }
+  @media (min-width: 1024px) {
+    .hero-title {
+      --hero-size: var(--text-hero);
+    }
+  }
+  .hero-eyebrow {
+    margin-bottom: clamp(0.625rem, 0.3rem + 1vh, 1.125rem);
+    /* The tracking after the last letter, taken back so the line is
+       centred on its letters. */
+    padding-left: 0.32em;
+    font-weight: 500;
+    font-size: clamp(0.6875rem, 0.62rem + 0.25vw, 0.75rem);
+    line-height: 1.2;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  @media (min-width: 1024px) {
+    .hero-eyebrow {
+      font-size: clamp(0.75rem, 0.56rem + 0.3vw, 1rem);
+    }
+  }
+  /* Two lines, always: the first span is the first line; "IDEAS ARE" and
+     "MADE" share the second, a word space apart, and nothing in the
+     headline can wrap. The size is the one that fits the longer line to
+     its target width. */
   .type-hero {
     white-space: nowrap;
   }
@@ -442,136 +486,71 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .type-hero * {
     letter-spacing: var(--display-tracking);
   }
-  /* The eyebrow above the headline: desktop only. */
-  .hero-eyebrow {
-    display: none;
+  .type-hero > .type-hero__l1 {
+    display: block;
   }
-  @media (max-width: 767.98px) {
+  .type-hero > .type-hero__l2,
+  .type-hero > .type-hero__l3 {
+    display: inline-block;
+    vertical-align: top;
+  }
+  @media (max-width: 1023.98px) {
     .type-hero {
-      --gap: calc(var(--lock) * 0.058);
-      display: flex;
-      flex-direction: column;
-      gap: var(--gap);
-      width: var(--lock);
-      font-size: 1rem;
-      line-height: var(--font-cap);
-    }
-    /* The masks the lines rise from, with room for round letters. */
-    .type-hero > .rise-line {
-      padding: calc(var(--lock) * 0.02);
-      margin: calc(var(--lock) * -0.02);
-    }
-    /* Each line is pulled back by its first letter's side bearing, so the
-       ink starts on the edge. */
-    .type-hero__l1 .word {
-      display: block;
-      margin-left: calc(var(--hero-lsb-w) * -1em);
-      font-size: calc(var(--lock) / var(--hero-where));
-    }
-    .type-hero__l1 .word + .word {
-      margin-top: var(--gap);
-      margin-left: calc(var(--hero-lsb-g) * -1em);
-      font-size: calc(var(--lock) / var(--hero-great));
-    }
-    .type-hero__l2 {
-      font-size: calc(var(--lock) / var(--hero-ideas));
-    }
-    .type-hero__l2 > span {
-      margin-left: calc(var(--hero-lsb) * -1em);
-    }
-    /* "MADE" on a block the full width: the word fills it, a pad in from
-       each side, and the same pad above and below its capitals. */
-    .type-hero .hero-made {
-      --pad: calc(var(--lock) * 0.0376);
-      --made: calc((var(--lock) - var(--pad) * 2) / var(--hero-made));
-      display: flex;
-      align-items: center;
-      height: calc(var(--made) * var(--font-cap) + var(--pad) * 2);
-      margin: 0;
-      padding: 0 0 0 calc(var(--pad) - var(--hero-lsb) * var(--made));
-      background: var(--color-lime);
-      font-size: var(--made);
+      font-weight: 400;
+      font-size: var(--hero-size);
     }
   }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    .type-hero {
-      font-size: calc(var(--lock) / var(--hero-a));
-      line-height: 0.9;
-    }
-    /* Pulled back by the first letter's side bearing, so the three lines
-       start on one edge. */
-    .type-hero__l1 > span {
-      margin-left: calc(var(--hero-lsb-w) * -1em);
-    }
-    .type-hero__l2 > span,
-    .type-hero__l3 > span {
-      margin-left: calc(var(--hero-lsb) * -1em);
-    }
-  }
-  /* Desktop: the eyebrow, the headline and the line with its arrow as one
-     group, centred across and down (.hero-stage centres it in the hero's
-     height). */
   @media (min-width: 1024px) {
-    .hero-title {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .hero-eyebrow {
-      display: block;
-      margin-bottom: clamp(0.625rem, 0.3rem + 1vh, 1.125rem);
-      /* The tracking after the last letter, taken back so the line is
-         centred on its letters. */
-      padding-left: 0.32em;
-      font-weight: 500;
-      font-size: clamp(0.75rem, 0.56rem + 0.3vw, 1rem);
-      line-height: 1.2;
-      letter-spacing: 0.32em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-    /* Two lines, always: the first span is the first line; "IDEAS ARE"
-       and "MADE" share the second, a word space apart, and nothing in
-       the headline can wrap (white-space: nowrap on .type-hero). The
-       size is the one that fits the longer line to its target width, so
-       it never reaches the container's edge. */
     .type-hero {
       max-width: 85vw;
     }
-    .type-hero > .type-hero__l1 {
-      display: block;
-    }
-    .type-hero > .type-hero__l2,
-    .type-hero > .type-hero__l3 {
-      display: inline-block;
-      vertical-align: top;
-    }
-    /* All off-white: the block and its navy lettering are for the
-       smaller screens. */
-    .type-hero .hero-made {
-      margin: 0;
-      padding: 0;
-      background: none;
-      color: inherit;
-    }
   }
-  /* The line saying what the studio does, and the arrow on to the pitch.
-     Under the headline; below 1024px the arrow is at the far end. */
+  /* The line saying what the studio does, in its two lines as written,
+     and the arrow on to the pitch beneath it. --sub-gap is the clear
+     space between the foot of the headline's letters and the top of the
+     line's: the margin is that, less the room each line box keeps around
+     its own letters (0.14 of the headline's size under its baseline,
+     about a quarter of the line's own size above its capitals). */
   .hero-sub {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.25rem;
-    margin-top: clamp(1.5rem, 4vh, 2.25rem);
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.875rem, 2.2vh, 1.5rem);
+    margin-top: calc(
+      var(--sub-gap) - var(--hero-size) * 0.141 - var(--sub-size) * 0.27
+    );
+  }
+  /* Below 1024px the line is sized from the headline (its longer line
+     comes to about 84% of the headline's width on phones), between 13
+     and 17px, and never wider than the column. The gap above it grows
+     with the headline too, so tablets meet the desktop's. */
+  @media (max-width: 1023.98px) {
+    .hero-sub {
+      --sub-gap: max(
+        clamp(1rem, 0.6rem + 1.1vh, 1.5rem),
+        calc(var(--hero-size) * 0.42)
+      );
+      --sub-size: min(
+        calc(99cqw / var(--hero-sub-fit)),
+        clamp(0.8125rem, calc(var(--hero-size) * 0.462), 1.0625rem)
+      );
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-sub {
+      --sub-gap: clamp(1.625rem, 1.2rem + 1vh, 1.875rem);
+      --sub-size: clamp(1rem, 0.58rem + 0.42vw + 0.36vh, 1.5rem);
+    }
   }
   .hero-sub__text {
-    max-width: 22em;
     font-weight: 500;
-    font-size: clamp(1rem, 0.8rem + 0.55vw, 1.375rem);
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
+    font-size: var(--sub-size);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .hero-sub__text > .line {
+    display: block;
+    white-space: nowrap;
   }
   .hero-sub__arrow {
     display: inline-flex;
@@ -580,13 +559,18 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    margin: 0 -0.5rem -0.5rem 0;
     color: var(--color-lime);
   }
   .hero-sub__arrow > svg {
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 1.625rem;
+    height: 1.625rem;
     animation: hero-arrow-bob 1.8s ease-in-out infinite;
+  }
+  @media (min-width: 1024px) {
+    .hero-sub__arrow > svg {
+      width: 1.875rem;
+      height: 1.875rem;
+    }
   }
   @keyframes hero-arrow-bob {
     0%,
@@ -595,39 +579,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     }
     50% {
       transform: translateY(0.25rem);
-    }
-  }
-  /* Desktop: centred under the headline, the two lines as written, the
-     arrow beneath them. --sub-gap is the clear space between the foot of
-     the headline's letters and the top of the line's (24 to 32px): the
-     margin is that, less the room each line box keeps around its own
-     letters (0.14 of the headline's size under its baseline, about a
-     quarter of the line's own size above its capitals). */
-  @media (min-width: 1024px) {
-    .hero-sub {
-      --sub-gap: clamp(1.625rem, 1.2rem + 1vh, 1.875rem);
-      --sub-size: clamp(1rem, 0.58rem + 0.42vw + 0.36vh, 1.5rem);
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: clamp(0.875rem, 2.2vh, 1.5rem);
-      margin-top: calc(
-        var(--sub-gap) - var(--text-hero) * 0.141 - var(--sub-size) * 0.27
-      );
-    }
-    .hero-sub__text {
-      max-width: none;
-      font-weight: 500;
-      font-size: var(--sub-size);
-      line-height: 1.4;
-      letter-spacing: -0.01em;
-    }
-    .hero-sub__text > .line {
-      display: block;
-      white-space: nowrap;
-    }
-    .hero-sub__arrow {
-      margin: 0;
     }
   }
 
@@ -1063,54 +1014,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
 
   /* -------------------------------------------------------------------
-     Lime block: the brand punctuation. A solid block behind one word of a
-     heading, navy type on the brand lime. It is a background painted per
-     line fragment and sized from the font's metrics so it clears the caps
-     by --mark-pad above and below whatever the line-height, and the
-     negative margins keep the block from moving the word or its
-     neighbours; a block that starts a line sits proud of the text column.
-     .mark is always on; .mark-hover wipes in like the underline.
-     ------------------------------------------------------------------- */
-  .mark,
-  .mark-hover {
-    --mark-pad: 0.12em;
-    --mark-inset: 0.12em;
-    --mark-h: calc(var(--font-cap) * 1em + var(--mark-pad) * 2);
-    --mark-y: calc(
-      (var(--font-ascent) - var(--font-cap)) * 1em - var(--mark-pad)
-    );
-    background-image: linear-gradient(var(--color-lime), var(--color-lime));
-    background-repeat: no-repeat;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    padding-inline: var(--mark-inset);
-    margin-inline: calc(var(--mark-inset) * -1);
-  }
-  .mark {
-    background-size: 100% var(--mark-h);
-    background-position: 0 var(--mark-y);
-    color: var(--color-navy);
-  }
-  /* A block after other words on its line keeps the word space in front. */
-  .mark--mid {
-    margin-inline-start: 0;
-  }
-  .mark-hover {
-    background-size: 0% var(--mark-h);
-    background-position: 100% var(--mark-y);
-    transition:
-      background-size 0.25s var(--ease-out-quart),
-      color 0.2s var(--ease-out-quart);
-  }
-  a:hover .mark-hover,
-  a:focus-visible .mark-hover,
-  a:active .mark-hover {
-    background-size: 100% var(--mark-h);
-    background-position: 0 var(--mark-y);
-    color: var(--color-navy);
-  }
-
-  /* -------------------------------------------------------------------
      Enormous link lists
      ------------------------------------------------------------------- */
   /* Internal separators only: no line above the first row or below the last. */
@@ -1124,15 +1027,15 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     border-top: 0;
   }
   @media (hover: hover) {
-    .biglist:not(.biglist--block):has(> li:hover) > li:not(:hover) {
+    .biglist:has(> li:hover) > li:not(:hover) {
       opacity: 0.45;
     }
-    .biglist:not(.biglist--block) > li:hover {
+    .biglist > li:hover {
       transform: translateX(0.35rem);
     }
   }
-  /* Block, not flex: the label must stay an inline box so the lime block
-     and the underline are painted per line fragment, sized to the caps.
+  /* Block, not flex: the label must stay an inline box so the underline
+     is painted per line fragment.
      The padding grows on small type so the link is at least 44px tall. */
   .biglink {
     --biglink-pad: max(0.16em, calc((2.75rem - 1em) / 2));
@@ -1420,13 +1323,21 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     background-color: transparent;
     border-bottom-color: transparent;
   }
-  /* Phones and tablets: a solid bar at all times (the page colour, or navy
-     over a navy section), so nothing shows through or under it as
-     the page scrolls. The open menu keeps its own surface. */
+  /* Phones and tablets: a solid bar (the page colour, or navy over a navy
+     section), so nothing shows through or under it as the page scrolls.
+     The open menu keeps its own surface. */
   @media (max-width: 1023.98px) {
     .site-header:not([data-menu-open="true"]) {
       background-color: var(--nav-bg);
       border-bottom-color: var(--nav-line);
+    }
+    /* Except on the homepage before it has moved: the bar is clear over
+       the hero's film, as it is on desktop, and solid from the first
+       scroll. */
+    html:has(.sheet--hero)
+      .site-header[data-scrolled="false"]:not([data-menu-open="true"]) {
+      background-color: transparent;
+      border-bottom-color: transparent;
     }
   }
   .site-header__bar {
@@ -2854,12 +2765,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     text-transform: uppercase;
     color: var(--muted);
   }
-  .band--sweet .band__tag {
-    padding: 0.15em 0.45em;
-    border-radius: 2px;
-    background-color: var(--color-lime);
-    color: var(--color-navy);
-  }
   .band__lead {
     font-weight: 600;
     font-size: 1.0625rem;
@@ -3346,7 +3251,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .burger__line,
   .service::after,
   .u-wipe,
-  .mark-hover,
   .btn,
   .btn__arrow,
   .plus-icon,

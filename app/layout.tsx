@@ -12,7 +12,8 @@ import { siteConfig } from "@/lib/siteConfig";
 // Two families, held in one place (the type system is in globals.css):
 //
 //   Display  PP Monument Extended Bold: major headings, hero titles and
-//            the text-only statement banners.
+//            the text-only statement banners. Regular as well, for the
+//            homepage headline on phones and tablets.
 //   Text     Söhne: body copy, subtitles, navigation, buttons and the
 //            smaller headings.
 //
@@ -27,8 +28,10 @@ import { siteConfig } from "@/lib/siteConfig";
 //
 //   import localFont from "next/font/local";
 //   const monument = localFont({
-//     src: "./fonts/PPMonumentExtended-Bold.woff2",
-//     weight: "700",
+//     src: [
+//       { path: "./fonts/PPMonumentExtended-Regular.woff2", weight: "400" },
+//       { path: "./fonts/PPMonumentExtended-Bold.woff2", weight: "700" },
+//     ],
 //     variable: "--font-monument",
 //     display: "swap",
 //   });

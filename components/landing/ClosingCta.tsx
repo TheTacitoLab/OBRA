@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/siteConfig";
 
 /**
  * The closing call to action used at the foot of every landing page, with
- * the last word of the title on the lime block.
+ * the last word of the title on its own line.
  */
 export function ClosingCta({
   title = "Get in touch.",

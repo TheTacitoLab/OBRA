@@ -1,11 +1,12 @@
 import { Fragment } from "react";
 
 /**
- * A heading with its final word (or words) on the lime block. A "\n" in
- * `title` forces a line break there; without one the break goes before the
- * marked word so the block starts its own line ("Start a / project."). A
- * marked word that follows other words on its line ("Built for / your
- * client.") keeps the word space in front of the block.
+ * A heading in set lines, all in its own colour. A "\n" in `title` forces
+ * a line break there. `mark` names the closing word or words: in a title
+ * with no "\n" they take a line of their own ("Start a / project.").
+ *
+ * (They were once set on a lime block, hence the name. The block is gone;
+ * the lines break exactly where they did.)
  */
 export function MarkedTitle({ title, mark }: { title: string; mark?: string }) {
   const lines = title.split("\n");
@@ -16,7 +17,9 @@ export function MarkedTitle({ title, mark }: { title: string; mark?: string }) {
       <br />
     </Fragment>
   ));
-  if (!mark || !last.endsWith(mark)) {
+  const before =
+    mark && last.endsWith(mark) ? last.slice(0, -mark.length).trimEnd() : "";
+  if (!before || lines.length > 1) {
     return (
       <Fragment>
         {lead}
@@ -24,25 +27,11 @@ export function MarkedTitle({ title, mark }: { title: string; mark?: string }) {
       </Fragment>
     );
   }
-  const before = last.slice(0, -mark.length).trimEnd();
-  if (before && lines.length > 1) {
-    return (
-      <Fragment>
-        {lead}
-        {before} <span className="mark mark--mid">{mark}</span>
-      </Fragment>
-    );
-  }
   return (
     <Fragment>
-      {lead}
-      {before && (
-        <Fragment>
-          {before}
-          <br />
-        </Fragment>
-      )}
-      <span className="mark">{mark}</span>
+      {before}
+      <br />
+      {mark}
     </Fragment>
   );
 }

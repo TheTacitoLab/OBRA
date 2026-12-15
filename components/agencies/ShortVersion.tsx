@@ -42,8 +42,7 @@ export function ShortVersion() {
         ))}
       </ul>
       <p className="short-close">
-        That is normally where the <span className="mark mark--mid">memorable bit</span>{" "}
-        lives.
+        That is normally where the memorable bit lives.
       </p>
     </>
   );

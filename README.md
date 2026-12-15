@@ -83,8 +83,9 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   navy `#092742` (`--color-navy`: dark surfaces and all type on light ones)
   and off-white `#f9f9fa` (`--color-paper`); the secondary, lilac `#c8b8de`
   (`--color-lilac`); and the accent, lime `#ccff00` (`--color-lime`). Lilac
-  and lime are for call-out sections with bold type and for highlights,
-  never for type on a light surface. Washed variants (`--color-lilac-soft`,
+  and lime are for call-out sections with bold type and for accents
+  (buttons, arrows, underlines), never for type on a light surface and
+  never as a block behind a word. Washed variants (`--color-lilac-soft`,
   `--color-navy-soft`, `--color-lime-soft`, each mixed into off-white) make
   the quiet surfaces between the main ones, and `--color-lilac-deep` is
   the one colour for small text that must stand apart (form errors). Every
@@ -92,40 +93,36 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   `navy-soft`, `lime-soft`), which resolves the semantic
   `bg-bg / text-fg / text-muted / border-line` utilities. On navy, buttons
   and the header's Get in touch turn lime.
-- **Lime block**: the brand punctuation. `.mark` puts the end of a heading
-  on a solid lime block ("Make." on the What we make section and page,
-  "In mind?" on the homepage close, "Agencies." in
-  the agencies title, "Project." on the contact page, "Touch." on every
-  closing Get in touch). `MarkedTitle` in `components/site/` renders the split:
-  the break goes before the marked word, or wherever a `\n` in the title
-  puts it, in which case a mid-line word keeps its word space
-  (`.mark--mid`). `.mark-hover` is the same block wiping in on hover for
-  the homepage audience list only; everything else keeps the underline wipe
-  (`.u-wipe`). The block is sized from the font's metrics (`--font-ascent`,
-  `--font-cap` in `app/globals.css`); update those two numbers when the
-  typeface changes. The footer signs off with the line set enormous and cut
-  by the page edge (`.footer-mark`).
+- **Headings are plain**: no word or phrase sits on a lime block. Lime
+  stays for the full-width call-out banners, the call-out cards in the
+  agency guide, buttons, arrows, underlines and small markers (chapter
+  numbers, the + on a question). `MarkedTitle` in `components/site/` still
+  sets a heading's lines: a `\n` in the title breaks there, and `mark`
+  names closing words that take a line of their own. Links keep the
+  underline wipe (`.u-wipe`). The footer signs off with the line set
+  enormous and cut by the page edge (`.footer-mark`).
 - **Hero headline**: "Where great ideas are made" (`components/home/Hero.tsx`)
-  on a navy hero that is exactly the first screen, with a line saying what
-  the studio does (`hero.sub` in `content/home.ts`) and a lime arrow
-  linking on to the pitch. One h1, three layouts:
-  - **Desktop, from 1024px**: one group centred on the screen, across and
-    down. A small, widely spaced eyebrow (`hero.eyebrow`), then the
-    headline in exactly two lines, "Where great" / "ideas are made", all
-    off-white at its own size (`--text-hero`: the longer line is 70% of
-    the screen wide, in a container of at most 85%, line height 0.95),
-    then the line in the text face at weight 500 and the arrow beneath it.
-    Nothing in the headline can wrap, and its size follows the screen's
-    width and height.
-  - **Tablets, 768 to 1023px**: three lines at one size across the
-    column, "made" on the lime block, the line and arrow underneath.
-  - **Phones**: four lines, each fitted to the full width ("Where" /
-    "great" / "ideas are" / "made" on a full-width lime block), the line
-    and arrow underneath.
+  on a navy hero that is exactly the first screen (`100svh`, so on a phone
+  it is what is visible with the browser's bars showing), over the film.
+  One composition at every width, centred on the screen across and down:
+  a small, widely spaced eyebrow (`hero.eyebrow` in `content/home.ts`),
+  the headline in exactly two lines, "Where great" / "ideas are made", all
+  off-white, the line saying what the studio does in its own two lines
+  (`hero.sub`), and the lime arrow on to the pitch. Nothing in it can
+  wrap. Only the sizes differ:
+  - **Desktop, from 1024px**: the headline is Bold at `--text-hero` (the
+    longer line is 70% of the screen wide, in a container of at most 85%,
+    line height 0.95), the line under it at weight 500.
+  - **Phones and tablets**: the headline is Regular and fitted to the
+    width there is (`--hero-w`: the full column up to about 430px, easing
+    to the desktop's 70% by 1024px), smaller only on a screen too short
+    for the group; the line under it is sized from the headline. The
+    header is clear over the film until the page scrolls, then the solid
+    bar.
 
-  The tablet and phone lockups are fitted from the ink widths of those
-  lines (`--hero-*` in `app/globals.css`); re-measure them if the wording
-  or the display face changes.
+  The fits come from the measured widths of those lines (`--display-fit`,
+  `--hero-fit-regular`, `--hero-sub-fit` in `app/globals.css`); re-measure
+  them if the wording or the faces change.
 - **Hero film** (`components/home/HeroVideo.tsx`, `public/media/`): dark,
   navy-graded footage of the work being made, muted and looping behind
   the title. It is kept out of the page's loading: the element has no
@@ -165,9 +162,11 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
     Archivo at its widest for display, Inter for text. `app/layout.tsx`
     documents the drop-in (`--font-monument` and `--font-sohne` take over
     the stacks once wired). Then re-measure the display metrics
-    (`--font-ascent`, `--font-cap`, `--display-fit`, `--hero-*`,
-    `--display-narrow`, and `--display-stretch: normal`) and the tables in
-    `lib/titleFit.ts`.
+    (`--font-ascent`, `--display-fit`, `--hero-fit-regular`,
+    `--hero-sub-fit`, `--display-narrow`, and `--display-stretch: normal`)
+    and the tables in `lib/titleFit.ts`. The display face is needed in two
+    weights: Bold everywhere, and Regular for the homepage headline on
+    phones and tablets.
 
   The container widens to 140rem so 1900px and 2200px screens use their
   width.
@@ -277,7 +276,9 @@ off-white alternate; lime and lilac carry the call-outs.
 - **Calls to action**: on the homepage and About, every call to action is
   a plain text link with an arrow (`ArrowLink strong`); the desktop
   header's Get in touch is the one boxed button. The phone and tablet
-  header is a solid bar (the page colour, or navy over a navy section).
+  header is a solid bar (the page colour, or navy over a navy section),
+  except at the top of the homepage, where it is clear over the hero's
+  film until the page scrolls.
 - **Collages** (`Collage.tsx`, `lib/mosaic.ts`): built around the
   photographs. Each photograph has a frame in `content/homeMedia.ts`
   (`aspect`, plus `position` for object-position and an optional `zoom`
