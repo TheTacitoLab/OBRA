@@ -6,7 +6,7 @@ import { whatWeMake } from "@/content/home";
 import { makeLayout, makeTiles } from "@/content/homeMedia";
 
 /**
- * The products, as a lookbook: copy left, the title right on one line, the
+ * The products, as a lookbook: the title alone on the right, the
  * photographs framed around their subjects, then the way into the full
  * range. On navy, where the dark photographs and their lime labels sit
  * best. Rises over the first statement, and sizes to its content.
@@ -24,13 +24,6 @@ export function WhatWeMake() {
           <h2 className="type-display" data-reveal="right">
             {whatWeMake.title}
           </h2>
-          <p
-            className="chapter-head__copy type-lede text-muted"
-            data-reveal="left"
-            data-reveal-delay="1"
-          >
-            {whatWeMake.copy}
-          </p>
         </div>
         <Collage
           className="home-chapter__media"

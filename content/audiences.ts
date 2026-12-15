@@ -23,8 +23,6 @@ export type AudienceContent = {
   headline: string;
   /** The end of the headline that takes its own line, when it has one. */
   headlineMark?: string;
-  /** Overrides the phone title tier when the longest word is glyph-narrow. */
-  headlineTier?: "short" | "mid" | "default" | "long";
   /** One or two sentences: what madebyobra does for this audience. */
   intro: string;
   /** A second, shorter line beneath the intro. */
@@ -59,7 +57,6 @@ export const audienceContent: AudienceContent[] = [
   {
     slug: "festivals",
     headline: "Part of the experience.",
-    headlineTier: "mid",
     intro:
       "The festival’s own product line: limited drops, retail ranges, crew product and gifting, planned as one collection and delivered to site ready to sell.",
     points: [
@@ -182,7 +179,6 @@ export const audienceContent: AudienceContent[] = [
   {
     slug: "brands",
     headline: "Your brand,\nas product.",
-    headlineTier: "default",
     intro:
       "Pieces developed to your standard, for a campaign, a drop, a collaboration or a permanent line beside the core range.",
     points: [
@@ -240,7 +236,6 @@ export const audienceContent: AudienceContent[] = [
   {
     slug: "artists",
     headline: "Product worth keeping.",
-    headlineTier: "mid",
     intro:
       "The tour range, the drop and the jersey, made to the identity and as considered as the work, with production and delivery taken care of.",
     points: [

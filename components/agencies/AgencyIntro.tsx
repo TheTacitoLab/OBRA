@@ -66,7 +66,7 @@ export function AgencyIntro() {
         <Editorial
           align="start"
           heading={
-            <h2 className="type-display type-display-long">
+            <h2 className="type-display">
               Made for the way <br className="hidden md:block" />
               agencies work.
             </h2>
@@ -101,7 +101,7 @@ export function AgencyIntro() {
           mobileAlignRight
           align="start"
           heading={
-            <h2 className="type-display type-display-long">
+            <h2 className="type-display">
               More of the budget <br className="hidden md:block" />
               goes into the product.
             </h2>
@@ -136,7 +136,7 @@ export function AgencyIntro() {
           stackMd
           heading={
             <h2 className="type-display">
-              <MarkedTitle title={"Your client.\nYour relationship."} mark="relationship." />
+              <MarkedTitle title={"Your client\nrelationship."} mark="relationship." />
             </h2>
           }
           aside={
@@ -165,7 +165,7 @@ export function AgencyDecision() {
   return (
     <Section tone="lilac" size="large" rounded>
       <div className="grid gap-y-body lg:grid-cols-12 lg:gap-x-12">
-        <h2 className="type-display type-display-long lg:col-span-8" data-reveal="left">
+        <h2 className="type-display lg:col-span-8" data-reveal="left">
           Want the detail, <br className="hidden md:block" />
           or already have a brief?
         </h2>

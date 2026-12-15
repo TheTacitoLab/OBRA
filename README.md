@@ -106,22 +106,22 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   it is what is visible with the browser's bars showing), over the film.
   One composition at every width, centred on the screen across and down:
   a small, widely spaced eyebrow (`hero.eyebrow` in `content/home.ts`),
-  the headline in exactly two lines, "Where great" / "ideas are made", all
-  off-white, the line saying what the studio does in its own two lines
-  (`hero.sub`), and the lime arrow on to the pitch. Nothing in it can
-  wrap. Only the sizes differ:
-  - **Desktop, from 1024px**: the headline is Bold at `--text-hero` (the
-    longer line is 70% of the screen wide, in a container of at most 85%,
-    line height 0.95), the line under it at weight 500.
-  - **Phones and tablets**: the headline is Regular and fitted to the
-    width there is (`--hero-w`: the full column up to about 430px, easing
-    to the desktop's 70% by 1024px), smaller only on a screen too short
-    for the group; the line under it is sized from the headline. The
-    header is clear over the film until the page scrolls, then the solid
-    bar.
+  the headline in Black, all off-white and all one size, the line saying
+  what the studio does in its own two lines (`hero.sub`), and the lime
+  arrow on to the pitch. Nothing in it can wrap. Only the lines and the
+  size differ:
+  - **Desktop, from 1024px**: two lines, "Where great" / "ideas are made",
+    at `--text-hero` (the longer line is 70% of the screen wide, in a
+    container of at most 85%, line height 0.95), the line under it at
+    weight 500.
+  - **Phones and tablets**: three lines, "Where great" / "ideas are" /
+    "made", at the type scale's base size (`--text-base`), smaller only on
+    a screen too short for the group; the line under it is sized from the
+    headline. The header is clear over the film until the page scrolls,
+    then the solid bar.
 
-  The fits come from the measured widths of those lines (`--display-fit`,
-  `--hero-fit-regular`, `--hero-sub-fit` in `app/globals.css`); re-measure
+  The fits come from the measured widths of those lines (`--hero-fit`,
+  `--hero-fit-narrow`, `--hero-sub-fit` in `app/globals.css`); re-measure
   them if the wording or the faces change.
 - **Hero film** (`components/home/HeroVideo.tsx`, `public/media/`): dark,
   navy-graded footage of the work being made, muted and looping behind
@@ -141,18 +141,27 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   768px, wrapping as it falls on phones.
 - **Type**: one system, two voices, set once at the top of the components
   layer in `app/globals.css` (tokens in the "Type tokens" block above it).
-  - **Display**: PP Monument Extended Bold, capitals, tracking -0.025em,
-    line height 0.95. The major headings, hero titles and statement
-    banners (`type-hero`, `type-display`, `type-display-xl`, `type-page`,
-    `fit-title`, `type-statement-xl`, the enormous links, the people's
-    names). From 1024px every one of them is one size (`--text-display`:
-    the homepage headline as it sets at 60% of the screen's width, up to
-    136px); only the homepage headline itself is larger (`--text-hero`,
-    70%). Nothing is scaled to fill its container, a longer heading takes
-    more lines. Below 1024px the phone and tablet sizes are the ones those
-    layouts were built on, narrowed once for the wider face
-    (`--display-narrow`). A heading with a word too long for seven tablet
-    columns stacks above its copy until 1024px (`stackMd` on `Editorial`).
+  - **Display**: PP Monument Extended, capitals, tracking -0.025em, line
+    height 0.95. One fluid size, the homepage headline's (`--text-base`),
+    is 100%, and every display heading is a share of it with a weight by
+    its role, so the hierarchy moves together with the screen:
+
+    | Role | Size | Weight | Classes |
+    | --- | --- | --- | --- |
+    | Homepage headline | 100% | Black | `type-hero` |
+    | Statement banners | 100% | Heavy | `type-statement-xl` |
+    | Page titles | 90% | Black | `type-page`, `type-display-xl`, `fit-title`, `agency-hero__title` |
+    | Section titles, enormous links, people's names | 80% | Bold | `type-display`, `type-link*`, `person__name` |
+
+    From 1024px the base is the headline as it sets at 70% of the screen's
+    width, up to 148px (the headline itself runs on to 192px). Below that
+    it is the size at which the widest word set at 100% ("MERCHANDISE" in
+    Heavy, `--display-fit-word`) fits a phone's column, easing towards the
+    desktop's from about 430px. Nothing is scaled to fill its container
+    and a short title is not enlarged: a longer heading takes more lines.
+    A heading with a word too long for seven tablet columns stacks above
+    its copy until 1024px (`stackMd` on `Editorial`). The photograph
+    labels on the collages (`tile__label`) are the text face in Bold.
   - **Text**: Söhne. Body copy, subtitles, navigation, buttons and the
     smaller headings (weight 600, tracking -0.02em), which include the
     mid-level titles that share a row with copy (`type-display-sm`);
@@ -162,11 +171,10 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
     Archivo at its widest for display, Inter for text. `app/layout.tsx`
     documents the drop-in (`--font-monument` and `--font-sohne` take over
     the stacks once wired). Then re-measure the display metrics
-    (`--font-ascent`, `--display-fit`, `--hero-fit-regular`,
-    `--hero-sub-fit`, `--display-narrow`, and `--display-stretch: normal`)
-    and the tables in `lib/titleFit.ts`. The display face is needed in two
-    weights: Bold everywhere, and Regular for the homepage headline on
-    phones and tablets.
+    (`--font-ascent`, `--hero-fit`, `--hero-fit-narrow`,
+    `--display-fit-word`, `--hero-sub-fit`, and `--display-stretch:
+    normal`) and the tables in `lib/titleFit.ts`. The display face is
+    needed in three weights: Bold, Black and Heavy.
 
   The container widens to 140rem so 1900px and 2200px screens use their
   width.
@@ -176,19 +184,20 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
 - **Composition**: `Section` (tone + size) and `Editorial` (large heading
   ~60% / supporting copy ~30%, optionally reversed or right-aligned) are the
   layout primitives. `Block` is the occasional content block; one accent per
-  group. On the homepage the chapters alternate sides (title left and copy
-  right, then the reverse) and every full-width section has a top edge of
+  group. On the homepage the chapters' titles alternate sides on desktop
+  (left, right, left) and every full-width section has a top edge of
   `--radius-section` (24px on desktop down to 12px on phones) that laps the
   section above by the same amount (`.section-round` on other pages;
   `.sheet--round` and `.sheets--lap` on the homepage; the footer).
-- **Fitted titles**, below 1024px only: the product-page hero (PageHero
-  `full`), About's title (`.fit-hero--solo`) and the agencies hero size the
-  h1 from its own words. `lib/titleFit.ts` measures the title in em from
-  the display face's glyph widths at build time; CSS divides the space
-  available by that (`--fit-em`, container units), capped, so a short
-  title (TOPS) runs large and a long one wraps without overflowing. From
-  1024px the title is the display size and the copy sits beside it rather
-  than at the far edge: from lg for a short title, from xl for the rest.
+- **Page titles that must fit**: the product-page hero (PageHero `full`),
+  About's title (`.fit-hero--solo`) and the agencies hero are the page
+  title size like every other, with one safeguard. `lib/titleFit.ts`
+  measures the title in em from the display face's glyph widths at build
+  time, and CSS never lets the h1 be larger than the space available
+  divided by that (`--fit-em`, container units), so a long word
+  ("TRAININGWEAR") cannot overflow. From lg for a short title and from xl
+  for the rest, the copy sits beside the title rather than at the far
+  edge.
 - **Agencies page**: two halves. First a commercial landing page in the
   homepage's voice (fitted hero with the scroll cue, three alternating
   sections, one choice: read the guide or enquire). Then the full guide on
@@ -243,15 +252,14 @@ off-white alternate; lime and lilac carry the call-outs.
   scrolls sideways. `banner` on a `Sheet` opts in (`[data-banner]` in
   `globals.css`, triggered once by `Reveal.tsx`). Reduced motion and
   browsers without `overflow: clip` get the banner in place.
-- **Compact chapters** (`.home-chapter`, not `.chapter`, which the agency
-  guide owns): Who for and What we make size to their content (about 70-85%
-  and 86-97% of a desktop screen), with the title on one line and the copy
-  beside it, so the next statement is already arriving as they end. Who
-  for is the calmer of the two (`.home-chapter--who`): its title alone (no paragraph), five photographs
-  and five names, framed by navy on every side, with more room under its
-  top edge, before the photographs, between them and at its foot. On
-  phones the supporting paragraph drops to body size. The statements keep
-  their 80% height.
+- **Chapters** (`.home-chapter`, not `.chapter`, which the agency guide
+  owns): Who for, What we make and What we handle size to their content,
+  so the next statement is already arriving as they end. Each is its
+  title alone (no introductory paragraph), the photographs with their
+  names, and the link on where there is one, on one rhythm: the same room
+  under the top edge, before the photographs, between them and at the
+  foot. The statements are as tall as their words and the padding around
+  them (no fixed height).
 - **The information section** (`Overview.tsx`, after the last statement):
   the quiet, reading part of the homepage, set like an editorial article.
   Every block, the opening one included, is its heading on the left (about
@@ -275,10 +283,19 @@ off-white alternate; lime and lilac carry the call-outs.
   "MBO Figures" files are Brad, Rob (1) and Kam (2).
 - **Calls to action**: on the homepage and About, every call to action is
   a plain text link with an arrow (`ArrowLink strong`); the desktop
-  header's Get in touch is the one boxed button. The phone and tablet
-  header is a solid bar (the page colour, or navy over a navy section),
-  except at the top of the homepage, where it is clear over the hero's
-  film until the page scrolls.
+  header's Get in touch is the one button. Buttons are round-ended
+  (`--radius-btn`).
+- **Header** (`components/site/Header.tsx`): from 1024px the menu sits in
+  one thin pill outline (`.nav-pill`) between the logo and the round Get
+  in touch button. A lime pill rests behind the current page's link and
+  slides to whichever link is hovered or focused, its label turning navy;
+  it stays put under reduced motion. Below 1024px the header is a solid
+  bar (the page colour, or navy over a navy section), except at the top of
+  the homepage, where it is clear over the hero's film until the page
+  scrolls. Its menu opens full screen on navy: the pages as outlined
+  round buttons in the display face, Get in touch as the solid lime one
+  (`.menu-btn`); a press fills the button lime. The audience pages, the
+  email address and the social links sit small at the foot.
 - **Collages** (`Collage.tsx`, `lib/mosaic.ts`): built around the
   photographs. Each photograph has a frame in `content/homeMedia.ts`
   (`aspect`, plus `position` for object-position and an optional `zoom`

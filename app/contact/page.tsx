@@ -3,7 +3,6 @@ import { MarkedTitle } from "@/components/site/MarkedTitle";
 import { Section } from "@/components/site/Section";
 import { ProjectForm } from "@/components/forms/ProjectForm";
 import { JsonLd } from "@/components/site/JsonLd";
-import { pageTitleClass } from "@/components/landing/PageHero";
 import { pageMetadata } from "@/lib/metadata";
 import { buildPageSchema } from "@/lib/schema/organization";
 import { contactHref, siteConfig } from "@/lib/siteConfig";
@@ -33,7 +32,7 @@ export default function ContactPage() {
       <Section tone="paper" size="default" hero>
         {/* Two lines at every width: the long tier keeps "Tell us about"
             on one line down to a 320px phone. */}
-        <h1 className={pageTitleClass("Tell us about your project.", "long")}>
+        <h1 className="type-page">
           <MarkedTitle title={"Tell us about\nyour project."} mark="project." />
         </h1>
         <div className="mt-body grid gap-y-10 lg:grid-cols-12 lg:gap-x-12">

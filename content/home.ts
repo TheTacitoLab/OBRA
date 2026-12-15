@@ -45,13 +45,11 @@ export const whoFor = {
 
 export const whatWeMake = {
   title: "What we make.",
-  copy: "Original products, developed around the audience and the idea rather than pulled from a generic promotional catalogue.",
   cta: { label: "Explore what we make", href: "/what-we-make/" },
 };
 
 export const whatWeHandle = {
   title: "What we handle.",
-  copy: "From developing the product to getting it ready for the people receiving, selling or distributing it, madebyobra can manage much more than the manufacturing run.",
   cta: { label: "Explore our services", href: "/services/" },
 };
 

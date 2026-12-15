@@ -5,7 +5,6 @@ import { Block, type BlockTone } from "../site/Block";
 import { ArrowLink, Button } from "../site/Button";
 import { BigList, type BigLink } from "../home/BigList";
 import { ClosingCta } from "./ClosingCta";
-import { pageTitleClass } from "./PageHero";
 import { MarkedTitle } from "../site/MarkedTitle";
 import { getAudience } from "@/content/audiences";
 import {
@@ -62,7 +61,7 @@ export function AudiencePage({ slug }: { slug: string }) {
     <>
       {/* Hero: full-width statement, intro and CTA in the right column. */}
       <Section tone="paper" size="large" hero>
-        <h1 className={pageTitleClass(content.headline, content.headlineTier)}>
+        <h1 className="type-page">
           <MarkedTitle title={content.headline} mark={content.headlineMark} />
         </h1>
         <div className="mt-head grid md:grid-cols-12 md:gap-x-8 lg:gap-x-12">

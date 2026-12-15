@@ -53,6 +53,8 @@
   /* The rounded top edge of a full-width section: about 12px on phones,
      18px on tablets, 24px on desktop. */
   --radius-section: clamp(0.75rem, 0.6rem + 1vw, 1.5rem);
+  /* Buttons and the header's menu: round ends. */
+  --radius-btn: 999px;
 }
 
 /* Semantic colours follow the tone of the surface they sit on (see
@@ -150,48 +152,69 @@
    PP Monument Extended and Söhne replace them:
      --font-ascent               the display face's ascent, for the
                                  underline under the enormous links.
-     --display-fit               "IDEAS ARE MADE" in Bold at the display
+     --hero-fit                  "IDEAS ARE MADE" in Black at the display
                                  tracking: the longer line of the homepage
-                                 headline, which the display sizes are
+                                 headline from 1024px, which the scale is
                                  worked out from.
-     --hero-fit-regular          the same line in Regular, which the
-                                 headline is set in below 1024px.
+     --hero-fit-narrow           "WHERE GREAT" in Black: the longest of the
+                                 headline's three lines below 1024px.
+     --display-fit-word          "MERCHANDISE" in Heavy: the widest single
+                                 word set at the full size (a statement
+                                 banner), which the phone scale is fitted
+                                 to so that no word ever overflows.
      --hero-sub-fit              the longer of the two lines under the
                                  headline, in the text face at weight 500.
-     --display-narrow            how much narrower the face the phone and
-                                 tablet sizes were drawn for was (the least
-                                 of the ratios across the site's headings),
-                                 so those layouts keep their fit.
+     --display-narrow            the footer sign-off's own correction for
+                                 the wider face.
      --display-stretch           the stand-in's width axis; `normal` once
                                  the licensed face is in.
    ========================================================================= */
 :root {
   --font-ascent: 0.878;
-  --display-fit: 10.76;
-  --hero-fit-regular: 10.62;
+  --hero-fit: 10.84;
+  --hero-fit-narrow: 9.34;
+  --display-fit-word: 9.69;
   --hero-sub-fit: 19.3;
   --display-narrow: 0.7;
   --display-stretch: 125%;
 
   /* The display voice. */
-  --display-weight: 700;
   --display-leading: 0.95;
   --display-tracking: -0.025em;
-  /* The homepage headline from 1024px: scaled so its longer line is 70% of
-     the screen wide. Less only on a screen too short for its two lines
-     with the eyebrow, the line and the arrow around them (22rem), and
-     held between 52px and 192px. */
+  /* Its weights, by role. PP Monument Extended: Bold, Black and Heavy
+     (the stand-in's 700, 800 and 900). */
+  --weight-hero: 800;
+  --weight-banner: 900;
+  --weight-page: 800;
+  --weight-section: 700;
+  --weight-card: 700;
+  --display-weight: 700;
+
+  /* The scale. One fluid size, the homepage headline's, is 100%; every
+     other display heading is a share of it, so the whole hierarchy moves
+     together with the screen and nothing is sized on its own.
+       100%  the homepage headline (Black), the statement banners (Heavy)
+        90%  the title of every other page (Black)
+        80%  section titles and the enormous link lists (Bold)
+     Below 1024px the base is the size at which the widest word set at
+     100% fits a phone's column (the screen less its 20px gutters, 3% held
+     back), easing from about 430px towards the desktop's size. */
+  --text-base: min(
+    calc((100vw - 2.5rem) * 0.97 / var(--display-fit-word)),
+    calc(1.2rem + 4.58vw)
+  );
+  --text-banner: var(--text-base);
+  --text-page: calc(var(--text-base) * 0.9);
+  --text-section: calc(var(--text-base) * 0.8);
+  /* The homepage headline from 1024px: its longer line is 70% of the
+     screen wide. Less only on a screen too short for its two lines with
+     the eyebrow, the line and the arrow around them (22rem), and held
+     between 52px and 192px. */
   --text-hero: clamp(
     3.25rem,
-    min(calc(70vw / var(--display-fit)), calc((100vh - 22rem) / 1.9)),
+    min(calc(70vw / var(--hero-fit)), calc((100vh - 22rem) / 1.9)),
     12rem
   );
-  /* One size for every other display heading from 1024px: the homepage
-     headline as it sets at 60% of the screen's width, held between 52px
-     and 136px. The ceiling is where the page stops growing: the container
-     tops out at 140rem, and past that a heading that kept scaling with the
-     screen would outgrow its columns ("TRAININGWEAR" in eight of twelve). */
-  --text-display: clamp(3.25rem, calc(60vw / var(--display-fit)), 8.5rem);
 
   /* The text voice: the smaller headings, and running copy. */
   --heading-weight: 600;
@@ -199,6 +222,15 @@
   --title-leading: 1.25;
   --heading-tracking: -0.02em;
   --copy-tracking: -0.005em;
+}
+/* From 1024px the base is the homepage headline as it sets at 70% of the
+   screen's width, up to 148px. The ceiling is where the page stops
+   growing: the container tops out at 140rem, and past that a heading that
+   kept scaling with the screen would outgrow its columns. */
+@media (min-width: 1024px) {
+  :root {
+    --text-base: clamp(3.25rem, calc(70vw / var(--hero-fit)), 9.25rem);
+  }
 }
 
 /* The fixed header follows whichever surface is beneath it. Sheets.tsx
@@ -273,13 +305,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      The type system. Two voices, each set once here; every class below
      only chooses a size.
 
-     Display: PP Monument Extended Bold, capitals, set tight. The major
-     headings, the hero titles and the statement banners. From 1024px
-     every one of them is the size of the homepage headline
-     (--text-display, with the tokens above): nothing is scaled to fill
-     its own container, a longer heading simply takes more lines. Below
-     1024px the phone and tablet sizes are the ones those layouts were
-     built on, narrowed once for the wider face (--display-narrow).
+     Display: PP Monument Extended, capitals, set tight. The major
+     headings, the hero titles and the statement banners, each a share
+     of one fluid size and a weight by its role (the scale and weights
+     in the tokens above): nothing is scaled to fill its own container,
+     a longer heading simply takes more lines.
 
      Text: Söhne, which everything else inherits from the body. The
      smaller headings share one weight and tracking (two line heights:
@@ -340,37 +370,44 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     line-height: var(--title-leading);
     letter-spacing: var(--heading-tracking);
   }
-  /* From 1024px: one size for every heading in the display voice. */
-  @media (min-width: 1024px) {
-    .type-hero {
-      font-size: var(--text-hero);
-    }
-    .type-display,
-    .type-display-xl,
-    .type-page,
-    .fit-title,
-    .agency-hero__title,
-    .type-statement-xl,
-    .type-link,
-    .type-link-sm,
-    .type-link-xs,
-    .person__name {
-      font-size: var(--text-display);
-    }
+  /* Size and weight by role. */
+  .type-hero {
+    font-weight: var(--weight-hero);
+  }
+  .type-statement-xl {
+    font-weight: var(--weight-banner);
+    font-size: var(--text-banner);
+  }
+  .type-display-xl,
+  .type-page,
+  .fit-title,
+  .agency-hero__title {
+    font-weight: var(--weight-page);
+    font-size: var(--text-page);
+  }
+  .type-display,
+  .person__name {
+    font-weight: var(--weight-section);
+    font-size: var(--text-section);
+  }
+  .type-link,
+  .type-link-sm,
+  .type-link-xs {
+    font-size: var(--text-section);
   }
 
   /* Hero statement: "WHERE GREAT IDEAS ARE MADE" on a hero that is
      exactly the first screen, with a quiet film behind (.hero-video).
      One composition at every width: a small, widely spaced eyebrow, the
-     headline in exactly two lines ("WHERE GREAT" over "IDEAS ARE MADE",
-     all off-white, and nothing in it can wrap), the line saying what the
-     studio does in its own two lines, and the lime arrow beneath. The
-     whole group is centred on the screen, across and down.
-     What changes with the screen is the size. From 1024px the headline
-     is Bold and its longer line is 70% of the screen wide (--text-hero).
-     Below that it is Regular and fitted to the width there is: the full
-     column on phones, easing to that 70% by 1024px, with the line under
-     it scaled to match. */
+     headline in Black (all off-white, all one size, and nothing in it
+     can wrap), the line saying what the studio does in its own two
+     lines, and the lime arrow beneath. The whole group is centred on the
+     screen, across and down.
+     What changes with the screen is the headline's lines and size. From
+     1024px it is two lines ("WHERE GREAT" over "IDEAS ARE MADE"), the
+     longer 70% of the screen wide (--text-hero). Below that it is three
+     ("WHERE GREAT", "IDEAS ARE", "MADE") at the scale's base size, with
+     the line under it scaled to match. */
   .sheet--hero {
     /* The hero's padding, the same above and below, so the group is
        centred on the screen itself (the header floats over the top). */
@@ -423,27 +460,19 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     align-items: center;
     text-align: center;
   }
-  /* Below 1024px. --hero-w is the width the headline's longer line is
-     fitted to: the column up to about 430px (99% of it, so rounding can
-     never push the line past the edge), then a share of the screen that
-     eases to the desktop's 70% at 1024px. --hero-size is the size that
-     gives it: less only on a screen too short for the group (16.5rem is
-     everything in the hero that does not scale with the headline; its
-     two lines and the gap under them are 2.2 of its size), and never
-     wider than the column whatever else. */
+  /* Below 1024px the headline is the base size, in three lines. Less only
+     on a screen too short for the group (16.5rem is everything in the
+     hero that does not scale with the headline; its three lines and the
+     gap under them are 3.15 of its size), and never wider than the
+     column whatever else. */
   @media (max-width: 1023.98px) {
     .hero-title {
       --hero-vh: 100vh;
-      --hero-w: min(99cqw, 16rem + 45vw);
       --hero-size: min(
-        calc(99cqw / var(--hero-fit-regular)),
-        clamp(
-          1.375rem,
-          min(
-            calc(var(--hero-w) / var(--hero-fit-regular)),
-            calc((var(--hero-vh) - 16.5rem) / 2.2)
-          ),
-          6rem
+        calc(99cqw / var(--hero-fit-narrow)),
+        max(
+          1.125rem,
+          min(var(--text-base), calc((var(--hero-vh) - 16.5rem) / 3.15))
         )
       );
     }
@@ -475,34 +504,38 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       font-size: clamp(0.75rem, 0.56rem + 0.3vw, 1rem);
     }
   }
-  /* Two lines, always: the first span is the first line; "IDEAS ARE" and
-     "MADE" share the second, a word space apart, and nothing in the
-     headline can wrap. The size is the one that fits the longer line to
-     its target width. */
+  /* From 1024px two lines: the first span is the first line; "IDEAS ARE"
+     and "MADE" share the second, a word space apart. Below that, three:
+     each span its own line. One size and weight throughout, and nothing
+     in the headline can wrap. */
   .type-hero {
+    font-size: var(--hero-size);
     white-space: nowrap;
   }
   /* Tracking is set on every element so it follows each one's own size. */
   .type-hero * {
     letter-spacing: var(--display-tracking);
   }
-  .type-hero > .type-hero__l1 {
+  .type-hero > span {
     display: block;
   }
-  .type-hero > .type-hero__l2,
-  .type-hero > .type-hero__l3 {
-    display: inline-block;
-    vertical-align: top;
-  }
+  /* A column of three, so the lines' masks (.rise-line) keep their
+     negative margins and the lines sit at the display leading. */
   @media (max-width: 1023.98px) {
     .type-hero {
-      font-weight: 400;
-      font-size: var(--hero-size);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
   }
   @media (min-width: 1024px) {
     .type-hero {
       max-width: 85vw;
+    }
+    .type-hero > .type-hero__l2,
+    .type-hero > .type-hero__l3 {
+      display: inline-block;
+      vertical-align: top;
     }
   }
   /* The line saying what the studio does, in its two lines as written,
@@ -521,7 +554,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     );
   }
   /* Below 1024px the line is sized from the headline (its longer line
-     comes to about 84% of the headline's width on phones), between 13
+     comes to about 95% of the headline's width on phones), between 13
      and 17px, and never wider than the column. The gap above it grows
      with the headline too, so tablets meet the desktop's. */
   @media (max-width: 1023.98px) {
@@ -608,9 +641,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     }
   }
 
-  /* Display sizes below 1024px (from there, the one size above). Each is
-     the size its layout was built on, times --display-narrow. */
-  /* Section titles that sit in a column. */
+  /* Display headings break in balanced lines. */
   .type-display,
   .type-display-sm,
   .type-display-xl,
@@ -618,23 +649,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .fit-title,
   .type-statement-xl {
     text-wrap: balance;
-  }
-  @media (max-width: 1023.98px) {
-    .type-display {
-      font-size: calc(clamp(2.25rem, 10.5vw, 9.5rem) * var(--display-narrow));
-    }
-  }
-  /* A display heading whose lines are long ("YOUR MERCHANDISE"): four
-     lines on phones (the first word alone), three from 768px. */
-  @media (max-width: 767.98px) {
-    .type-display-long {
-      font-size: calc(clamp(2rem, 10.4vw, 7.5rem) * var(--display-narrow));
-    }
-  }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    .type-display-long {
-      font-size: calc(clamp(1.75rem, 9vw, 7.5rem) * var(--display-narrow));
-    }
   }
   /* Mid-level section titles that share a row with their copy (About's
      "Why we created madebyobra."): a column is too narrow for the display
@@ -644,55 +658,23 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     line-height: 1;
     text-transform: uppercase;
   }
-  /* Short-word titles (Notes., Services., Who for.): full width on phones
-     and tablets. */
-  @media (max-width: 1023.98px) {
-    .type-display-xl {
-      font-size: calc(clamp(3.5rem, 17.5vw, 15rem) * var(--display-narrow));
-    }
-  }
-  /* Page titles, full width. Below 1024px the size steps by the title's
-     longest word (PageHero picks the tier: "MERCHANDISE" is the default
-     limit). */
-  @media (max-width: 1023.98px) {
-    .type-page {
-      font-size: calc(clamp(2.5rem, 12.6vw, 16rem) * var(--display-narrow));
-    }
-    .type-page-short {
-      font-size: calc(clamp(3rem, 18.5vw, 16rem) * var(--display-narrow));
-    }
-    .type-page-mid {
-      font-size: calc(clamp(2.75rem, 14.5vw, 16rem) * var(--display-narrow));
-    }
-    .type-page-long {
-      font-size: calc(clamp(2.25rem, 11.6vw, 16rem) * var(--display-narrow));
-    }
-  }
-
-  /* Fitted heroes below 1024px (PageHero `full` on the product pages;
-     About's title via .fit-hero--solo). The h1 is sized from its own
-     words: --fit-em (set inline from lib/titleFit.ts) is the longest
-     word's width in em, so the largest size at which that word still
-     fits is the available width divided by it, 3% held back for kerning.
-     The cap stops a very short title growing without end, and is higher
-     for a short one (TOPS) than for the rest. From 1024px the title is
-     the display size like every other, and the copy sits beside it:
-     hugging the title rather than pinned to the far edge. */
+  /* Page heroes whose title is its own words (PageHero `full` on the
+     product pages; About's title via .fit-hero--solo). The h1 is the page
+     title size like every other; --fit-em (set inline from
+     lib/titleFit.ts) is its longest word's width in em, and only ever
+     makes it smaller: the size at which that word still fits the space
+     it has, 3% held back for kerning. From 1024px (a short title) or
+     1280px (the rest) the copy sits beside the title, hugging it rather
+     than pinned to the far edge. */
   .fit-hero {
-    --fit-cap: calc(min(13vw, 19.5rem) * var(--display-narrow));
     --fit-space: 100cqi;
     container-type: inline-size;
   }
-  .fit-hero--short {
-    --fit-cap: calc(min(20vw, 22rem) * var(--display-narrow));
-  }
-  @media (max-width: 1023.98px) {
-    .fit-title {
-      font-size: min(
-        var(--fit-cap),
-        calc(var(--fit-space) * 0.97 / var(--fit-em))
-      );
-    }
+  .fit-title {
+    font-size: min(
+      var(--text-page),
+      calc(var(--fit-space) * 0.97 / var(--fit-em))
+    );
   }
   .fit-aside {
     margin-top: var(--spacing-head);
@@ -703,6 +685,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     .fit-hero--short {
       --fit-aside: 24rem;
       --fit-gap: clamp(2.5rem, 4vw, 5rem);
+      --fit-space: calc(100cqi - var(--fit-aside) - var(--fit-gap));
       display: grid;
       grid-template-columns: minmax(0, max-content) var(--fit-aside);
       column-gap: var(--fit-gap);
@@ -719,6 +702,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     .fit-hero:not(.fit-hero--short) {
       --fit-aside: 26rem;
       --fit-gap: clamp(2.5rem, 4vw, 5rem);
+      --fit-space: calc(100cqi - var(--fit-aside) - var(--fit-gap));
       display: grid;
       grid-template-columns: minmax(0, max-content) var(--fit-aside);
       column-gap: var(--fit-gap);
@@ -738,49 +722,17 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     padding-top: calc(var(--spacing-header) + var(--spacing-section));
   }
 
-  /* The audience links. */
-  .type-link {
-    --u-y: calc(var(--font-ascent) * 1em + 0.08em);
-  }
-  @media (max-width: 767.98px) {
-    .type-link {
-      font-size: calc(clamp(3rem, 15vw, 12.5rem) * var(--display-narrow));
-    }
-  }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    .type-link {
-      font-size: calc(clamp(3.25rem, 10vw, 15rem) * var(--display-narrow));
-    }
-  }
-
-  /* Product links. "RETRO FOOTBALL" on one line on phones with "SHIRTS"
-     beneath. */
-  .type-link-sm {
-    --u-y: calc(var(--font-ascent) * 1em + 0.08em);
-  }
-  @media (max-width: 767.98px) {
-    .type-link-sm {
-      font-size: calc(clamp(2rem, 10.5vw, 9.5rem) * var(--display-narrow));
-    }
-  }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    .type-link-sm {
-      font-size: calc(clamp(2rem, 9.5vw, 9.5rem) * var(--display-narrow));
-    }
-  }
-
-  /* Product index labels that share a row with copy from md up. */
+  /* The enormous link lists: where the underline sits. */
+  .type-link,
+  .type-link-sm,
   .type-link-xs {
     --u-y: calc(var(--font-ascent) * 1em + 0.08em);
   }
-  @media (max-width: 767.98px) {
-    .type-link-xs {
-      font-size: calc(clamp(1.875rem, 9.5vw, 6.5rem) * var(--display-narrow));
-    }
-  }
+  /* Product index labels share a row with their copy on tablets: seven
+     columns, which the longest ("TRAININGWEAR") must still fit. */
   @media (min-width: 768px) and (max-width: 1023.98px) {
     .type-link-xs {
-      font-size: calc(clamp(2.25rem, 5.3vw, 6.5rem) * var(--display-narrow));
+      font-size: min(var(--text-section), 4.9vw);
     }
   }
 
@@ -1085,7 +1037,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
 
   /* -------------------------------------------------------------------
-     Buttons - solid, squared, quiet. The arrow carries the hover accent.
+     Buttons - solid, round-ended, quiet: the same pill as the header's
+     menu. The arrow carries the hover accent.
      ------------------------------------------------------------------- */
   .btn {
     display: inline-flex;
@@ -1093,8 +1046,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     justify-content: space-between;
     gap: 1.25rem;
     min-height: 3rem;
-    padding: 0.8rem 1.15rem 0.8rem 1.35rem;
-    border-radius: 2px;
+    padding: 0.8rem 1.3rem 0.8rem 1.55rem;
+    border-radius: var(--radius-btn);
     font-weight: 600;
     font-size: 0.9375rem;
     line-height: 1.2;
@@ -1137,7 +1090,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   /* The larger pair of choices on the agency guide. */
   .btn-lg {
     min-height: 3.75rem;
-    padding: 1rem 1.35rem 1rem 1.6rem;
+    padding: 1rem 1.6rem 1rem 1.85rem;
     font-size: 1.0625rem;
     gap: 2rem;
     /* Wraps rather than overflow on the narrowest phones. */
@@ -1201,7 +1154,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     color: var(--nav-bg);
     border: 1px solid var(--nav-fg);
     min-height: 2.75rem;
-    padding: 0.5rem 0.9rem 0.5rem 1rem;
+    padding: 0.5rem 1.05rem 0.5rem 1.3rem;
     gap: 0.75rem;
     font-size: 0.875rem;
   }
@@ -1319,7 +1272,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     display: none;
   }
   .site-header[data-menu-open="true"] {
-    color: var(--color-navy);
+    color: var(--color-paper);
     background-color: transparent;
     border-bottom-color: transparent;
   }
@@ -1360,6 +1313,76 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       transform: translate(-50%, -50%);
     }
   }
+  /* The header's menu from 1024px: the links in one thin pill outline, the
+     height of the Get in touch button beside it. A lime pill sits behind
+     the current page's link and slides to whichever link is hovered or
+     focused, its label turning navy (Header.tsx places it: --pill-x and
+     --pill-w are that link's position and width). Until the script is
+     running, each link fills on its own hover instead. */
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0.25rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-btn);
+    isolation: isolate;
+  }
+  .nav-pill > ul {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .nav-pill__fill {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0;
+    z-index: -1;
+    width: var(--pill-w, 0px);
+    border-radius: var(--radius-btn);
+    background-color: var(--color-lime);
+    opacity: 0;
+    transform: translateX(var(--pill-x, 0px));
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  /* It moves only while it is showing: when it appears it is already
+     under its link. */
+  .nav-pill[data-on="true"] .nav-pill__fill {
+    opacity: 1;
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--ease-out-cubic),
+      width 0.45s var(--ease-out-cubic);
+  }
+  .nav-pill__link {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-btn);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      color 0.3s var(--ease-out-cubic),
+      background-color 0.3s var(--ease-out-cubic);
+  }
+  .nav-pill__link[data-lit="true"] {
+    color: var(--color-navy);
+  }
+  .nav-pill:not([data-js="true"]) .nav-pill__link:hover {
+    background-color: var(--color-lime);
+    color: var(--color-navy);
+  }
+  .nav-pill__link:focus-visible {
+    outline-color: var(--nav-fg);
+  }
   .nav-link {
     --u-size: 1px;
     display: inline-flex;
@@ -1390,8 +1413,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     z-index: 55;
     display: flex;
     flex-direction: column;
-    background-color: var(--color-paper);
-    color: var(--color-navy);
+    background-color: var(--bg);
+    color: var(--fg);
     opacity: 0;
     visibility: hidden;
     transition:
@@ -1405,6 +1428,18 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       opacity 0.2s ease,
       visibility 0s;
   }
+  /* The buttons start a clear step under the bar; the smaller links sit
+     at the foot of the screen. */
+  .site-menu__nav {
+    padding-top: calc(var(--spacing-header) + clamp(1.25rem, 4.5vh, 3rem));
+    padding-bottom: clamp(1.25rem, 3vh, 2rem);
+  }
+  .site-menu__foot {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: auto;
+    padding-top: 2rem;
+  }
   .site-menu__item {
     opacity: 0;
     transform: translateY(0.4rem);
@@ -1416,6 +1451,83 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     opacity: 1;
     transform: none;
     transition-delay: calc(0.04s + var(--i, 0) * 0.035s);
+  }
+
+  /* The menu's links: a column of buttons, one size, one pill, one gap.
+     Outlined for the pages; solid lime for Get in touch. A press fills
+     the button (lime, navy label) and settles it a touch; the lime one
+     turns off-white. The current page's outline is lime. */
+  .menu-list {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: clamp(3.25rem, 7.4vh, 4rem);
+    padding: 0.5rem 1.5rem 0.5rem 1.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-btn);
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight);
+    font-size: 1rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.15s var(--ease-out-quart);
+  }
+  .menu-btn .btn__arrow {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+  .menu-btn[aria-current] {
+    border-color: var(--color-lime);
+  }
+  .menu-btn--primary {
+    background-color: var(--color-lime);
+    border-color: var(--color-lime);
+    color: var(--color-navy);
+  }
+  .menu-btn:active,
+  .menu-btn:focus-visible {
+    background-color: var(--color-lime);
+    border-color: var(--color-lime);
+    color: var(--color-navy);
+  }
+  @media (hover: hover) {
+    .menu-btn:hover {
+      background-color: var(--color-lime);
+      border-color: var(--color-lime);
+      color: var(--color-navy);
+    }
+    .menu-btn--primary:hover {
+      background-color: var(--color-paper);
+      border-color: var(--color-paper);
+    }
+  }
+  .menu-btn--primary:active {
+    background-color: var(--color-paper);
+    border-color: var(--color-paper);
+  }
+  .menu-btn:active {
+    transform: scale(0.985);
+  }
+  .menu-btn:active .btn__arrow,
+  .menu-btn:focus-visible .btn__arrow {
+    transform: translateX(3px);
+  }
+  .menu-btn:focus-visible {
+    outline-color: var(--color-paper);
   }
 
   /* Burger: two lines that fold into a cross. 44px tap target. */
@@ -1615,8 +1727,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
 
   /* Statements: one line of brand voice on a full colour, given room.
-     About 80% of the screen from 768px, so the next chapter's edge is
-     already in view; on phones the padding sets the height instead. */
+     As tall as its words and the padding around them: no fixed height. */
   .sheet--statement {
     min-height: 0;
   }
@@ -1627,153 +1738,58 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     align-items: center;
     justify-content: center;
     gap: clamp(1.75rem, 3vw, 3rem);
-    padding-block: clamp(5.5rem, 24vw, 8rem);
+    padding-block: clamp(4.5rem, 3rem + 7vw, 10rem);
     text-align: center;
   }
-  @media (min-width: 768px) {
-    .sheet--statement {
-      min-height: 80vh;
-      min-height: 80svh;
-    }
-    .statement {
-      padding-block: var(--spacing-section-lg);
-    }
-  }
-  /* Below 1024px: sized so the longest word ("MERCHANDISE") fits a 320px
-     phone, and the longest line breaks in balanced lines beyond that.
-     From 1024px, the display size. */
+  /* The longest line breaks in balanced lines. */
   .type-statement-xl {
     max-width: 100%;
   }
   .type-statement-xl > .line {
     display: block;
   }
-  @media (max-width: 767.98px) {
-    .type-statement-xl {
-      font-size: calc(clamp(2.25rem, 12.4vw, 5.5rem) * var(--display-narrow));
-    }
-  }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    .type-statement-xl {
-      font-size: calc(min(9.4vw, 11rem) * var(--display-narrow));
-    }
-  }
 
   /* -------------------------------------------------------------------
-     Compact chapters (Who for, What we make): content-sized sections
-     that let the next one arrive during the scroll rather than each
-     filling a screen. Lighter padding, the title on one line with the
-     copy beside it from 1024px, and the photographs close beneath.
+     The homepage's chapters (Who for, What we make, What we handle):
+     content-sized sections that let the next one arrive during the
+     scroll rather than each filling a screen. One rhythm for all three:
+     room under the rounded top edge (about 48px on phones, 64-76px on
+     desktop), the title alone, a clear pause before the photographs
+     (28-48px), the same again before the link where there is one, and a
+     foot that first gives back the strip the next statement laps (the
+     section radius).
      ------------------------------------------------------------------- */
   /* (Not ".chapter": the agency guide owns that name.) */
   .home-chapter {
-    padding-top: clamp(1.75rem, 1rem + 1.8vw, 2.75rem);
-    padding-bottom: clamp(1.75rem, 1rem + 1.8vw, 2.75rem);
-  }
-  /* What we make: room to breathe. More under its rounded top edge (about
-     48px on phones, 64-76px on desktop), a clear pause between the head
-     and the photographs (28-48px), a little more air between the
-     photographs and before the link, and a deeper foot: the next
-     statement laps it by the section radius, so the padding gives that
-     strip back first. The labels keep the standard inset: any more and
-     "bags & luggage." no longer fits its tile on one line. */
-  .home-chapter--make {
     padding-top: clamp(3rem, 2rem + 2.5vw, 4.75rem);
     padding-bottom: calc(
       var(--radius-section) + clamp(1.75rem, 1rem + 2vw, 3rem)
     );
   }
-  .home-chapter--make .chapter-head {
-    row-gap: 1.125rem;
-  }
-  .home-chapter--make .home-chapter__media {
+  .home-chapter__media {
     margin-top: clamp(1.75rem, 1.2rem + 1.6vw, 3rem);
   }
-  .home-chapter--make .collage {
-    gap: clamp(0.625rem, 0.4rem + 0.75vw, 1.125rem);
-  }
-  .home-chapter--make .home-chapter__action {
+  .home-chapter__action {
     margin-top: clamp(1.5rem, 1.1rem + 1.2vw, 2.5rem);
   }
-  /* Who for: an editorial spread, five photographs framed by off-white on
-     every side. Room under the rounded top edge (about 48px on phones,
-     56-72px on desktop), a clear pause of 32-48px between the title and
-     the photographs, and a foot of about 32px on phones and 40-54px on
-     desktop: the lime statement laps it by the section radius, so the
-     padding gives that strip back first. */
-  .home-chapter--who {
-    padding-top: min(var(--spacing-section-sm), 4.5rem);
-    padding-bottom: calc(
-      var(--radius-section) + clamp(2rem, 1rem + 2.5vw, 3.5rem)
-    );
-  }
-  /* Stacked title and copy only: from 1024px they sit side by side with
-     the shared column gap. */
-  .home-chapter--who .chapter-head {
-    row-gap: 1.125rem;
-  }
-  .home-chapter--who .home-chapter__media {
-    margin-top: min(max(2rem, var(--spacing-body)), 3rem);
-  }
-  /* A little more air between the photographs, and the labels set further
-     in from the edges (18-24px). */
-  .home-chapter--who .collage {
+  /* A little more air between the photographs. */
+  .home-chapter .collage {
     gap: clamp(0.625rem, 0.4rem + 0.75vw, 1.125rem);
   }
+  /* Who for: the labels set further in from the edges (18-24px). The
+     others keep the standard inset: any more and "bags & luggage." no
+     longer fits its tile on one line. */
   .home-chapter--who .tile__label {
     --inset: clamp(1.125rem, 0.6rem + 3cqi, 1.5rem);
   }
+  /* The chapter's title, alone on its row. What we make sets its own to
+     the right from 1024px, so the three chapters alternate. */
   .chapter-head {
     display: grid;
-    gap: 1rem;
-  }
-  .chapter-head__copy {
-    max-width: 46ch;
-  }
-  /* Phones: the supporting paragraph at a comfortable reading size rather
-     than the lede, close under the title. */
-  @media (max-width: 767px) {
-    .chapter-head {
-      gap: 0.75rem;
-    }
-    .chapter-head__copy {
-      font-size: 1.0625rem;
-      line-height: 1.45;
-      letter-spacing: 0;
-    }
-  }
-  .home-chapter__media {
-    margin-top: clamp(1.25rem, 0.9rem + 1vw, 2rem);
-  }
-  .home-chapter__action {
-    margin-top: clamp(1.25rem, 0.9rem + 0.8vw, 1.75rem);
   }
   @media (min-width: 1024px) {
-    .chapter-head {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: 3rem;
-      align-items: end;
-    }
-    .chapter-head > h2 {
-      grid-column: 1 / span 5;
-    }
-    .chapter-head__copy {
-      grid-column: 6 / -1;
-      justify-self: end;
-      max-width: 52ch;
-      /* Level with the title's baseline rather than its line box. */
-      padding-bottom: 0.2em;
-    }
-    /* Copy left, the title on the right. */
     .chapter-head--reverse > h2 {
-      grid-column: 5 / -1;
-      grid-row: 1;
-    }
-    .chapter-head--reverse .chapter-head__copy {
-      grid-column: 1 / span 4;
-      grid-row: 1;
-      justify-self: start;
-      max-width: 34ch;
+      text-align: right;
     }
   }
   /* -------------------------------------------------------------------
@@ -1896,11 +1912,12 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     right: var(--inset);
     bottom: calc(var(--inset) * 0.8);
     z-index: 1;
-    /* The tile's own scale, floored for small tiles, and never wider than
-       the longest word allows. */
+    /* Bold, at the tile's own scale: floored for small tiles, and never
+       wider than the longest word allows. */
+    font-weight: var(--weight-card);
     font-size: min(
       calc((100cqi - var(--inset) * 2) * 0.96 / var(--label-em, 5)),
-      max(1.75rem, min(var(--k), 24cqh, 9rem))
+      calc(max(1.75rem, min(var(--k), 24cqh, 9rem)) * 0.85)
     );
     text-wrap: balance;
     transition: transform 0.45s var(--ease-out-quart);
@@ -2362,15 +2379,15 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   @media (max-width: 767.98px) {
     .agency-hero__title {
       font-size: min(
-        calc(15vw * var(--display-narrow)),
+        var(--text-page),
         calc(100cqi * 0.97 / var(--fit-word))
       );
     }
   }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
+  @media (min-width: 768px) {
     .agency-hero__title {
       font-size: min(
-        calc(min(9.5vw, 11rem) * var(--display-narrow)),
+        var(--text-page),
         calc(100cqi * 0.97 / var(--fit-line))
       );
     }
@@ -3057,13 +3074,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .person__text {
     max-width: 34rem;
   }
-  @media (max-width: 1023.98px) {
-    .person__name {
-      font-size: calc(
-        clamp(2.75rem, 1.75rem + 3vw, 5rem) * var(--display-narrow)
-      );
-    }
-  }
   .person__role {
     margin-top: 0.875rem;
     font-weight: 600;
@@ -3248,6 +3258,10 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .site-header,
   .site-menu,
   .site-menu__item,
+  .nav-pill__fill,
+  .nav-pill[data-on="true"] .nav-pill__fill,
+  .nav-pill__link,
+  .menu-btn,
   .burger__line,
   .service::after,
   .u-wipe,

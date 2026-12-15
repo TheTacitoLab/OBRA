@@ -1,38 +1,37 @@
 /**
  * Title fitting for the display face: how wide a title is, in em, set in
- * the uppercase display voice (--display-weight, --display-tracking). Below
- * 1024px a hero reads this at build time and hands it to CSS (--fit-em),
- * which sizes the h1 so its longest word, or line, fits the space it has:
+ * the uppercase display voice as a page title (--weight-page,
+ * --display-tracking). A page hero reads this at build time and hands it
+ * to CSS (--fit-em), which keeps the h1 from ever being wider than the
+ * space it has:
  *
- *   font-size: min(<cap>, <available width> / <em width>)
+ *   font-size: min(<the page title size>, <available width> / <em width>)
  *
- * so a short title can run large and a long one wraps without overflowing,
- * with no per-page pixel values. From 1024px every display heading is one
- * size and nothing is fitted. See .fit-* in app/globals.css.
+ * The size itself comes from the type scale: a short title is not
+ * enlarged, and a long one wraps. See .fit-* in app/globals.css.
  *
  * Advance widths per character, measured in the browser with the tracking
  * included, from the display face that is loaded: now the stand-in
- * (Archivo at 125% width, weight 700, -0.025em). The sum matches whole
+ * (Archivo at 125% width, weight 800, -0.025em). The sum matches whole
  * words to within 0.1%; the CSS keeps a small margin for kerning.
- * Remeasure when PP Monument Extended Bold replaces it, together with the
- * display metrics in globals.css.
+ * Remeasure when PP Monument Extended Black replaces it, together with
+ * the display metrics in globals.css.
  */
 const WIDTHS: Record<string, number> = {
-  A: 0.893, B: 0.878, C: 0.919, D: 0.909, E: 0.84, F: 0.768, G: 0.988,
-  H: 0.95, I: 0.332, J: 0.688, K: 0.9, L: 0.705, M: 1.101, N: 0.949,
-  O: 0.991, P: 0.833, Q: 0.991, R: 0.9, S: 0.832, T: 0.803, U: 0.929,
-  V: 0.855, W: 1.175, X: 0.899, Y: 0.859, Z: 0.818,
-  "0": 0.744, "1": 0.658, "2": 0.74, "3": 0.747, "4": 0.729, "5": 0.747,
-  "6": 0.749, "7": 0.68, "8": 0.761, "9": 0.749,
-  "-": 0.391, "–": 0.6, ".": 0.302, ",": 0.302, ":": 0.3, ";": 0.302,
-  "?": 0.669, "!": 0.309, "’": 0.267, "'": 0.221, "&": 0.93, " ": 0.288,
+  A: 0.908, B: 0.889, C: 0.917, D: 0.908, E: 0.838, F: 0.774, G: 0.987,
+  H: 0.964, I: 0.348, J: 0.709, K: 0.926, L: 0.729, M: 1.123, N: 0.963,
+  O: 0.988, P: 0.836, Q: 0.988, R: 0.907, S: 0.842, T: 0.823, U: 0.943,
+  V: 0.879, W: 1.188, X: 0.915, Y: 0.893, Z: 0.832,
+  "0": 0.761, "1": 0.678, "2": 0.758, "3": 0.764, "4": 0.756, "5": 0.764,
+  "6": 0.766, "7": 0.701, "8": 0.778, "9": 0.766,
+  "-": 0.391, "–": 0.6, ".": 0.324, ",": 0.324, ":": 0.319, ";": 0.324,
+  "?": 0.69, "!": 0.333, "’": 0.28, "'": 0.253, "&": 0.976, " ": 0.279,
 };
 
 /**
  * Lower case, for the photography labels ("retro jerseys."), which are set
- * in the text face: measured the same way from its stand-in (Inter, weight
- * 700, -0.02em: a little wider than the 600 the labels use, so the fit
- * errs on the safe side). Remeasure when Söhne replaces it.
+ * in the text face in Bold: measured the same way from its stand-in (Inter,
+ * weight 700, -0.02em). Remeasure when Söhne replaces it.
  */
 const LOWER: Record<string, number> = {
   a: 0.561, b: 0.61, c: 0.568, d: 0.61, e: 0.576, f: 0.378, g: 0.612,

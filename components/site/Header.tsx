@@ -29,6 +29,12 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  // The desktop menu's lime pill: which link the pointer or focus is on
+  // (`hover`), and where the pill sits (the current page's link when
+  // nothing is hovered; hidden when there is neither).
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const [pill, setPill] = useState({ x: 0, w: 0, on: false, ready: false });
 
   // A page link is current on its own page and anything beneath it. A
   // homepage-section link marks the pages that section leads to (Who for on
@@ -61,10 +67,12 @@ export function Header() {
     label: React.ReactNode,
     section: string,
     ref?: React.Ref<HTMLAnchorElement>,
+    lit?: boolean,
   ) => {
     const props = {
       className,
       "aria-current": currentState(link),
+      "data-lit": lit ? "true" : undefined,
       ...(link.href === "/notes/"
         ? { "data-track": "notes_click", "data-track-section": section }
         : {}),
@@ -103,6 +111,39 @@ export function Header() {
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
+
+  // Place the pill under its link. It is positioned first and shown a
+  // frame later, so it appears in place rather than sliding in from where
+  // it last was; once showing, it slides from link to link.
+  useEffect(() => {
+    const box = pillRef.current;
+    if (!box) return;
+    let frame = 0;
+    const place = () => {
+      const links = box.querySelectorAll<HTMLElement>(".nav-pill__link");
+      const target =
+        hover !== null
+          ? links[hover]
+          : box.querySelector<HTMLElement>(".nav-pill__link[aria-current]");
+      if (!target) {
+        setPill((prev) => ({ ...prev, on: false, ready: true }));
+        return;
+      }
+      const next = { x: target.offsetLeft, w: target.offsetWidth };
+      setPill((prev) => ({ ...next, on: prev.on, ready: true }));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() =>
+        setPill((prev) => ({ ...prev, on: true })),
+      );
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [hover, pathname]);
 
   // Close the menu on navigation.
   useEffect(() => {
@@ -150,18 +191,47 @@ export function Header() {
           <Logo className="relative z-[70] w-[6.5rem] sm:w-[7.25rem]" />
 
           <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
-            <ul className="site-header__links flex items-center gap-7">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  {navItem(
-                    link,
-                    "nav-link",
-                    <span className="u-wipe">{link.label}</span>,
-                    "header",
-                  )}
-                </li>
-              ))}
-            </ul>
+            <div
+              ref={pillRef}
+              className="site-header__links nav-pill"
+              data-js={pill.ready ? "true" : undefined}
+              data-on={pill.on ? "true" : "false"}
+              style={
+                {
+                  "--pill-x": `${pill.x}px`,
+                  "--pill-w": `${pill.w}px`,
+                } as React.CSSProperties
+              }
+              onMouseLeave={() => setHover(null)}
+              onBlur={() => setHover(null)}
+            >
+              <span className="nav-pill__fill" aria-hidden="true" />
+              <ul>
+                {navLinks.map((link, index) => {
+                  const lit =
+                    pill.ready &&
+                    (hover !== null
+                      ? hover === index
+                      : currentState(link) !== undefined);
+                  return (
+                    <li
+                      key={link.href}
+                      onMouseEnter={() => setHover(index)}
+                      onFocus={() => setHover(index)}
+                    >
+                      {navItem(
+                        link,
+                        "nav-pill__link",
+                        link.label,
+                        "header",
+                        undefined,
+                        lit,
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
             <Link
               href={primaryCta.href}
               className="btn btn-nav"
@@ -188,12 +258,14 @@ export function Header() {
         </div>
       </header>
 
-      {/* Full-screen menu below the desktop breakpoint. Always mounted so the
-          close transition can run; inert while closed so nothing inside can
-          take focus. */}
+      {/* Full-screen menu below the desktop breakpoint, on navy: the pages
+          as outlined buttons, Get in touch as the solid lime one. Always
+          mounted so the close transition can run; inert while closed so
+          nothing inside can take focus. */}
       <div
         id="site-menu"
         className="site-menu lg:hidden"
+        data-tone="navy"
         data-open={open ? "true" : "false"}
         inert={!open}
       >
@@ -201,60 +273,59 @@ export function Header() {
             the reader on the homepage (the pathname does not change). */}
         <nav
           aria-label="Mobile"
-          className="mx-auto flex h-full w-full max-w-[140rem] flex-col overflow-y-auto px-5 pb-6 pt-20 sm:px-8"
+          className="site-menu__nav mx-auto flex h-full w-full max-w-[40rem] flex-col overflow-y-auto px-5 sm:px-8"
           onClick={(event) => {
             if ((event.target as Element).closest("a")) setOpen(false);
           }}
         >
-          <div>
-            <ul className="biglist flex flex-col">
-              {navLinks.map((link, index) => (
-                <li
-                  key={link.href}
-                  className="site-menu__item"
-                  style={{ "--i": index } as React.CSSProperties}
-                >
-                  {navItem(
-                    link,
-                    "biglink type-link-sm",
-                    <span className="u-wipe u-lime">{link.label}</span>,
-                    "mobile_menu",
-                    index === 0 ? firstLinkRef : undefined,
-                  )}
-                </li>
-              ))}
-            </ul>
-            <ul
-              className="site-menu__item mt-6 flex flex-wrap gap-x-5 gap-y-1"
+          <ul className="menu-list">
+            {navLinks.map((link, index) => (
+              <li
+                key={link.href}
+                className="site-menu__item"
+                style={{ "--i": index } as React.CSSProperties}
+              >
+                {navItem(
+                  link,
+                  "menu-btn",
+                  <>
+                    <span>{link.label}</span>
+                    <Arrow />
+                  </>,
+                  "mobile_menu",
+                  index === 0 ? firstLinkRef : undefined,
+                )}
+              </li>
+            ))}
+            <li
+              className="site-menu__item"
               style={{ "--i": navLinks.length } as React.CSSProperties}
-              aria-label="Who for"
             >
+              <Link
+                href={primaryCta.href}
+                className="menu-btn menu-btn--primary"
+                data-track="get_in_touch_click"
+                data-track-section="mobile_menu"
+              >
+                <span>{primaryCta.label}</span>
+                <Arrow />
+              </Link>
+            </li>
+          </ul>
+
+          <div
+            className="site-menu__item site-menu__foot"
+            style={{ "--i": navLinks.length + 1 } as React.CSSProperties}
+          >
+            <ul className="flex flex-wrap gap-x-5 gap-y-1" aria-label="Who for">
               {audiences.map((audience) => (
                 <li key={audience.slug}>
-                  <Link
-                    href={pageHref(audience.slug)}
-                    className="nav-link"
-                  >
-                    <span className="u-wipe text-muted">{audience.label}</span>
+                  <Link href={pageHref(audience.slug)} className="nav-link">
+                    <span className="u-wipe">{audience.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div
-            className="site-menu__item mt-10 flex flex-col gap-6"
-            style={{ "--i": navLinks.length + 1 } as React.CSSProperties}
-          >
-            <Link
-              href={primaryCta.href}
-              className="btn btn-primary self-start"
-              data-track="get_in_touch_click"
-              data-track-section="mobile_menu"
-            >
-              <span>{primaryCta.label}</span>
-              <Arrow />
-            </Link>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 type-small text-muted">
               <a href={`mailto:${siteConfig.email}`} className="nav-link">
                 <span className="u-wipe">{siteConfig.email}</span>
