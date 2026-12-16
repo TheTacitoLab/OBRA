@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "tsx scripts/insights-pull.ts",
+    "prebuild": "tsx scripts/insights-content.ts",
     "build": "next build",
     "postbuild": "tsx scripts/insights-postbuild.ts && node scripts/preview-noindex.mjs",
     "start": "next start",
@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "check:media": "node scripts/check-media.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "insights": "tsx scripts/insights.ts",
     "insights:export": "tsx scripts/insights-export.ts",
     "insights:verify-backup": "tsx scripts/insights-backup-verify.ts",
     "test:unit": "tsx --test tests/unit/*.test.ts"
@@ -34,6 +35,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.19",
+    "sharp": "0.34.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5"

@@ -1,20 +1,36 @@
 # Article package, version 1
 
-The one file format for handing an article to the Insights CMS: a single
-UTF-8 Markdown file with structured front matter. **Import** in the
-Studio reads it, and **Export Markdown** writes it, so an exported
-article can be imported again as a draft.
+The file format for an Insights article. Each published article is one
+UTF-8 Markdown file with structured front matter, kept in the repository
+at `content/insights/articles/<slug>/article.md` with its pictures next
+to it. Sessions write these files from the owner's template
+([PUBLISHING.md](PUBLISHING.md), routine in `AGENTS.md`). The build
+reads them, checks them and publishes them.
 
-The filled example and template is
-[`tests/fixtures/insights/synthetic-test-package.md`](../../tests/fixtures/insights/synthetic-test-package.md),
-byte for byte the example in the specification. It is a test draft (its
-dates are hypothetical) and is never built into the public site. Copy
-it, then replace its values and body.
-
-The machine-readable rules live in `lib/insights/schema.ts`,
-`lib/insights/taxonomy.ts` and `lib/insights/markdown.ts`; this page
+The machine-readable rules live in `lib/insights/importer.ts`,
+`lib/insights/schema.ts`, `lib/insights/taxonomy.ts`,
+`lib/insights/markdown.ts` and `lib/insights/checks.ts`. This page
 describes them. Changing a field, label or rule means a new version
 (`madebyobra.insight.v2`), never a silent change to v1.
+
+**The repository is public.** Every value below, including the editorial
+block and the image brief, can be read by anyone. Nothing confidential
+goes in: no client names (unless the client has cleared publication),
+prices, private correspondence or private sources.
+
+## The content folder
+
+```
+content/insights/
+  articles/<slug>/article.md   one folder per published article; the folder name is the slug
+  articles/<slug>/hero.jpg     its pictures (only those listed in its media)
+  people.yml                   who may be named as author or reviewer
+  topics.yml                   optional topic-archive introductions
+  routes.json                  the address history (written only by the insights commands)
+```
+
+A folder holds `article.md` and the pictures its `media` list names.
+Nothing else is allowed: no other files and no sub-folders.
 
 ## Shape of the file
 
@@ -22,40 +38,53 @@ describes them. Changing a field, label or rule means a new version
 2. A YAML 1.2 mapping, ending at the next line that is exactly `---`.
 3. The article body in Markdown (the subset below).
 
-Nothing before the first `---`, no second YAML document, no wrapper and
-no checklist after the body.
+Nothing comes before the first `---`. There is no second YAML document,
+no wrapper and no checklist after the body.
 
 ## Front matter
 
 Every key below is required, with exactly this spelling and case. No
-extra keys, at any level. Quote strings and dates. Use `[]` for an
-unused list and `null` only where the table allows it. An empty string
-is always an error.
+extra keys are allowed, at any level. Quote strings and dates. Use `[]`
+for an unused list, and `null` only where the table allows it. An empty
+string is always an error.
+
+### Repository fields
+
+These three keys come first, straight after `schema`. The commands
+manage them, so they are never copied from the template.
+
+| Key | Rule |
+| --- | --- |
+| `id` | A version 4 UUID, written once by `npm run insights -- new` and never changed. It ties the article to its addresses in `routes.json`. |
+| `published_at` | `null` until the batch merges. `stamp` sets the merge time, or midday UTC on the date the owner gave (`"2026-12-16T12:00:00Z"`). A production build refuses `null`. It is fixed once published, and the pull request check refuses any change to it. |
+| `revised_at` | `null`, or the time of the last **material** revision (`stamp --revised <slug>`), which shows "Updated" on the article. Only the owner decides that a change is material. It cannot be earlier than `published_at`, and it never moves backwards. |
+
+### Article fields
 
 | Key | Type | Rule |
 | --- | --- | --- |
 | `schema` | string | Exactly `"madebyobra.insight.v1"`. |
-| `title` | string | The article's only H1. Changing it later never changes the URL. |
-| `slug` | string | 1–90 characters, lowercase ASCII words joined by single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`). Becomes `/insights/<slug>/`. Not a reserved name (page, category, search, preview, feed, api, admin, gone, rss, sitemap, studio, drafts, index, new, edit, import, export, downloads), and not taken by any live, earlier, withdrawn, legacy or draft address. |
-| `seo_title` | string or `null` | Search result title. `null` asks the Studio for an editable suggestion. Must be unique on the site before publication. |
-| `description` | string or `null` | Search and sharing summary. Same rules as `seo_title`. |
-| `excerpt` | string or `null` | Card text and the lead under the title. Same rules. |
-| `category` | string | One of `Planning`, `Costs`, `Products`, `Production`, `Projects`. A viewpoint takes its subject's category; `Projects` only for cleared client work. |
-| `sector` | string | One of `Agencies`, `Events`, `Entertainment`, `Brands`. One primary buyer per article. |
+| `title` | string | The article's only H1. Changing it never changes the URL. |
+| `slug` | string | The same as the folder name. 1–90 characters, lowercase ASCII words joined by single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`). It becomes `/insights/<slug>/`. It must not be a reserved name (page, category, search, preview, feed, api, admin, gone, rss, sitemap, studio, drafts, index, new, edit, import, export, downloads) or an address any article has ever had. |
+| `seo_title` | string | The title in search results. It must be unique on the site. |
+| `description` | string | The summary for search results and sharing. It must be unique on the site. |
+| `excerpt` | string | The card text, and the lead under the title. |
+| `category` | string | One of `Planning`, `Costs`, `Products`, `Production`, `Projects`. A viewpoint takes its subject's category. Use `Projects` only for cleared client work. |
+| `sector` | string | One of `Agencies`, `Events`, `Entertainment`, `Brands`: one primary buyer per article. |
 | `segment` | string | One exact entry from that sector's list (below). |
-| `products` | list of strings | Unique, from: Retro, Sportswear, Streetwear, Headwear, Accessories, Gifting, Bags & Luggage, Bespoke. |
-| `services` | list of strings | Unique, from: Creative Direction, Product Development, Sampling & Manufacturing, Procurement & Costing, Branding & Packaging, E-commerce, Fulfilment, Event Support, Logistics, White Label Production. `products` and `services` together need at least one entry. |
-| `author` | string or `null` | A person's profile ID from the Studio's **People** (for example `jane-doe`). `null` while drafting; required, and approved for a byline, before publication. |
-| `reviewer` | string or `null` | A profile ID. Shown publicly only if that profile allows reviewer credit. |
-| `destination` | string or `null` | The commercial page the article leads to: a path from the site's managed list (for example `/events/`, `/headwear/`, `/services/`). No query, fragment or redirect. Required before publication. |
+| `products` | list of strings | Unique entries from: Retro, Sportswear, Streetwear, Headwear, Accessories, Gifting, Bags & Luggage, Bespoke. |
+| `services` | list of strings | Unique entries from: Creative Direction, Product Development, Sampling & Manufacturing, Procurement & Costing, Branding & Packaging, E-commerce, Fulfilment, Event Support, Logistics, White Label Production. `products` and `services` together need at least one entry. |
+| `author` | string | The `id` of a person in `people.yml`, for example `jane-doe`. |
+| `reviewer` | string or `null` | The `id` of a person in `people.yml`, credited as reviewer. |
+| `destination` | string | The commercial page the article leads to: a path from the site's list (for example `/events/`, `/headwear/`, `/services/`). No query, fragment or redirect. |
 | `cta` | mapping | Exactly `label`, `action`, `after`. |
 | `cta.label` | string | The enquiry button's words. |
-| `cta.action` | string | `brief`, `quote`, `feasibility` or `confidential`. Every one leads to the contact page with the article as context; `confidential` asks for a discreet conversation and promises no NDA. |
-| `cta.after` | string or `null` | The exact text of an H2 in the body; the button appears once, after that section. `null`: at the end. |
-| `related` | list of strings | 0–3 distinct paths of published articles (for example `/notes/costing-a-collection/`). Unknown paths become draft issues, never new routes. |
-| `references` | list of mappings | Each exactly `{label, url}`; `url` is a public `https://` address. |
-| `media` | list of mappings | Each exactly `{key, role, alt, caption, brief}`, below. |
-| `editorial` | mapping | Private: never published. Exactly the keys below. |
+| `cta.action` | string | `brief`, `quote`, `feasibility` or `confidential`. Every one leads to the contact page with the article as context. `confidential` asks for a discreet conversation and promises no NDA. |
+| `cta.after` | string or `null` | The exact text of an H2 in the body. The button appears once, after that section. `null` puts it at the end. |
+| `related` | list of strings | 0–3 distinct paths of other live articles, for example `/insights/costing-a-run/`. |
+| `references` | list of mappings | Each exactly `{label, url}`. `url` is a public `https://` address. |
+| `media` | list of mappings | One entry per picture (below). `[]` for a text-only article. |
+| `editorial` | mapping | Editorial notes, never shown on the site, but **public in the repository**. Exactly the keys below. |
 
 **Segments by sector**
 
@@ -64,71 +93,114 @@ is always an error.
 - **Entertainment**: Artists & Musicians, Record Labels, Podcasts, Content Creators, Talent Management Companies, Film & Television, Gaming & Esports, Entertainment Venues.
 - **Brands**: Food & Beverage, Financial Services, Technology, Automotive, Travel & Hospitality, Retail & Consumer Goods, Health & Fitness, Professional Services.
 
-**Media entries**
+### Media entries
 
 | Key | Rule |
 | --- | --- |
 | `key` | Slug syntax, unique in the file. |
-| `role` | `hero` (at most one, shown above the article) or `inline`. |
-| `alt` | What the image shows, written after looking at it. `null` in a draft; required before publication for an informative image. |
-| `caption` | String or `null`. |
-| `brief` | Private shot request. Never published. |
+| `role` | `hero` (at most one, shown above the article and on its card) or `inline`. |
+| `alt` | What the picture shows. Required. |
+| `caption` | A string, or `null`. |
+| `brief` | Notes about the picture, or `null`. Public in the repository. |
+| `file` | The picture's file name in the article folder: lowercase, ending `.jpg`, `.jpeg`, `.png` or `.webp`, and matching its real format. |
+| `rights` | Exactly `{holder, basis}`, both required: who holds the rights (for example `madebyobra`, or the photographer) and on what basis they may be published here (for example `Own photography`, `Licensed from the photographer for web use`). |
 
-Place each inline image once, on a line of its own: `[[media:key]]`. The
-hero has no token. Image files are never part of the package: they are
-added in the Studio after the rights are recorded. Remove entries you
-will not use before publication.
+Place each inline picture once, on a line of its own: `[[media:key]]`.
+The hero has no token.
 
-**Editorial (private)**
+Picture files: JPEG, PNG or WebP, at most 5 MB, with no camera or
+location metadata (EXIF, XMP, IPTC). Run
+`npm run insights -- clean-image <file>` to remove it. A hero must be at
+least 1200 × 900 pixels and an inline picture at least 800 × 400. The
+build writes WebP sizes up to 2400 pixels wide, and 4:3 card crops taken
+from the centre.
+
+### Editorial notes
 
 | Key | Rule |
 | --- | --- |
-| `opportunity` | Planning ID or `null`. |
+| `opportunity` | Planning reference, or `null`. |
 | `intent` | What the reader is trying to do. |
 | `query` | The search the article answers. |
-| `evidence` | List of short strings. Sensitive evidence stays in restricted storage, referred to by an opaque ID. |
-| `checks` | List of short strings. Each becomes an open check that only a person can close. |
-| `review_on` | `"YYYY-MM-DD"` or `null`. |
+| `evidence` | A list of short strings. Name only public sources here. For private evidence, use a reference only the owner understands (for example `EV-014`). |
+| `checks` | A list of short strings. Each one appears in the pull request as a box for the owner to tick. |
+| `review_on` | `"YYYY-MM-DD"` or `null`: when to look at the article again. |
 
-A package can never carry an approval, publication date or status,
-canonical URL, route, structured data or tracking code. Those come only
-from people's actions in the Studio.
+A package never carries an approval, a status, a canonical URL, a route,
+structured data or tracking code.
 
 ## Body
 
-- Starts with an ordinary paragraph (no heading first).
-- Headings H2 and H3 only, in order (no H3 before the first H2). The
+- It starts with an ordinary paragraph, not a heading.
+- Headings are H2 and H3 only, in order: no H3 before the first H2. The
   title is the only H1.
-- Paragraphs, **bold**, *italic*, ordered and unordered lists,
-  blockquotes.
+- Allowed: paragraphs, **bold**, *italic*, ordered and unordered lists,
+  and blockquotes.
 - Simple pipe tables with one header row (no nested tables).
-- Links with descriptive text, to an `https://` address or a site path
-  (`/events/`, `/insights/…/`). Approved downloads by their managed path
-  (`/downloads/<key>.<ext>`).
-- Media tokens as above.
+- Links need descriptive text, and go to an `https://` address or a site
+  path (`/events/`, `/insights/<slug>/` of a live article).
+- Media tokens, as above.
 
-Refused, with the line number: raw HTML of any kind (so scripts,
-styles, embeds and forms), images written as Markdown, code and code
-blocks, horizontal rules, reference-style links and link definitions,
-strikethrough, footnotes, `javascript:` and other executable links,
-protocol-relative (`//…`) and `../` paths, and anything else outside
-the list above. The importer reports the problem instead of guessing.
+These are refused, with the line number:
+
+- raw HTML of any kind (so scripts, styles, embeds and forms)
+- images written as Markdown
+- code and code blocks
+- horizontal rules
+- reference-style links and link definitions
+- strikethrough and footnotes
+- `javascript:` and other executable links
+- protocol-relative (`//…`) and `../` paths
+- download links (managed downloads came with the CMS and are off)
+- anything else outside the list above
+
+The build reports the problem instead of guessing.
+
+## From the owner's template
+
+The owner's template is a document with four tables and the article
+under an **Article body** heading. The session copies it field by field.
+Where a row label differs from the names below, the session maps it only
+when the meaning is unmistakable. If a cell is empty or unclear, it asks
+the owner. "None" in a cell means `null` (or `[]` for a list) where the
+field allows it.
+
+| Template | Becomes |
+| --- | --- |
+| **Details** table | `title`, `slug`, `seo_title`, `description`, `excerpt`, `category`, `sector`, `segment`, `products`, `services`, `author` (a person from `people.yml`), `reviewer`, `destination`, `cta.label`, `cta.action`, `cta.after`, `related`. A publication date, if given, is passed to `stamp --date` at merge. |
+| **Images** table, one row per picture | `media[]`: `key`, `role`, `file`, `alt`, `caption`, `rights.holder`, `rights.basis`, `brief`. The picture files come with the batch. |
+| **References** table, one row per source | `references[]`: `label`, `url`. |
+| **Editorial notes** table | `editorial`: `opportunity`, `intent`, `query`, `evidence`, `checks`, `review_on`. |
+| Everything under **Article body** | The body, word for word, in the Markdown subset above. Headings stay headings, tables stay tables, and a picture's place becomes `[[media:key]]`. |
+
+A PDF or a brief goes through the same mapping. Whatever it does not
+give, the owner is asked for.
 
 ## Safety limits
 
-The importer uses a strict YAML 1.2 core parser and rejects duplicate
-keys, extra documents, tags, anchors, aliases, merge keys, directives,
-unknown fields, unsafe key names and wrong types. Limits (in
-`lib/insights/config.ts`): 512 KiB per file, nesting depth 12, 4,000 YAML
-nodes, 20,000 Markdown nodes and two seconds of processing. It never
-fetches a URL from an import.
+The parser is a strict YAML 1.2 core parser. It rejects:
 
-## What an import does
+- duplicate keys
+- extra documents
+- tags, anchors, aliases and merge keys
+- directives
+- unknown fields and unsafe key names
+- wrong types
 
-The only result of an import is a **private draft**. Malformed files
-stop before anything is saved; a well-formed but incomplete file can be
-saved as a draft and shows what is still needed. Importing the exact
-same file again offers the existing draft. Replacing a draft needs the
-article chosen by hand, a revision match and a reviewed list of changes;
-a live article is never updated by its slug. Step by step:
-[EDITOR-GUIDE.md](EDITOR-GUIDE.md#import-an-article).
+The limits (in `lib/insights/config.ts`) are:
+
+- 512 KiB per file
+- nesting depth 12
+- 4,000 YAML nodes
+- 20,000 Markdown nodes
+- two seconds of processing
+
+It never fetches a URL.
+
+## The same format without the repository fields
+
+Without `id`, `published_at`, `revised_at`, `file` and `rights`, this is
+the plain v1 package that the dormant Studio's importer reads
+(`seo_title`, `description`, `excerpt`, `author` and `destination` may
+then be `null` while drafting). Plain v1 refuses the repository fields,
+and the file route requires them.

@@ -5,7 +5,8 @@
  *    empty dynamic route (EMPTY_PARAM, lib/insights/routes.ts) and fails if
  *    any is left.
  *    Also removes out/__fixtures__ (test pictures) from any build that is
- *    not a private fixture build.
+ *    not a private fixture build, and the Studio's preview page unless the
+ *    dormant Sanity route is switched on (INSIGHTS_SOURCE=sanity).
  * 2. Removes search from the export while the library is too small for it
  *    (insightsConfig), so /insights/search/ is a real 404 then.
  * 3. Writes out/_redirects: page 1 of every listing to its base URL, earlier
@@ -13,8 +14,9 @@
  *    articles as 410 with the recovery page, managed downloads proxied from
  *    the CMS file CDN. Checked first: no loops, no chains, no rule over a
  *    live page, nothing under /notes/ (every /notes rule lives in netlify.toml).
- * 4. Writes out/_headers: the preview is no-store, noindex and can be
- *    framed only by the Studio; search and the withdrawn page are noindex.
+ * 4. Writes out/_headers: search and the withdrawn page are noindex (and,
+ *    with the Studio on, the preview is no-store, noindex and can be
+ *    framed only by the Studio).
  *
  * Runs as part of npm's `postbuild`, before scripts/preview-noindex.mjs
  * (which appends to out/_headers). Exits non-zero on any problem, which
@@ -78,6 +80,18 @@ log(`removed ${removed} placeholder file(s).`);
 if (!lib.origin.source.startsWith("fixture") && existsSync(path.join(OUT, "__fixtures__"))) {
   rmSync(path.join(OUT, "__fixtures__"), { recursive: true, force: true });
   log("removed test fixtures from the export.");
+}
+
+// The Studio's private preview page exists only for the Studio to frame.
+// With the Studio switched off (the file route) next.config.ts leaves it out
+// of the build; this makes sure nothing of it is published.
+const studioOn = process.env.INSIGHTS_SOURCE === "sanity";
+if (!studioOn) {
+  rmSync(path.join(OUT, "insights", "preview"), { recursive: true, force: true });
+  rmSync(path.join(OUT, "insights", "preview.txt"), { force: true });
+  const chunks = path.join(OUT, "_next", "static", "chunks", "app", "insights", "preview");
+  if (existsSync(chunks)) throw new Error("the Studio preview page was compiled while the Studio is switched off (check pageExtensions in next.config.ts).");
+  log("Studio switched off: /insights/preview/ not built.");
 }
 
 /* 2. Search ------------------------------------------------------------- */
@@ -150,15 +164,19 @@ const frameAncestors = origins.length ? `frame-ancestors ${origins.join(" ")}` :
 const headers = [
   "# Written by scripts/insights-postbuild.ts at build time. Do not edit.",
   "",
-  "# The private preview: never cached or indexed; only the Studio may frame it.",
-  ...[PREVIEW_PATH.slice(0, -1), `${PREVIEW_PATH}*`].flatMap((route) => [
-    route,
-    "  Cache-Control: no-store",
-    "  X-Robots-Tag: noindex, nofollow, noarchive",
-    `  Content-Security-Policy: ${frameAncestors}`,
-    "  Referrer-Policy: no-referrer",
-  ]),
-  "",
+  ...(studioOn
+    ? [
+        "# The private preview: never cached or indexed; only the Studio may frame it.",
+        ...[PREVIEW_PATH.slice(0, -1), `${PREVIEW_PATH}*`].flatMap((route) => [
+          route,
+          "  Cache-Control: no-store",
+          "  X-Robots-Tag: noindex, nofollow, noarchive",
+          `  Content-Security-Policy: ${frameAncestors}`,
+          "  Referrer-Policy: no-referrer",
+        ]),
+        "",
+      ]
+    : []),
   "# Search results and the withdrawn page stay out of search engines.",
   ...[SEARCH_PATH.slice(0, -1), `${SEARCH_PATH}*`, GONE_PATH.slice(0, -1), `${GONE_PATH}*`].flatMap((route) => [
     route,

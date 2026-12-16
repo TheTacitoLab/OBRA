@@ -1,6 +1,10 @@
 /**
- * Before `next build`: read published Insights from the CMS and write the
- * public snapshot the static build renders (.content/insights.json).
+ * DORMANT: the Sanity route. Runs only when INSIGHTS_SOURCE=sanity (see
+ * scripts/insights-content.ts); the file route is the default and the
+ * Studio is switched off. Kept so the CMS can be switched back on.
+ *
+ * Read published Insights from the CMS and write the public snapshot the
+ * static build renders (.content/insights.json).
  *
  *   - Not configured (no SANITY_PROJECT_ID / SANITY_DATASET /
  *     SANITY_READ_TOKEN): the site builds with an empty Insights library,
@@ -15,13 +19,14 @@
  * The read token is used only here, at build time, on the build machine.
  * It never reaches the browser or the output.
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { storeFromEnv } from "@/lib/insights/sanity/httpStore";
 import { buildSnapshot } from "@/lib/insights/sanity/operations";
 import { DEFAULT_SNAPSHOT } from "@/lib/insights/source";
 import { snapshotProblems } from "@/lib/insights/validate";
 import { siteConfig } from "@/lib/siteConfig";
+import { reservedSources } from "./insights-shared";
 
 const log = (message: string) => console.log(`insights-pull: ${message}`);
 
@@ -69,11 +74,6 @@ async function main() {
   log(`${result.snapshot.articles.length} published article(s), ${result.snapshot.redirects.length} redirect(s), ${result.snapshot.gone.length} withdrawn → ${DEFAULT_SNAPSHOT}`);
 }
 
-/** Every redirect source netlify.toml already owns; the CMS may not shadow them. */
-function reservedSources(): Set<string> {
-  const toml = readFileSync(path.resolve(process.cwd(), "netlify.toml"), "utf8");
-  return new Set([...toml.matchAll(/^\s*from\s*=\s*"([^"]+)"/gm)].map((match) => match[1]));
-}
 
 main().catch((error: Error) => {
   console.error(`insights-pull: ${error.message}`);

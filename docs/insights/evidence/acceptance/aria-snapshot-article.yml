@@ -82,19 +82,19 @@
         - paragraph:
           - text: Costs
           - time: 1 Dec 2026
-        - heading "Synthetic test article 2" [level=3]:
-          - link "Synthetic test article 2":
-            - /url: /insights/synthetic-test-article-2/
-        - paragraph: "Synthetic excerpt 2: a short line that sits under the title on a card."
+        - heading "Synthetic related article two" [level=3]:
+          - link "Synthetic related article two":
+            - /url: /insights/synthetic-related-two/
+        - paragraph: Synthetic excerpt for synthetic-related-two.
     - listitem:
       - article:
         - paragraph:
           - text: Planning
           - time: 1 Dec 2026
-        - heading "Synthetic test article 1" [level=3]:
-          - link "Synthetic test article 1":
-            - /url: /insights/synthetic-test-article-1/
-        - paragraph: "Synthetic excerpt 1: a short line that sits under the title on a card."
+        - heading "Synthetic related article one" [level=3]:
+          - link "Synthetic related article one":
+            - /url: /insights/synthetic-related-one/
+        - paragraph: Synthetic excerpt for synthetic-related-one.
   - heading "Get in touch." [level=2]
   - paragraph: Whether you’ve got a finished brief or the beginnings of an idea, we’d be happy to hear about it.
   - link "Get in touch":

@@ -5,8 +5,10 @@
  *
  *   BASE     4410  origin/main before this work (the baseline)
  *   STAGING  4411  this branch, CMS not configured (an empty library)
- *   SAMPLE   4412  the synthetic test package published, with two
- *                  synthetic articles it relates to (fixture)
+ *   SAMPLE   4412  built by the file route from a private content folder
+ *                  (tests/fixtures/insights/content-fixture.ts): the
+ *                  synthetic package with a picture, two articles it
+ *                  relates to, an earlier address and a withdrawn one
  *   LIB0..   4413–4416  0, 1, 13 and 300 synthetic articles (fixtures)
  *
  * Fixture builds are private test builds (tests/fixtures/insights). No
@@ -21,8 +23,10 @@
  */
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -47,7 +51,8 @@ const DIRS = {
   sample: process.env.DIR_SAMPLE ?? "/tmp/fx/out-sample",
 };
 const SNAPSHOT_300 = process.env.SNAPSHOT_300 ?? "/tmp/fx/s300.json";
-const STUDIO_PORT = 3333; // the preview's allowed parent origin in a local build
+const CONTENT_SAMPLE = process.env.CONTENT_SAMPLE ?? "/tmp/fx/content-sample";
+
 const AXE = process.env.AXE_PATH ?? "/tmp/axe/node_modules/axe-core/axe.min.js";
 
 /** The three original notes, retired when Insights started empty: 410. */
@@ -460,7 +465,7 @@ async function t02() {
   });
 }
 
-async function t03(browser) {
+async function t03() {
   await check("03.1", "Private editorial data absent from every public file (HTML, RSC payloads, JSON, JS, headers, redirects)", async () => {
     const files = allFiles(DIRS.sample).filter((file) => !/\.(jpg|png|webp|ico|woff2?)$/.test(file));
     const hits = [];
@@ -485,58 +490,36 @@ async function t03(browser) {
     return { details: `fields: ${[...keys].join(", ")} (tags = the public product, service and segment labels); X-Robots-Tag: ${tokens(index.headers.get("x-robots-tag")).join(", ")}` };
   });
 
-  await check("03.3", "Private preview: no-store, noindex, framable only by the Studio, empty until the Studio posts a draft, no analytics", async () => {
-    const response = await get(`${URLS.sample}/insights/preview/`);
-    assert(response.status === 200, `status ${response.status}`);
-    assert(tokens(response.headers.get("cache-control")).join() === "no-store", `cache-control ${response.headers.get("cache-control")}`);
-    assert(/noindex/.test(response.headers.get("x-robots-tag") ?? ""), "no X-Robots-Tag noindex");
-    assert(/frame-ancestors http:\/\/localhost:3333/.test(response.headers.get("content-security-policy") ?? ""), "frame-ancestors missing");
-    assert(/<meta name="robots" content="noindex/.test(response.body), "no robots meta noindex");
-    for (const marker of ["synthetic-test-package", "Synthetic private brief"]) assert(!response.body.includes(marker), `preview HTML contains ${marker}`);
-    const sitemap = await get(`${URLS.sample}/sitemap.xml`);
-    assert(!sitemap.body.includes("/insights/preview"), "preview in the sitemap");
-    const linked = allFiles(DIRS.sample).filter((file) => file.endsWith(".html") && !file.includes("/insights/preview/") && readFileSync(file, "utf8").includes('href="/insights/preview'));
-    assert(linked.length === 0, `linked from ${linked.join(", ")}`);
-
-    // A parent on the Studio's origin frames the preview and posts the
-    // sample's projection; a parent on any other origin is refused.
-    const projection = JSON.parse(readFileSync("/tmp/fx/sample.json", "utf8")).articles.find((article) => article.path === SAMPLE.path);
-    const { createServer } = await import("node:http");
-    const parentHtml = (src) => `<!doctype html><title>studio</title><iframe id="f" src="${src}" style="width:1000px;height:1400px"></iframe>
-<script>addEventListener("message",(e)=>{if(e.data&&e.data.type==="mbo-insights-preview-ready"){document.getElementById("f").contentWindow.postMessage({type:"mbo-insights-preview",version:1,article:${JSON.stringify(projection)}},"*")}});</script>`;
-    const servers = [];
-    const serve = (portNumber) =>
-      new Promise((resolve) => {
-        const server = createServer((req, res) => {
-          res.setHeader("content-type", "text/html");
-          res.end(parentHtml(`${URLS.sample}/insights/preview/`));
-        }).listen(portNumber, () => resolve(server));
-        servers.push(server);
-      });
-    try {
-      await serve(STUDIO_PORT);
-      await serve(4419);
-      const { context, page, analytics } = await newPage(browser, { width: 1100, height: 1500, consent: ACCEPT_ANALYTICS });
-      await page.goto(`http://localhost:${STUDIO_PORT}/`);
-      const frame = page.frameLocator("#f");
-      await frame.getByRole("heading", { level: 1 }).waitFor({ timeout: 8000 });
-      const h1 = await frame.getByRole("heading", { level: 1 }).textContent();
-      assert(h1?.includes("Synthetic test package"), `preview H1: ${h1}`);
-      const evidence = [await shot(page, "03-preview-from-studio-origin")];
-      const frameEvents = await page.frames()[1].evaluate(() => (window.dataLayer ?? []).filter((entry) => entry && entry[0] === "event").length);
-      assert(frameEvents === 0 && analytics.length === 0, `analytics on the preview: ${frameEvents} events, ${analytics.length} requests`);
-      // Another origin: the browser refuses to frame it at all (CSP frame-ancestors).
-      const blocked = [];
-      page.on("console", (message) => blocked.push(message.text()));
-      await page.goto("http://localhost:4419/");
-      await page.waitForTimeout(1500);
-      const otherH1 = await page.frames()[1]?.evaluate(() => document.querySelector("h1")?.textContent ?? null).catch(() => null);
-      assert(!otherH1 || !otherH1.includes("Synthetic test package"), "a non-Studio origin could render the draft");
-      await context.close();
-      return { details: "headers: no-store, X-Robots-Tag noindex, frame-ancestors (Studio only), Referrer-Policy no-referrer; robots meta noindex; not in sitemap or linked; Studio origin renders the posted draft with no analytics; another origin cannot frame it", evidence };
-    } finally {
-      for (const server of servers) server.close();
+  await check("03.3", "Studio switched off: no preview page, no CMS endpoint, no scheduled CMS job, nothing in the export points at the CMS", async () => {
+    const out = [];
+    for (const origin of [URLS.staging, URLS.sample]) {
+      const preview = await get(`${origin}/insights/preview/`);
+      assert(preview.status === 404, `/insights/preview/ answered ${preview.status}`);
     }
+    out.push("/insights/preview/ 404 on both builds");
+    for (const dir of [DIRS.staging, DIRS.sample]) assert(!existsSync(join(dir, "_next/static/chunks/app/insights/preview")), "the preview page's script is in the export");
+    out.push("the preview page is not compiled (next.config.ts pageExtensions)");
+    for (const dir of [DIRS.staging, DIRS.sample]) {
+      const headers = readFileSync(join(dir, "_headers"), "utf8");
+      assert(!headers.includes("/insights/preview"), "a preview header rule is still written");
+      const hits = allFiles(dir)
+        .filter((file) => !/\.(jpg|png|webp|ico|woff2?)$/.test(file))
+        .filter((file) => /cdn\.sanity\.io|api\.sanity\.io|sanity\.studio/.test(readFileSync(file, "utf8")));
+      assert(hits.length === 0, `CMS hosts in ${hits.map((file) => relative(dir, file)).join(", ")}`);
+    }
+    out.push("no preview header rule and no CMS host in any exported file");
+    assert(!existsSync("netlify/functions"), "netlify/functions exists, so Netlify would deploy CMS endpoints");
+    assert(existsSync("netlify/sanity-functions/insights-publish.mts"), "the dormant endpoints were deleted rather than parked");
+    out.push("CMS endpoints parked in netlify/sanity-functions/ (Netlify deploys only netlify/functions/)");
+    const backup = readFileSync(".github/workflows/insights-backup.yml", "utf8");
+    assert(!/^\s*schedule:/m.test(backup), "the CMS backup still runs on a schedule");
+    out.push("CMS backup workflow has no schedule (manual only, and inert without its secret)");
+    const prebuild = readFileSync("scripts/insights-content.ts", "utf8");
+    assert(/INSIGHTS_SOURCE === "sanity"/.test(prebuild) && !/^import .*sanity/m.test(prebuild), "the prebuild can reach the CMS without INSIGHTS_SOURCE=sanity");
+    out.push("the prebuild reaches the CMS code only with INSIGHTS_SOURCE=sanity");
+    for (const response of [await get(`${URLS.sample}/api/insights/publish`), await get(`${URLS.sample}/api/insights/deploy-status`)]) assert(response.status === 404, `CMS endpoint answered ${response.status}`);
+    out.push("/api/insights/* 404");
+    return { details: out.join("; ") };
   });
 
   await check("03.4", "Withdrawn and earlier URLs serve nothing of the old content", async () => {
@@ -546,8 +529,8 @@ async function t03(browser) {
     return { details: `withdrawn → 410 (recovery page, noindex: ${gone.headers.get("x-robots-tag") ?? "meta"}); no page file in the export` };
   });
 
-  record("03.5", "Anonymous, writer, publisher and expired-session tests in the CMS", "partial",
-    "Ran against the Content Lake emulator (tests/unit/operations.test.ts): a writer can import and edit drafts only; approval, publication, URL change and live writes are refused; a viewer cannot write. Not run against the real Studio: sanity.io and *.api.sanity.io are not reachable from this environment, and no project exists yet. Expired-session behaviour is Sanity's own (sessions are issued and expired by sanity.io); verify on staging with the owner's account.");
+  record("03.5", "Who can approve and publish: only the owner, by merging", "partial",
+    "File route: nothing reaches the live site except through a merge into main, which triggers the one production deploy; AGENTS.md (Publishing Insights) tells every session to merge only when the owner says so, and the owner's GitHub account is the only one with merge rights unless the owner grants more. Not testable here: the repository's collaborator list and branch protection are the owner's GitHub settings. (The dormant Studio's role rules still pass against the emulator: tests/unit/operations.test.ts.)");
 }
 
 async function t07(browser) {
@@ -596,8 +579,8 @@ async function t07(browser) {
     return { details: "no rule in _headers gives HTML or the search index a max-age above 0; Netlify serves HTML with max-age=0, must-revalidate and purges its CDN on every atomic deploy (confirm the response headers on the staging deploy)" };
   });
 
-  record("07.3", "Publish through the Studio UI with staging-only approvals; no manual deployment", "blocked",
-    "The Publish action, signed webhook → Netlify build hook and deploy notification are built and unit-tested (operations.test.ts, publishing.test.ts), but cannot run end to end here: no Sanity project or Netlify staging site exists yet (creating them needs the owner's authority and a paid seat), and sanity.io is unreachable from this environment.");
+  record("07.3", "Publish a batch by merging one pull request: one production deploy, no manual deployment", "blocked",
+    "Needs a real pull request on GitHub with Netlify deploy previews switched on, and the merge into main that triggers Netlify's production build. Tested here instead: a production-context build refuses an undated article (15.3), the session stamps dates before merging (15.4), and the build fails closed on any problem (15.3). Run it with the first real batch.");
 }
 
 async function t08(browser) {
@@ -751,7 +734,6 @@ async function t09() {
     const out = [];
     for (const [path, header, pattern] of [
       ["/insights/gone/", "x-robots-tag", /noindex/],
-      ["/insights/preview/", "cache-control", /no-store/],
     ]) {
       const response = await get(URLS.sample + path);
       assert(pattern.test(response.headers.get(header) ?? ""), `${path} ${header}: ${response.headers.get(header)}`);
@@ -760,7 +742,7 @@ async function t09() {
     const search = await get(`${URLS.lib13}/insights/search/`);
     assert(/noindex/.test(search.headers.get("x-robots-tag") ?? ""), "search not noindex");
     out.push(`/insights/search/ x-robots-tag: ${tokens(search.headers.get("x-robots-tag")).join(", ")}`);
-    return { details: `${out.join("; ")} (the local stand-in applies both the exact and the /* rule, so values repeat; harmless either way)` };
+    return { details: `${out.join("; ")} (the local stand-in applies both the exact and the /* rule, so values repeat; harmless either way). The Studio preview page is not built while the Studio is off (03.3).` };
   });
 
   await check("09.4", "Sitemap inclusion and exclusion", async () => {
@@ -1202,33 +1184,199 @@ async function t13(browser) {
    Main
    ------------------------------------------------------------------------ */
 
+async function t15() {
+  const sharp = require("sharp");
+  const run = (args, env = {}) => spawnSync("npx", ["tsx", ...args], { encoding: "utf8", env: { ...process.env, CONTEXT: "", ...env } });
+  const cli = (dir, ...args) => run(["scripts/insights.ts", ...args], { INSIGHTS_CONTENT_DIR: dir });
+  const output = (result) => `${result.stdout ?? ""}${result.stderr ?? ""}`;
+  const copyContent = () => {
+    const dir = mkdtempSync(join(tmpdir(), "acceptance-content-"));
+    cpSync(CONTENT_SAMPLE, dir, { recursive: true });
+    return dir;
+  };
+  const articleAt = (dir, slug) => join(dir, "articles", slug, "article.md");
+  const editFile = (file, change) => writeFileSync(file, change(readFileSync(file, "utf8")));
+  const cleanups = [];
+
+  try {
+    await check("15.1", "Published from files: the build reads content files through the core; every picture size is served, without metadata", async () => {
+      const redirects = readFileSync(join(DIRS.sample, "_redirects"), "utf8");
+      assert(redirects.includes("# Source: fixture:files"), "the sample build did not come from the file route");
+      const listing = await get(`${URLS.sample}/insights/`);
+      const cards = (listing.body.match(/<article class="insight-card"/g) ?? []).length;
+      assert(cards === 3, `${cards} cards on the listing`);
+      const html = (await get(URLS.sample + SAMPLE.path)).body;
+      const srcset = /srcSet="([^"]*\/insights-media\/[^"]*)"/i.exec(html)?.[1];
+      assert(srcset, "no /insights-media/ srcset on the article");
+      const sizes = [];
+      for (const candidate of srcset.split(",").map((part) => part.trim().split(/\s+/))) {
+        const [url, descriptor] = candidate;
+        const response = await fetch(URLS.sample + url);
+        assert(response.status === 200 && response.headers.get("content-type") === "image/webp", `${url}: ${response.status} ${response.headers.get("content-type")}`);
+        const meta = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+        assert(`${meta.width}w` === descriptor, `${url} is ${meta.width} wide, srcset says ${descriptor}`);
+        assert(!meta.exif && !meta.xmp && !meta.iptc, `${url} carries metadata`);
+        sizes.push(meta.width);
+      }
+      const card = /src="(\/insights-media\/[^"]*card-960\.webp)"/.exec(listing.body)?.[1];
+      assert(card, "no card crop on the listing");
+      const cardMeta = await sharp(Buffer.from(await (await fetch(URLS.sample + card)).arrayBuffer())).metadata();
+      assert(cardMeta.width === 960 && cardMeta.height === 720, `card ${cardMeta.width}×${cardMeta.height}`);
+      return { details: `snapshot source fixture:files; 3 cards; article picture served at ${sizes.join(", ")} px (WebP, no metadata); 4:3 card crop 960×720` };
+    });
+
+    await check("15.2", "Dates: \"Updated\" shows only for a material revision", async () => {
+      const revised = text((await get(`${URLS.sample}/insights/synthetic-related-one/`)).body);
+      assert(/Updated 10 Dec 2026/.test(revised), "the revised article does not show Updated 10 Dec 2026");
+      const plain = text((await get(URLS.sample + SAMPLE.path)).body);
+      assert(!/Updated \d/.test(plain), "an unrevised article shows Updated");
+      return { details: "revised article: \"Updated 10 Dec 2026\"; unrevised article: no Updated label" };
+    });
+
+    await check("15.3", "A failing file fails the build and writes nothing; a production build refuses an undated article", async () => {
+      const dir = copyContent();
+      cleanups.push(dir);
+      const snapshotFile = ".content/insights.json";
+      const fingerprint = () => (existsSync(snapshotFile) ? createHash("sha256").update(readFileSync(snapshotFile)).digest("hex") : "absent");
+      const before = fingerprint();
+      editFile(articleAt(dir, "synthetic-test-package"), (value) => value.replace('alt: "Synthetic alt text for the hero picture"', "alt: null"));
+      const broken = run(["scripts/insights-content.ts"], { INSIGHTS_CONTENT_DIR: dir });
+      assert(broken.status !== 0, "the prebuild passed with a picture that has no alt text");
+      assert(/needs alt text/.test(output(broken)), `unexpected message: ${output(broken).slice(0, 300)}`);
+      assert(fingerprint() === before, "the snapshot was written despite the failure");
+      editFile(articleAt(dir, "synthetic-test-package"), (value) => value.replace("alt: null", 'alt: "Synthetic alt text for the hero picture"').replace('published_at: "2026-12-14T09:30:00Z"', "published_at: null"));
+      const preview = cli(dir, "check");
+      assert(preview.status === 0, `preview check failed: ${output(preview).slice(0, 300)}`);
+      const production = run(["scripts/insights-content.ts"], { INSIGHTS_CONTENT_DIR: dir, CONTEXT: "production" });
+      assert(production.status !== 0 && /no publication date/.test(output(production)), "a production build accepted an undated article");
+      assert(fingerprint() === before, "the snapshot was written despite the failure");
+      return { details: "missing alt text: prebuild exits 1 naming the rule, snapshot untouched; undated article: preview check passes, production prebuild exits 1 (\"no publication date. Stamp the batch before merging\"), snapshot untouched" };
+    });
+
+    await check("15.4", "The session routine on synthetic files: new, prepare, check, pull request text, stamp, change of URL, withdraw, no reuse, restore", async () => {
+      const dir = copyContent();
+      cleanups.push(dir);
+      const steps = [];
+      const ok = (result, what) => {
+        assert(result.status === 0, `${what} failed: ${output(result).slice(0, 400)}`);
+        steps.push(what);
+      };
+      const refused = (result, pattern, what) => {
+        assert(result.status !== 0 && pattern.test(output(result)), `${what} was not refused as expected: ${output(result).slice(0, 400)}`);
+        steps.push(`${what} refused`);
+      };
+      const slug = "synthetic-acceptance-article";
+      ok(cli(dir, "new", slug), "new");
+      const created = readFileSync(articleAt(dir, slug), "utf8");
+      const id = /^id: "([0-9a-f-]{36})"$/m.exec(created)?.[1];
+      assert(id && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id), "new did not give a version 4 UUID");
+      refused(cli(dir, "check"), /cannot be an empty string/, "check of the empty skeleton");
+      const model = readFileSync(articleAt(dir, "synthetic-related-two"), "utf8");
+      writeFileSync(
+        articleAt(dir, slug),
+        model
+          .replace(/^id: ".*"$/m, `id: "${id}"`)
+          .replace(/^published_at: ".*"$/m, "published_at: null")
+          .replace(/synthetic-related-two/g, slug)
+          .replace(/Synthetic related article two/g, "Synthetic acceptance article"),
+      );
+      refused(cli(dir, "check"), /not in routes\.json yet/, "check before prepare");
+      ok(cli(dir, "prepare"), "prepare");
+      ok(cli(dir, "check"), "check");
+      refused(cli(dir, "check", "--production"), /no publication date/, "production check before stamp");
+      const pr = cli(dir, "pr", "--base", "HEAD", "--preview", "https://deploy-preview-1--example.netlify.app");
+      ok(pr, "pr");
+      assert(pr.stdout.includes("Synthetic acceptance article") && pr.stdout.includes("Confirm before you say merge") && pr.stdout.includes("set when the batch merges"), "pull request text incomplete");
+      writeFileSync(join(EVIDENCE, "pr-body-sample.md"), pr.stdout);
+      ok(cli(dir, "stamp"), "stamp");
+      assert(/^published_at: "\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"$/m.test(readFileSync(articleAt(dir, slug), "utf8")), "stamp did not date the article");
+      ok(cli(dir, "check", "--production"), "production check after stamp");
+      renameSync(join(dir, "articles", "synthetic-related-two"), join(dir, "articles", "synthetic-related-two-renamed"));
+      editFile(articleAt(dir, "synthetic-related-two-renamed"), (value) => value.replace('slug: "synthetic-related-two"', 'slug: "synthetic-related-two-renamed"'));
+      editFile(articleAt(dir, "synthetic-test-package"), (value) => value.replace('"/insights/synthetic-related-two/"', '"/insights/synthetic-related-two-renamed/"'));
+      refused(cli(dir, "check"), /without being recorded/, "unrecorded change of URL");
+      ok(cli(dir, "prepare"), "prepare (change of URL)");
+      ok(cli(dir, "check"), "check after the change of URL");
+      const routes = JSON.parse(readFileSync(join(dir, "routes.json"), "utf8")).routes;
+      assert(routes.some((route) => route.path === "/insights/synthetic-related-two/" && route.kind === "previous"), "the old address was not kept");
+      const saved = join(mkdtempSync(join(tmpdir(), "acceptance-saved-")), slug);
+      cleanups.push(dirname(saved));
+      cpSync(join(dir, "articles", slug), saved, { recursive: true });
+      ok(cli(dir, "withdraw", slug), "withdraw");
+      ok(cli(dir, "check"), "check after withdrawal");
+      refused(cli(dir, "new", slug), /can never be reused/, "reusing the withdrawn address");
+      cpSync(saved, join(dir, "articles", slug), { recursive: true });
+      refused(cli(dir, "check"), /was withdrawn and answers 410 Gone/, "the folder back without a restore");
+      ok(cli(dir, "restore", slug), "restore (the owner's decision)");
+      ok(cli(dir, "check"), "check after restore");
+      return { details: `${steps.join(" → ")}. Pull request text saved as pr-body-sample.md.`, evidence: ["pr-body-sample.md"] };
+    });
+  } finally {
+    for (const dir of cleanups) rmSync(dir, { recursive: true, force: true });
+  }
+
+  const tests = unitResults();
+  unitCheck(tests, "15.5", "File route rules: format, taxonomy, slugs, links, related articles, unique SEO titles and descriptions, body rules, pictures (alt, rights, metadata, size, type, stray files), people, dates", [
+    /^stops on a format error/,
+    /^stops on a taxonomy error/,
+    /^stops when the slug and the folder disagree/,
+    /^stops on a link to a page that does not exist/,
+    /^stops on a related article that does not exist/,
+    /^stops on a duplicate SEO title or description/,
+    /^stops on a body rule/,
+    /^stops when the author is not in people\.yml/,
+    /^stops without alt text or without the rights holder and basis/,
+    /^stops on a picture that still carries metadata/,
+    /^stops on a picture too small for its role/,
+    /^accepts a text-only article/,
+    /^refuses a future date and a revision before publication/,
+    /^shows Updated only for a material revision/,
+    /^stamps only inside the details block/,
+    /^refuses a new article whose address is not recorded/,
+    /^accepts the repository fields only in repository mode/,
+    /^builds an empty library from an empty content folder/,
+  ]);
+
+  await check("15.6", "Pull request check: history and dates against main, unit tests, type check and lint on every pull request", async () => {
+    const workflow = readFileSync(".github/workflows/insights-checks.yml", "utf8");
+    assert(/pull_request:/.test(workflow) && /insights -- check --base/.test(workflow), "workflow missing or incomplete");
+    const local = run(["scripts/insights.ts", "check", "--base", "origin/main"]);
+    assert(local.status === 0, `check --base origin/main failed: ${output(local).slice(0, 300)}`);
+    return { status: "partial", details: "Workflow present (.github/workflows/insights-checks.yml); its Insights step run here against origin/main passes, and the unit tests, type check and lint pass locally. It has not run on GitHub yet: it runs on the first pull request." };
+  });
+
+  record("15.7", "A preview link on every pull request", "blocked",
+    "Netlify posts a Deploy Preview link on each pull request when deploy previews are on for the site. That is a Netlify setting this environment cannot see or change; PUBLISHING.md says exactly what to switch on. Previews are noindex, send no analytics, and send enquiries to the form sandbox when WEB3FORMS_SANDBOX_KEY is set.");
+}
+
 const browser = await chromium.launch();
 const started = Date.now();
 try {
   await t01(browser);
   await t02();
-  await t03(browser);
+  await t03();
 
   const tests = unitResults();
   unitCheck(tests, "04", "Import of the synthetic package: one draft, 3 H2s, 3×4 table, quotation, outside link, pending hero, unresolved profiles, open checks, no publish", [/^produces exactly one/, /^has three H2s/, /^has a three-column table/, /^keeps the quotation/, /^keeps the outside link/, /^leaves the hero pending/, /^creates exactly one private draft/, /^writes nothing for an invalid file/]);
   unitCheck(tests, "05", "Rejection: broken YAML, duplicate key, unknown status, invalid path, wrong segment, unsafe media, unsupported content, duplicate slug, repeated import, conflicting edit, permission denial; no partial writes", [/^rejects broken YAML/, /^rejects a duplicate key/, /^rejects an unknown status/, /^rejects an invalid destination path/, /^rejects an invalid related path/, /^rejects the wrong segment/, /^rejects unsafe media/, /^rejects unsupported content/, /^rejects a duplicate slug/, /^offers the existing draft for an exact repeat/, /^replaces a chosen draft only at the reviewed revision/, /^lets a writer import and edit drafts but not/, /^refuses every write from a viewer/, /^never creates two drafts from concurrent imports/, /^gives the address to one of two concurrent imports/, /^writes nothing for an invalid file/]);
-  record("06", "Editor: hand-made draft, edits, media crop, commercial page and related Insight, save, reload, preview, restore, duplicate, cancel", "blocked",
-    "The Studio is built (sanity build succeeds; schema validates with 0 errors), and the operations behind duplicate, restore-as-draft and the preview renderer are tested (operations.test.ts; 03.3 renders a posted draft in the preview). The Studio itself could not be exercised: it needs a Sanity project and its API (sanity.io, *.api.sanity.io), which this environment cannot reach and which do not exist yet.");
-  unitCheck(tests, "07.4", "Publication rules (library level): checks closed, approval tied to the reviewed revision, edits to another draft leave the live version alone", [/^blocks publication until checks are closed/, /^invalidates the approval and checks/, /^keeps a sign-off whose scope did not change/, /^publishes the checked revision/, /^queues one build for a signed/, /^refuses unsigned, wrongly signed/, /^contains published, public fields only/, /^fails closed when a document was published/]);
+  record("06", "Writing: a filled-in template becomes an article package, then pictures, links, related articles, preview, correction", "partial",
+    "Everything after conversion runs here on synthetic files (15.4: new, check, prepare, pull request text, stamp, withdraw; 15.5: every rule). The conversion itself (the owner's template, a PDF or a brief → package v1) is done by a session reading the document and cannot be tested until the owner supplies a filled-in template; the rule is exact conversion, asking the owner for any missing field (AGENTS.md, PUBLISHING.md).");
+  unitCheck(tests, "07.4", "Publication rules (file route): every mechanical check passes before the build; human checks go to the owner; production needs dates", [/^builds the library from files through the core/, /^does not let open editorial checks or missing sign-offs stop the build/, /^lists the checks only a person can give/, /^lets a preview build show an undated article, but a production build needs the date/]);
   await t07(browser);
   await t08(browser);
   await t09();
   await t10(browser);
   await t11(browser);
-  unitCheck(tests, "11.3", "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore", [/^redirects every earlier address straight to the latest after two renames/, /^collapses two renames into direct one-hop rules/, /^allows renaming back to an earlier slug without a loop/, /^refuses a rename onto another article/, /^refuses an address another article holds/, /^unpublishes to a 410/, /^answers 410 for withdrawn articles/]);
-  record("11.4", "Cancellation, and scheduling across a timezone change", "blocked",
-    "Cancel buttons are in the Studio dialogs (Change URL, Unpublish, Import), which could not be run here. Scheduling is not offered: Sanity's scheduling now goes through Releases, which this build turns off until it can be shown to run the same release checks at publish time (spec: \"optional scheduling if reliable\"). Times are shown in Europe/London and stored in UTC (Studio date fields).");
-  unitCheck(tests, "12.1", "Reliability (library level): failed publish job recorded, signed notifications, backup round trips", [/^records a signed notification as a publishJob/, /^restores every document into an empty store/, /^reads the CMS's own dataset export format/, /^exports every article as Markdown/, /^rejects malformed backup lines/]);
-  record("12.2", "Redeploy, export and restore to clean staging, rollback", "partial",
-    "Restore tooling verified end to end on synthetic data (see TEST-LOG.md: export → encrypted archive → decrypt → checksums → restore into memory → same site snapshot, counts, IDs, assets and redirects). Not run against a real dataset or Netlify: no project or staging site exists yet. Netlify rollback (publish an earlier deploy) and renderer-only rollback are documented in RELEASE.md and must be demonstrated on staging.");
+  unitCheck(tests, "11.3", "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore", [/^redirects every earlier address straight to the latest after two renames/, /^collapses two renames into direct one-hop rules/, /^allows renaming back to an earlier slug without a loop/, /^refuses a rename onto another article/, /^refuses an address another article holds/, /^unpublishes to a 410/, /^answers 410 for withdrawn articles/, /^keeps a changed address as a permanent redirect/, /^never gives an address to a second article/, /^withdraws an article: every address it had answers 410 Gone/, /^refuses an article folder deleted without a withdrawal/, /^brings a withdrawn article back only by an explicit restore/, /^checks that the history only moves forward/]);
+  record("11.4", "Cancellation, and scheduling", "partial",
+    "Scheduling is not offered: a future publication date fails the build (files.test.ts: refuses a future date). Dates are stored in UTC and shown in Europe/London; a date the owner gives is stored at 12:00 UTC, the same calendar day in London all year. Cancelling is closing the pull request without merging: nothing reaches main, so nothing is published. That is GitHub's behaviour and was not exercised here.");
+  unitCheck(tests, "12.1", "Reliability: a failing file stops the build with nothing written; the same files build the same site; history and dates only move forward; (dormant CMS) backup round trips", [/^stops on a format error, naming the file and line/, /^builds the same snapshot and pictures twice/, /^keeps the first publication date fixed/, /^records a signed notification as a publishJob/, /^restores every document into an empty store/, /^reads the CMS's own dataset export format/, /^exports every article as Markdown/, /^rejects malformed backup lines/]);
+  record("12.2", "Redeploy, backup and restore, rollback", "partial",
+    "File route: the articles, pictures, people and URL history are files in Git, so every version is kept and any earlier state can be rebuilt (git revert, or Netlify's Publish deploy on an earlier production deploy; RELEASE.md). A full rebuild from the repository is what every build does (15.1). Not demonstrated on Netlify here: no staging site is connected to this environment.");
   await t13(browser);
-  record("14", "Handover: owner login, import, edit, image, preview and publish without a developer", "blocked",
-    "Needs the owner's Sanity account and a Netlify staging site. The editor guide (EDITOR-GUIDE.md) uses the Studio's actual labels; costs and remaining configuration are in the decision record and CONFIG.md.");
+  record("14", "Handover: the owner runs a batch (template → pull request → preview → merge) without a developer", "blocked",
+    "Needs the owner's first real batch: a filled-in template, the people in people.yml, Netlify deploy previews switched on, and a merge. The one-page guide (PUBLISHING.md) and AGENTS.md (Publishing Insights) give the routine; 15.4 runs every session step on synthetic files.");
+  await t15();
 } finally {
   await browser.close();
 }

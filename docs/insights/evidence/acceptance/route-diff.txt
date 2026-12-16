@@ -1,5 +1,5 @@
 Baseline routes: 24
-Branch routes: 24
+Branch routes: 23
 
 Removed:
 /notes/  301 → /insights/
@@ -11,4 +11,3 @@ Added:
 /contact/sent/
 /insights/
 /insights/gone/
-/insights/preview/

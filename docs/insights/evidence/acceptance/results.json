@@ -1,17 +1,17 @@
 {
-  "ranAt": "2026-12-16T16:20:44.684Z",
-  "elapsedSeconds": 85,
+  "ranAt": "2026-12-16T17:04:20.218Z",
+  "elapsedSeconds": 99,
   "summary": {
-    "pass": 52,
-    "partial": 5,
-    "blocked": 4
+    "pass": 57,
+    "partial": 8,
+    "blocked": 3
   },
   "results": [
     {
       "id": "01.1",
       "title": "Route inventory: every baseline route survives except /notes/ (301 to /insights/) and the three retired notes (410)",
       "status": "pass",
-      "details": "24 baseline routes: all 200 on the branch except /notes/ (301 → /insights/) and the three retired notes (410). Added: /contact/sent/, /insights/, /insights/gone/, /insights/preview/",
+      "details": "24 baseline routes: all 200 on the branch except /notes/ (301 → /insights/) and the three retired notes (410). Added: /contact/sent/, /insights/, /insights/gone/",
       "evidence": [
         "route-diff.txt"
       ]
@@ -111,7 +111,7 @@
       "id": "03.1",
       "title": "Private editorial data absent from every public file (HTML, RSC payloads, JSON, JS, headers, redirects)",
       "status": "pass",
-      "details": "106 text files scanned for 11 private values (brief, opportunity, intent, query, evidence, checks, uncredited reviewer, rights basis, import fingerprint): none found",
+      "details": "103 text files scanned for 11 private values (brief, opportunity, intent, query, evidence, checks, uncredited reviewer, rights basis, import fingerprint): none found",
       "evidence": []
     },
     {
@@ -123,12 +123,10 @@
     },
     {
       "id": "03.3",
-      "title": "Private preview: no-store, noindex, framable only by the Studio, empty until the Studio posts a draft, no analytics",
+      "title": "Studio switched off: no preview page, no CMS endpoint, no scheduled CMS job, nothing in the export points at the CMS",
       "status": "pass",
-      "details": "headers: no-store, X-Robots-Tag noindex, frame-ancestors (Studio only), Referrer-Policy no-referrer; robots meta noindex; not in sitemap or linked; Studio origin renders the posted draft with no analytics; another origin cannot frame it",
-      "evidence": [
-        "shots/03-preview-from-studio-origin.jpg"
-      ]
+      "details": "/insights/preview/ 404 on both builds; the preview page is not compiled (next.config.ts pageExtensions); no preview header rule and no CMS host in any exported file; CMS endpoints parked in netlify/sanity-functions/ (Netlify deploys only netlify/functions/); CMS backup workflow has no schedule (manual only, and inert without its secret); the prebuild reaches the CMS code only with INSIGHTS_SOURCE=sanity; /api/insights/* 404",
+      "evidence": []
     },
     {
       "id": "03.4",
@@ -139,9 +137,9 @@
     },
     {
       "id": "03.5",
-      "title": "Anonymous, writer, publisher and expired-session tests in the CMS",
+      "title": "Who can approve and publish: only the owner, by merging",
       "status": "partial",
-      "details": "Ran against the Content Lake emulator (tests/unit/operations.test.ts): a writer can import and edit drafts only; approval, publication, URL change and live writes are refused; a viewer cannot write. Not run against the real Studio: sanity.io and *.api.sanity.io are not reachable from this environment, and no project exists yet. Expired-session behaviour is Sanity's own (sessions are issued and expired by sanity.io); verify on staging with the owner's account.",
+      "details": "File route: nothing reaches the live site except through a merge into main, which triggers the one production deploy; AGENTS.md (Publishing Insights) tells every session to merge only when the owner says so, and the owner's GitHub account is the only one with merge rights unless the owner grants more. Not testable here: the repository's collaborator list and branch protection are the owner's GitHub settings. (The dormant Studio's role rules still pass against the emulator: tests/unit/operations.test.ts.)",
       "evidence": []
     },
     {
@@ -160,16 +158,16 @@
     },
     {
       "id": "06",
-      "title": "Editor: hand-made draft, edits, media crop, commercial page and related Insight, save, reload, preview, restore, duplicate, cancel",
-      "status": "blocked",
-      "details": "The Studio is built (sanity build succeeds; schema validates with 0 errors), and the operations behind duplicate, restore-as-draft and the preview renderer are tested (operations.test.ts; 03.3 renders a posted draft in the preview). The Studio itself could not be exercised: it needs a Sanity project and its API (sanity.io, *.api.sanity.io), which this environment cannot reach and which do not exist yet.",
+      "title": "Writing: a filled-in template becomes an article package, then pictures, links, related articles, preview, correction",
+      "status": "partial",
+      "details": "Everything after conversion runs here on synthetic files (15.4: new, check, prepare, pull request text, stamp, withdraw; 15.5: every rule). The conversion itself (the owner's template, a PDF or a brief → package v1) is done by a session reading the document and cannot be tested until the owner supplies a filled-in template; the rule is exact conversion, asking the owner for any missing field (AGENTS.md, PUBLISHING.md).",
       "evidence": []
     },
     {
       "id": "07.4",
-      "title": "Publication rules (library level): checks closed, approval tied to the reviewed revision, edits to another draft leave the live version alone",
+      "title": "Publication rules (file route): every mechanical check passes before the build; human checks go to the owner; production needs dates",
       "status": "pass",
-      "details": "ok: blocks publication until checks are closed and a publisher approves this revision\nok: invalidates the approval and checks when the reviewed content changes\nok: keeps a sign-off whose scope did not change and drops one that did\nok: publishes the checked revision: live document, permanent address claim, first publication date\nok: contains published, public fields only\nok: fails closed when a document was published without the Publish action\nok: queues one build for a signed, published change in its own dataset\nok: refuses unsigned, wrongly signed, other-dataset and oversized requests without building",
+      "details": "ok: builds the library from files through the core\nok: lets a preview build show an undated article, but a production build needs the date\nok: lists the checks only a person can give, per article, for the pull request\nok: does not let open editorial checks or missing sign-offs stop the build: they go to the owner",
       "evidence": []
     },
     {
@@ -191,9 +189,9 @@
     },
     {
       "id": "07.3",
-      "title": "Publish through the Studio UI with staging-only approvals; no manual deployment",
+      "title": "Publish a batch by merging one pull request: one production deploy, no manual deployment",
       "status": "blocked",
-      "details": "The Publish action, signed webhook → Netlify build hook and deploy notification are built and unit-tested (operations.test.ts, publishing.test.ts), but cannot run end to end here: no Sanity project or Netlify staging site exists yet (creating them needs the owner's authority and a paid seat), and sanity.io is unreachable from this environment.",
+      "details": "Needs a real pull request on GitHub with Netlify deploy previews switched on, and the merge into main that triggers Netlify's production build. Tested here instead: a production-context build refuses an undated article (15.3), the session stamps dates before merging (15.4), and the build fails closed on any problem (15.3). Run it with the first real batch.",
       "evidence": []
     },
     {
@@ -260,14 +258,14 @@
       "id": "09.2",
       "title": "Title, description, canonical, robots and social cards",
       "status": "pass",
-      "details": "title \"Synthetic test package for the importer | madebyobra.\"; og:type article, og:image https://madebyobra.com/__fixtures__/synthetic-hero.jpg; twitter:card summary_large_image; sparse topic archive noindex",
+      "details": "title \"Synthetic test package for the importer | madebyobra.\"; og:type article, og:image https://madebyobra.com/insights-media/634e00f4c0f20337/1440.webp; twitter:card summary_large_image; sparse topic archive noindex",
       "evidence": []
     },
     {
       "id": "09.3",
       "title": "HTTP headers for special pages",
       "status": "pass",
-      "details": "/insights/gone/ x-robots-tag: noindex; /insights/preview/ cache-control: no-store; /insights/search/ x-robots-tag: noindex (the local stand-in applies both the exact and the /* rule, so values repeat; harmless either way)",
+      "details": "/insights/gone/ x-robots-tag: noindex; /insights/search/ x-robots-tag: noindex (the local stand-in applies both the exact and the /* rule, so values repeat; harmless either way). The Studio preview page is not built while the Studio is off (03.3).",
       "evidence": []
     },
     {
@@ -290,7 +288,7 @@
       "id": "09.6",
       "title": "No public test fixtures: the real build contains no fixture content",
       "status": "pass",
-      "details": "50 files of the real build scanned: no synthetic articles, fixture images or fixture sources; fixture snapshots are refused in a Netlify production build (lib/insights/source.ts)",
+      "details": "48 files of the real build scanned: no synthetic articles, fixture images or fixture sources; fixture snapshots are refused in a Netlify production build (lib/insights/source.ts)",
       "evidence": []
     },
     {
@@ -391,28 +389,28 @@
       "id": "11.3",
       "title": "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore",
       "status": "pass",
-      "details": "ok: collapses two renames into direct one-hop rules\nok: allows renaming back to an earlier slug without a loop\nok: refuses a rename onto another article's path\nok: answers 410 for withdrawn articles and reports collisions\nok: redirects every earlier address straight to the latest after two renames\nok: refuses an address another article holds, or a reserved one\nok: unpublishes to a 410, keeps the words as a draft and warns about incoming links",
+      "details": "ok: keeps a changed address as a permanent redirect, straight to the newest\nok: never gives an address to a second article\nok: withdraws an article: every address it had answers 410 Gone\nok: brings a withdrawn article back only by an explicit restore, at its own address\nok: refuses an article folder deleted without a withdrawal\nok: checks that the history only moves forward from the base branch\nok: collapses two renames into direct one-hop rules\nok: allows renaming back to an earlier slug without a loop\nok: refuses a rename onto another article's path\nok: answers 410 for withdrawn articles and reports collisions\nok: redirects every earlier address straight to the latest after two renames\nok: refuses an address another article holds, or a reserved one\nok: unpublishes to a 410, keeps the words as a draft and warns about incoming links",
       "evidence": []
     },
     {
       "id": "11.4",
-      "title": "Cancellation, and scheduling across a timezone change",
-      "status": "blocked",
-      "details": "Cancel buttons are in the Studio dialogs (Change URL, Unpublish, Import), which could not be run here. Scheduling is not offered: Sanity's scheduling now goes through Releases, which this build turns off until it can be shown to run the same release checks at publish time (spec: \"optional scheduling if reliable\"). Times are shown in Europe/London and stored in UTC (Studio date fields).",
+      "title": "Cancellation, and scheduling",
+      "status": "partial",
+      "details": "Scheduling is not offered: a future publication date fails the build (files.test.ts: refuses a future date). Dates are stored in UTC and shown in Europe/London; a date the owner gives is stored at 12:00 UTC, the same calendar day in London all year. Cancelling is closing the pull request without merging: nothing reaches main, so nothing is published. That is GitHub's behaviour and was not exercised here.",
       "evidence": []
     },
     {
       "id": "12.1",
-      "title": "Reliability (library level): failed publish job recorded, signed notifications, backup round trips",
+      "title": "Reliability: a failing file stops the build with nothing written; the same files build the same site; history and dates only move forward; (dormant CMS) backup round trips",
       "status": "pass",
-      "details": "ok: restores every document into an empty store and rebuilds the same public site\nok: reads the CMS's own dataset export format, with image references as file pointers\nok: exports every article as Markdown with a private manifest and checksums\nok: rejects malformed backup lines and skips the CMS's own system records\nok: records a signed notification as a publishJob with bounded fields",
+      "details": "ok: restores every document into an empty store and rebuilds the same public site\nok: reads the CMS's own dataset export format, with image references as file pointers\nok: exports every article as Markdown with a private manifest and checksums\nok: rejects malformed backup lines and skips the CMS's own system records\nok: builds the same snapshot and pictures twice from the same files\nok: stops on a format error, naming the file and line\nok: keeps the first publication date fixed\nok: records a signed notification as a publishJob with bounded fields",
       "evidence": []
     },
     {
       "id": "12.2",
-      "title": "Redeploy, export and restore to clean staging, rollback",
+      "title": "Redeploy, backup and restore, rollback",
       "status": "partial",
-      "details": "Restore tooling verified end to end on synthetic data (see TEST-LOG.md: export → encrypted archive → decrypt → checksums → restore into memory → same site snapshot, counts, IDs, assets and redirects). Not run against a real dataset or Netlify: no project or staging site exists yet. Netlify rollback (publish an earlier deploy) and renderer-only rollback are documented in RELEASE.md and must be demonstrated on staging.",
+      "details": "File route: the articles, pictures, people and URL history are files in Git, so every version is kept and any earlier state can be rebuilt (git revert, or Netlify's Publish deploy on an earlier production deploy; RELEASE.md). A full rebuild from the repository is what every build does (15.1). Not demonstrated on Netlify here: no staging site is connected to this environment.",
       "evidence": []
     },
     {
@@ -494,9 +492,60 @@
     },
     {
       "id": "14",
-      "title": "Handover: owner login, import, edit, image, preview and publish without a developer",
+      "title": "Handover: the owner runs a batch (template → pull request → preview → merge) without a developer",
       "status": "blocked",
-      "details": "Needs the owner's Sanity account and a Netlify staging site. The editor guide (EDITOR-GUIDE.md) uses the Studio's actual labels; costs and remaining configuration are in the decision record and CONFIG.md.",
+      "details": "Needs the owner's first real batch: a filled-in template, the people in people.yml, Netlify deploy previews switched on, and a merge. The one-page guide (PUBLISHING.md) and AGENTS.md (Publishing Insights) give the routine; 15.4 runs every session step on synthetic files.",
+      "evidence": []
+    },
+    {
+      "id": "15.1",
+      "title": "Published from files: the build reads content files through the core; every picture size is served, without metadata",
+      "status": "pass",
+      "details": "snapshot source fixture:files; 3 cards; article picture served at 480, 768, 1024, 1440, 1600 px (WebP, no metadata); 4:3 card crop 960×720",
+      "evidence": []
+    },
+    {
+      "id": "15.2",
+      "title": "Dates: \"Updated\" shows only for a material revision",
+      "status": "pass",
+      "details": "revised article: \"Updated 10 Dec 2026\"; unrevised article: no Updated label",
+      "evidence": []
+    },
+    {
+      "id": "15.3",
+      "title": "A failing file fails the build and writes nothing; a production build refuses an undated article",
+      "status": "pass",
+      "details": "missing alt text: prebuild exits 1 naming the rule, snapshot untouched; undated article: preview check passes, production prebuild exits 1 (\"no publication date. Stamp the batch before merging\"), snapshot untouched",
+      "evidence": []
+    },
+    {
+      "id": "15.4",
+      "title": "The session routine on synthetic files: new, prepare, check, pull request text, stamp, change of URL, withdraw, no reuse, restore",
+      "status": "pass",
+      "details": "new → check of the empty skeleton refused → check before prepare refused → prepare → check → production check before stamp refused → pr → stamp → production check after stamp → unrecorded change of URL refused → prepare (change of URL) → check after the change of URL → withdraw → check after withdrawal → reusing the withdrawn address refused → the folder back without a restore refused → restore (the owner's decision) → check after restore. Pull request text saved as pr-body-sample.md.",
+      "evidence": [
+        "pr-body-sample.md"
+      ]
+    },
+    {
+      "id": "15.5",
+      "title": "File route rules: format, taxonomy, slugs, links, related articles, unique SEO titles and descriptions, body rules, pictures (alt, rights, metadata, size, type, stray files), people, dates",
+      "status": "pass",
+      "details": "ok: accepts the repository fields only in repository mode (plain v1 imports refuse them)\nok: builds an empty library from an empty content folder\nok: stops on a format error, naming the file and line\nok: stops on a taxonomy error\nok: stops when the slug and the folder disagree, or the slug is reserved\nok: stops on a link to a page that does not exist, and accepts links between articles\nok: stops on a related article that does not exist, or the article itself\nok: stops on a duplicate SEO title or description\nok: stops on a body rule (heading order)\nok: stops when the author is not in people.yml\nok: stops without alt text or without the rights holder and basis\nok: stops on a picture that still carries metadata\nok: stops on a picture too small for its role, of the wrong type, missing or unused\nok: accepts a text-only article\nok: refuses a future date and a revision before publication\nok: shows Updated only for a material revision\nok: stamps only inside the details block\nok: refuses a new article whose address is not recorded, until prepare records it",
+      "evidence": []
+    },
+    {
+      "id": "15.6",
+      "title": "Pull request check: history and dates against main, unit tests, type check and lint on every pull request",
+      "status": "partial",
+      "details": "Workflow present (.github/workflows/insights-checks.yml); its Insights step run here against origin/main passes, and the unit tests, type check and lint pass locally. It has not run on GitHub yet: it runs on the first pull request.",
+      "evidence": []
+    },
+    {
+      "id": "15.7",
+      "title": "A preview link on every pull request",
+      "status": "blocked",
+      "details": "Netlify posts a Deploy Preview link on each pull request when deploy previews are on for the site. That is a Netlify setting this environment cannot see or change; PUBLISHING.md says exactly what to switch on. Previews are noindex, send no analytics, and send enquiries to the form sandbox when WEB3FORMS_SANDBOX_KEY is set.",
       "evidence": []
     }
   ]

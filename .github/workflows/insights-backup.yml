@@ -1,4 +1,11 @@
-# Nightly encrypted, off-host backup of the Insights CMS (see docs/insights/BACKUP.md).
+# DORMANT: encrypted, off-host backup of the Insights CMS (see docs/insights/BACKUP.md).
+#
+# The Studio is switched off and articles live in this repository (Git is
+# their history and backup), so this never runs on a schedule. It can only
+# be started by hand, and even then does nothing unless the variables and
+# secret below exist. To switch the CMS back on, restore the schedule:
+#   schedule:
+#     - cron: "17 2 * * *" # 02:17 UTC every night
 #
 # Does nothing until the owner configures it:
 #   repository variables  SANITY_PROJECT_ID
@@ -15,8 +22,6 @@
 name: Insights backup
 
 on:
-  schedule:
-    - cron: "17 2 * * *" # 02:17 UTC every night
   workflow_dispatch:
 
 permissions:
@@ -28,7 +33,7 @@ concurrency:
 
 jobs:
   backup:
-    name: Encrypted nightly backup
+    name: Encrypted backup (dormant)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:

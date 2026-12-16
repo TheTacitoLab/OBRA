@@ -266,3 +266,27 @@ export function validateBody(
   }
   return issues;
 }
+
+/**
+ * Checks only a person can give: sign-offs, closed editorial checks, a
+ * confirmed rights statement, a reviewer and a review date. The file
+ * route has no CMS to record them, so they are listed for the owner in
+ * the pull request instead (lib/insights/files/checklist.ts), and the
+ * owner's merge is the approval.
+ */
+export const HUMAN_CHECK_CODES = new Set([
+  "checks.open",
+  "checks.stale",
+  "approval.missing",
+  "approval.stale",
+  "signoff.missing",
+  "signoff.stale",
+  "media.rights-confirmed",
+  "reviewer.required",
+  "editorial.review_on",
+]);
+
+/** The release checks a machine can decide: everything but HUMAN_CHECK_CODES. */
+export function mechanicalChecks(record: ArticleRecord, context: ReleaseContext): Issue[] {
+  return releaseChecks(record, context).filter((entry) => !HUMAN_CHECK_CODES.has(entry.code));
+}

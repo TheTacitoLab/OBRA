@@ -48,6 +48,21 @@ export type ImportContext = {
   importedBefore: (fingerprint: string) => { articleId: string } | null;
   /** Replacing a chosen draft: its id may keep its own slug. */
   targetArticleId?: string | null;
+  /**
+   * Repository edition (the file route): the package also carries its
+   * fixed id, its dates and, per image, the file and its rights. Without
+   * this flag those fields are refused, as in plain v1.
+   */
+  repository?: boolean;
+};
+
+/** The repository edition's extra fields, as read from the file. */
+export type RepositoryFields = {
+  id: string | null;
+  publishedAt: string | null;
+  revisedAt: string | null;
+  /** Per media key: the image file beside the article and its rights. */
+  media: Record<string, { file: string | null; rights: { holder: string; basis: string } | null }>;
 };
 
 export type ImportPreview = {
@@ -71,6 +86,8 @@ export type ImportResult = {
   issues: Issue[];
   preview: ImportPreview;
   fingerprint: string;
+  /** Present in repository mode when the details block could be read. */
+  repository?: RepositoryFields;
 };
 
 const TOP_LEVEL = [
@@ -97,6 +114,15 @@ const TOP_LEVEL = [
 const CTA_KEYS = ["label", "action", "after"] as const;
 const REFERENCE_KEYS = ["label", "url"] as const;
 const MEDIA_KEYS = ["key", "role", "alt", "caption", "brief"] as const;
+const REPOSITORY_TOP_LEVEL = ["id", "published_at", "revised_at"] as const;
+const REPOSITORY_MEDIA_KEYS = ["file", "rights"] as const;
+const RIGHTS_KEYS = ["holder", "basis"] as const;
+/** A version 4 UUID in lower case: an article's id for life. */
+export const ARTICLE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+/** A UTC instant as the repository stores it. */
+export const UTC_INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+/** An image file name beside the article: lower case, no folders. */
+export const MEDIA_FILE_PATTERN = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/;
 const EDITORIAL_KEYS = ["opportunity", "intent", "query", "evidence", "checks", "review_on"] as const;
 
 type Raw = Record<string, unknown>;
@@ -120,12 +146,13 @@ export function importArticle(text: string, context: ImportContext): ImportResul
     openChecks: 0,
     duplicateOf: null,
   };
+  let repository: RepositoryFields | undefined;
   const done = (issues: Issue[], record?: Omit<ArticleRecord, "id">): ImportResult => {
     if (Date.now() - started > insightsConfig.import.maxMillis) {
       issues.push(issue("import.time", "file", "The file took too long to read. Split it or simplify it.", "error"));
     }
     const ok = !hasErrors(issues) && Boolean(record);
-    return { ok, record: ok ? record : undefined, issues: sortIssues(issues), preview, fingerprint };
+    return { ok, record: ok ? record : undefined, issues: sortIssues(issues), preview, fingerprint, repository };
   };
 
   const bytes = new TextEncoder().encode(text).length;
@@ -155,7 +182,8 @@ export function importArticle(text: string, context: ImportContext): ImportResul
     return done([...issues, issue("yaml.root", "file", "The details block must be a list of fields (a YAML mapping).", "error", envelope.yamlStartLine)]);
   }
 
-  checkKeys(root, TOP_LEVEL, "", err);
+  const inRepository = context.repository === true;
+  checkKeys(root, inRepository ? [...TOP_LEVEL, ...REPOSITORY_TOP_LEVEL] : TOP_LEVEL, "", err);
 
   // Typed readers. A wrong type is an error; null only where allowed.
   const str = (obj: Raw, key: string, path: string, nullable = false): string | null => {
@@ -195,6 +223,26 @@ export function importArticle(text: string, context: ImportContext): ImportResul
       }
       return [value.trim()];
     });
+
+  // Repository edition: id and dates.
+  if (inRepository) {
+    const id = str(root, "id", "id");
+    if (id && !ARTICLE_ID_PATTERN.test(id)) err("id.syntax", "id", "id must be a lower-case version 4 UUID, made once for the article and never changed.");
+    const instant = (key: "published_at" | "revised_at") => {
+      const value = str(root, key, key, true);
+      if (value && !(UTC_INSTANT_PATTERN.test(value) && !Number.isNaN(Date.parse(value)))) {
+        err(`${key}.syntax`, key, `${key} must be a UTC time in quotes, such as "2027-01-15T09:30:00Z", or null.`);
+        return null;
+      }
+      return value;
+    };
+    repository = {
+      id: id && ARTICLE_ID_PATTERN.test(id) ? id : null,
+      publishedAt: instant("published_at"),
+      revisedAt: instant("revised_at"),
+      media: {},
+    };
+  }
 
   // schema
   const schema = root.schema;
@@ -373,16 +421,32 @@ export function importArticle(text: string, context: ImportContext): ImportResul
       err("field.type", path, "Each media entry needs key, role, alt, caption and brief.");
       return;
     }
-    checkKeys(value, MEDIA_KEYS, path, err);
+    checkKeys(value, inRepository ? [...MEDIA_KEYS, ...REPOSITORY_MEDIA_KEYS] : MEDIA_KEYS, path, err);
     const key = str(value, "key", `${path}.key`);
     const role = str(value, "role", `${path}.role`);
     const alt = str(value, "alt", `${path}.alt`, true);
     const caption = str(value, "caption", `${path}.caption`, true);
-    const brief = str(value, "brief", `${path}.brief`);
+    // A shot brief is a request for a picture; with the file supplied it may be null.
+    const brief = str(value, "brief", `${path}.brief`, inRepository) ?? (inRepository ? "" : null);
+    if (inRepository && key && repository) {
+      const file = str(value, "file", `${path}.file`, true);
+      if (file && !MEDIA_FILE_PATTERN.test(file)) err("media.file", `${path}.file`, "file must be the name of an image beside the article: lower-case letters, numbers and hyphens, ending .jpg, .jpeg, .png or .webp.");
+      let rights: { holder: string; basis: string } | null = null;
+      if (value.rights === null) {
+        // Reported by the release checks with the image's key.
+      } else if (!isRecord(value.rights)) err("field.type", `${path}.rights`, "rights must have holder and basis.");
+      else {
+        checkKeys(value.rights, RIGHTS_KEYS, `${path}.rights`, err);
+        const holder = str(value.rights, "holder", `${path}.rights.holder`, true);
+        const basis = str(value.rights, "basis", `${path}.rights.basis`, true);
+        if (holder && basis) rights = { holder, basis };
+      }
+      repository.media[key] = { file: file && MEDIA_FILE_PATTERN.test(file) ? file : null, rights };
+    }
     if (key && !SLUG_PATTERN.test(key)) err("media.key", `${path}.key`, "Media keys use lower-case letters, numbers and hyphens.");
     if (key && media.some((entry) => entry.key === key)) err("media.duplicate", `${path}.key`, `Media key "${key}" is used twice.`);
     if (role && !MEDIA_ROLES.includes(role as MediaRole)) err("media.role", `${path}.role`, `role must be ${MEDIA_ROLES.join(" or ")}.`);
-    if (key && role && brief && MEDIA_ROLES.includes(role as MediaRole)) {
+    if (key && role && brief !== null && MEDIA_ROLES.includes(role as MediaRole)) {
       media.push({ key, role: role as MediaRole, alt, caption, brief, asset: null, rights: null });
       preview.missingImages.push(key);
       draft("media.unbound", `${path}.key`, `No image file is bound to "${key}" yet.`);

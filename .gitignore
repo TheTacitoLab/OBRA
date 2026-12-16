@@ -53,3 +53,6 @@ next-env.d.ts
 /studio/dist/
 /studio/.sanity/
 !/studio/.env.example
+
+# insights: picture sizes written at build time from content/insights (never committed)
+/public/insights-media/

@@ -1,9 +1,10 @@
 # Insights: release, rollback and recovery
 
 For whoever releases the site. Nothing here has been run against
-production: every step below needs the owner's go-ahead. Account and
-variable setup is in [CONFIG.md](CONFIG.md); backups and restores are
-in [BACKUP.md](BACKUP.md).
+production. Every step that changes the live site needs the owner's
+go-ahead. Settings are in [CONFIG.md](CONFIG.md), backups and recovery in
+[BACKUP.md](BACKUP.md), and the monthly routine after release in
+[PUBLISHING.md](PUBLISHING.md).
 
 ## What changes publicly
 
@@ -13,219 +14,137 @@ is [`route-manifest.csv`](route-manifest.csv). In short:
 | URL | Before | After |
 | --- | --- | --- |
 | `/notes` and `/notes/` | Notes listing (200) | **301** in one hop to `/insights/` (`netlify.toml`, query string kept) |
-| `/notes/blanks-are-not-product/`, `/notes/costing-a-collection/`, `/notes/what-actually-sells-on-site/` | 200 | **200, unchanged URL**, same body and date, new article template |
-| `/insights/` | 404 | Library (newest first, 12 per page) |
-| `/insights/page/<n>/` | 404 | Pages 2 to last; `/page/1/` redirects to `/insights/` |
-| `/insights/category/<key>/` (+ pages) | 404 | Topic archive when it has articles; 404 when empty |
-| `/insights/<slug>/` | 404 | New CMS articles, once published |
+| `/notes/blanks-are-not-product/`, `/notes/costing-a-collection/`, `/notes/what-actually-sells-on-site/` | 200 | **410 Gone**, with the recovery page (retired at the owner's request) |
+| `/insights/` | 404 | The library (newest first, 12 per page). Empty until the first batch is merged. |
+| `/insights/page/<n>/` | 404 | Pages 2 to last. `/page/1/` redirects to `/insights/`. |
+| `/insights/category/<key>/` (+ pages) | 404 | A topic archive when it has articles; 404 when it is empty |
+| `/insights/<slug>/` | 404 | Articles, once merged |
 | `/insights/search/` | 404 | Only once the library has 12 articles; 404 before |
-| `/insights/preview/` | 404 | Private preview shell for the Studio: `noindex`, `no-store`, no analytics, framed only by the Studio |
-| Withdrawn articles | n/a | **410 Gone** with a link back to Insights |
+| `/insights/preview/` | 404 | Still 404: the Studio preview is not built while the Studio is off |
+| Withdrawn articles and earlier addresses of them | n/a | **410 Gone**, with links back into the site |
 | Header and footer "Notes" | Notes | **Insights** (event `insights_click`, was `notes_click`) |
 | Commercial pages, homepage, contact, privacy, robots.txt, existing redirects | | Unchanged (pixel-compared; see TEST-LOG.md) |
 
-## Two ways to release
-
-**A. The new library only, no CMS yet (no new cost).** Merge the branch
-and leave the Sanity variables unset in Production. The site builds with
-the three existing articles in the Insights design, the `/notes/`
-redirect and everything above except new articles. The CMS can follow
-later with no further code change: setting the production variables and
-redeploying turns it on.
-
-**B. Library and CMS together.** First finish CONFIG.md sections 2 to 8
-on staging, and rehearse at least one import, publish, URL change,
-unpublish, export and restore there. Then release as below, with the
-production steps.
-
 ## Before releasing (gates)
 
-1. The owner has reviewed the staging deploy (CONFIG.md, section 1) at
-   phone and desktop widths: `/insights/`, each of the three articles,
-   a topic page, `/notes/` (redirects), the contact page arriving from
-   an article's enquiry button, and the cookie banner.
-2. The three legacy articles' price and durability statements are
-   approved or edited ([OWNER-REVIEW.md](OWNER-REVIEW.md)).
-3. Option B only: the staging rehearsal above passed, and the nightly
-   backup workflow has run green at least once (it backs up `production`
-   by default; for the rehearsal, set `INSIGHTS_BACKUP_DATASET=staging`
-   and run it by hand).
-4. The read-only checks pass against the staging deploy:
+1. The owner has reviewed the staging deploy or the pull request's
+   Deploy Preview at phone and desktop widths. Check:
+   - `/insights/` (empty state)
+   - `/notes/`, which redirects
+   - a retired note, which shows the 410 page
+   - the contact page
+   - the cookie banner
+2. Deploy Previews are switched on, the enquiry sandbox key is set for
+   previews and branch deploys, and the deploy-failure email goes to the
+   owner (CONFIG.md, steps 2 to 4).
+3. The read-only checks pass against the staging deploy:
 
    ```bash
-   node tests/e2e/public-checks.mjs https://<staging address> --staging
+   node tests/e2e/public-checks.mjs https://<staging or preview address> --staging
    ```
+
+4. The **Insights and site checks** run on the pull request is green.
+
+People are not needed for the release itself, because the library starts
+empty. They are needed before the first batch (CONFIG.md, step 6).
 
 ## Release
 
-**Option B: back up first.** Before anything that changes the
-production dataset or its schema (the first release, a later schema
-change, a restore), run the backup by hand and wait for it to finish
-green: GitHub → Actions → **Insights backup** → **Run workflow**. Or,
-from a clone:
+The release is the merge of this branch's pull request into `main`, done
+only when the owner says so. It is a squash merge, so it lands as one
+commit and is easy to revert. From a session:
 
 ```bash
-gh workflow run insights-backup.yml --repo <owner>/<repo>
+gh api -X PUT repos/thetacitolab/obra/pulls/<number>/merge -f merge_method=squash
 ```
 
-**Option B: production settings**, in this order (CONFIG.md):
+Or press **Squash and merge** on the pull request on GitHub.
 
-1. Production variables (section 5), without `INSIGHTS_REQUIRE_SNAPSHOT`
-   yet.
-2. The production build hook, the three production deploy notifications
-   and the production Sanity webhook.
-3. Redeploy the Studio with both workspaces:
-
-   ```bash
-   cd studio && SANITY_STUDIO_PROJECT_ID=<project-id> SANITY_STUDIO_APP_ID=<app-id> SANITY_STUDIO_HOSTNAME=madebyobra-insights SANITY_STUDIO_WORKSPACES=production,staging SANITY_STUDIO_STAGING_PREVIEW_ORIGIN=https://<staging address> SANITY_STUDIO_PRODUCTION_PREVIEW_ORIGIN=https://madebyobra.com npx sanity deploy
-   ```
-
-**Both options: merge.** Through a pull request on GitHub (preferred,
-so the change is reviewed), or from a clone with push rights to `main`.
-Tag the current production commit first, so the renderer can be rolled
-back by name:
-
-```bash
-git fetch origin && git switch main && git pull --ff-only origin main
-```
-
-```bash
-git tag -a pre-insights -m "Production before the Insights release" && git push origin pre-insights
-```
-
-```bash
-git merge --no-ff origin/claude/vigilant-rubin-51yxy5 -m "Insights: replace Notes with the Insights library and CMS"
-```
-
-```bash
-git push origin main
-```
-
-Netlify builds `main` automatically with the site's existing settings:
-build command `npm run build` (its `prebuild` and `postbuild` steps run
-the Insights pull and output steps), publish directory `out`, functions
-from `netlify/functions` (Netlify's default). `netlify.toml` has no
-`[build]` section, so nothing there overrides the UI settings.
-
-**Option B: lock it in.** Once the first production build is live and
-correct, set `INSIGHTS_REQUIRE_SNAPSHOT=1` for Production and trigger a
-deploy. From then on, a missing or wrong token fails the build (the live
-site stays as it was) instead of quietly building without CMS articles.
+Netlify then builds `main` with the site's existing settings: build
+command `npm run build` and publish directory `out`. The build's first
+step reads `content/insights/`, and its last step writes the redirects
+and headers. `netlify.toml` has no `[build]` section, so nothing there
+overrides the settings in the Netlify UI. No Netlify Functions are
+deployed, because `netlify/functions/` does not exist.
 
 ## After releasing
 
-1. Read-only checks against production (GET requests only):
+1. Run the read-only checks against production (GET requests only):
 
    ```bash
    node tests/e2e/public-checks.mjs https://madebyobra.com
    ```
 
    Record the result in [TEST-LOG.md](TEST-LOG.md#after-an-authorised-release).
-2. Search Console and Bing (CONFIG.md, section 8).
+2. Search Console and Bing (CONFIG.md, step 5).
 3. GA4: mark `generate_lead` as a key event when you authorise it
-   (CONFIG.md, section 8).
-4. Option B: in the Studio's Production workspace, check the
-   **Publishing** tool shows the release build as **Live**.
+   (CONFIG.md, step 5).
+4. Each month after that, follow the batch routine in
+   [PUBLISHING.md](PUBLISHING.md).
 
 ## Rollback
 
-Articles live in the CMS, not in the site build, so the site and the
-editorial data roll back separately. Pick the smallest step that fixes
-the problem.
+Pick the smallest step that fixes the problem.
 
-### 1. The whole site, instantly (renderer and content together)
+### 1. The whole site, instantly
 
-Netlify → **Deploys** → open the last good deploy → **Publish deploy**.
-No build runs; that exact earlier site, with the articles it was built
-with, is live in seconds. Then choose **Lock to stop auto publishing**
-on the Deploys page, or the next push or CMS publication would publish
-a new build over the rollback. New builds still run while locked; they
-just wait. Unlock when the fix is live.
+Netlify → **Deploys** → open the last good production deploy →
+**Publish deploy**. No build runs: that exact earlier site is live in
+seconds. Then choose **Lock to stop auto publishing** on the Deploys
+page, or the next merge would publish a new build over the rollback.
+Unlock once the fix is merged.
 
-Rolling back past the release itself brings back the old Notes pages:
-`/insights/` URLs, including articles published since, answer 404 until
-you publish a newer deploy again. Nothing in the CMS is touched.
+### 2. Undo a merge (a batch, a change, or the release)
 
-### 2. The renderer only (keep today's articles)
-
-When a code change is at fault but the content is fine, revert that
-change on `main`. The rebuild pulls the current published content, so
-articles stay exactly as they are:
+Revert its commit on `main` through a pull request. A session can do it
+("Revert the last batch"). By hand, from a clone:
 
 ```bash
 git switch main && git pull --ff-only origin main
 ```
 
 ```bash
-git revert <bad-commit>
+git switch -c revert-<short-name> && git revert <merge-commit>
 ```
 
 ```bash
-git push origin main
+git push -u origin revert-<short-name>
 ```
 
-For the Insights release merge itself, use `git revert -m 1
-<merge-commit>`. The site then builds the old Notes code, which does not
-read the CMS: new articles leave the site (they stay safe in the CMS)
-until the release is re-applied. Prefer step 1 for a quick rollback of
-the release.
+Then open a pull request and merge it once its preview looks right.
 
-### 3. The editorial data only
+Reverting the release itself brings the old Notes pages back, including
+the three original notes at their `/notes/<slug>/` addresses, and
+`/insights/` answers 404 again. Articles merged after the release are
+still in Git history: re-applying the release brings them back.
 
-- **One article's text**: Studio → the article → **Review changes** →
-  **History** → choose the revision → **Revert to revision**, then
-  approve and **Publish** as usual. The site is not rolled back; only
-  that article changes.
-- **Take an article off the site**: **Unpublish** (410 Gone, words kept
-  as a private draft). See [EDITOR-GUIDE.md](EDITOR-GUIDE.md).
-- **A damaged dataset**: restore from a backup into staging, check,
-  then production ([BACKUP.md → Restore](BACKUP.md#restore)), after the
-  reconciliation below.
+### 3. One article
 
-## Keep post-launch edits (snapshot and reconciliation)
+Correct it, revise it, withdraw it or bring it back
+([PUBLISHING.md](PUBLISHING.md#changes-ask-a-session),
+[BACKUP.md](BACKUP.md#recover)).
 
-A rollback must not lose work done since the backup or deploy you roll
-back to.
+## A failed build
 
-1. **Snapshot before rolling back.** Take a manual export of the
-   production dataset (BACKUP.md → Portable export). It holds every
-   article, draft, address and approval as they are now, each with its
-   revision ID and last-edit time in `manifest.json`. If time is short,
-   start the backup workflow instead; it captures the same.
-2. **Roll back** with the smallest step above. Steps 1 and 2 leave the
-   CMS untouched, so nothing is lost: when the fix is live, the next
-   build publishes today's content. No reconciliation is needed.
-3. **Only when the dataset itself is restored** (step 3, damaged
-   dataset): restore the backup into **staging**, then compare its
-   `manifest.json` with the snapshot's. Every article whose
-   `revisions.published.updatedAt` or `revisions.draft.updatedAt` is
-   later in the snapshot, or that exists only in the snapshot, was
-   edited after the backup. For each, in the Studio's Staging
-   workspace: **Import** → **Replace a draft** with the snapshot's
-   `articles/<slug>.draft.md` (or `<slug>.md` for a live version),
-   review the changes, re-bind any images from the snapshot's
-   `assets/`, then approve and publish again. Re-apply URL changes with
-   **Change URL** and withdrawals with **Unpublish**, using the
-   snapshot's `routes` as the list.
-4. When staging matches the snapshot, repeat into production, and keep
-   both the snapshot and a note of what was re-applied (CONFIG.md,
-   section 10) until the next quarterly drill.
+If a production build fails, the live site stays as it was, and Netlify
+emails whoever is set under **Deploy failed**. Open the failed deploy in
+Netlify → **Deploys** and read the log. An article problem is reported
+as `insights: N problem(s) …`, naming the file, line and rule. Ask a
+session to fix it in a new pull request.
 
-Approvals cannot be carried across a restore: a re-applied article is
-re-approved by a person, on purpose.
+The pull request preview should already have failed the same way before
+the merge. A production-only failure is usually a missing publication
+date, which means the batch was not stamped before merging.
 
-## Schema and format versions
+## Formats and versions
 
-- Article package: `madebyobra.insight.v1`
-  ([ARTICLE-PACKAGE-V1.md](ARTICLE-PACKAGE-V1.md)). Export format:
-  `madebyobra.insights.export.v1`. Public snapshot: validated against
-  `lib/insights/validate.ts` at every build.
-- The Studio schema is code in `studio/schemaTypes/`, versioned in Git
-  and deployed with `sanity deploy`. Before a schema change that renames
-  or removes a field: back up (above), change the code so the build and
-  Studio read both shapes, migrate on staging, then production, then
-  remove the old shape in a later release. A new field needs no
-  migration.
-- Redeploying the site never changes articles: the build only reads the
-  CMS. Two builds from the same content produce the same pages,
-  redirects and sitemap (TEST-LOG.md, test 12).
+- Article package: `madebyobra.insight.v1`, repository edition
+  ([ARTICLE-PACKAGE-V1.md](ARTICLE-PACKAGE-V1.md)).
+- Address history: `content/insights/routes.json`, version 1.
+- Public snapshot: validated against `lib/insights/validate.ts` at every
+  build.
+- Two builds from the same files produce the same pages, redirects and
+  sitemap (TEST-LOG.md).
+- A change to a field, label or rule is a new format version, never a
+  silent change to v1. The build must keep reading every version still in
+  the repository.

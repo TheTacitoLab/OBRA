@@ -87,12 +87,14 @@ await check("page 1 of the listing redirects to the listing; invalid pages 404",
   return "301 / 404";
 });
 
-await check("private preview: no-store, noindex, not in the sitemap", async () => {
-  const response = await get("/insights/preview/");
-  assert(/no-store/.test(response.headers.get("cache-control") ?? ""), `cache-control ${response.headers.get("cache-control")}`);
-  assert(/noindex/.test(response.headers.get("x-robots-tag") ?? ""), "X-Robots-Tag");
-  assert(/frame-ancestors https:\/\//.test(response.headers.get("content-security-policy") ?? "") || staging, "frame-ancestors is not set to the Studio's https origin");
-  return response.headers.get("content-security-policy") ?? "";
+await check("Studio switched off: no preview page and no CMS endpoint", async () => {
+  const out = [];
+  for (const path of ["/insights/preview/", "/api/insights/publish", "/api/insights/deploy-status"]) {
+    const response = await get(path);
+    assert(response.status === 404, `${path}: ${response.status}`);
+    out.push(`${path} 404`);
+  }
+  return out.join(", ");
 });
 
 await check("sitemap lists /insights/, not the retired notes, and nothing private", async () => {

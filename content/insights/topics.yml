@@ -1,0 +1,8 @@
+# Optional introductions for the topic archives (/insights/category/<key>/).
+# An archive is indexed by search engines only with an introduction of at
+# least 25 words and at least 3 articles; otherwise it stays noindex.
+# Keys: planning, costs, products, production, projects.
+#
+#   planning:
+#     intro: "…"
+topics: {}

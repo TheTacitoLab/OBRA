@@ -1,0 +1,58 @@
+# Checks on every pull request into main, alongside Netlify's deploy
+# preview build (which runs the same Insights checks in `npm run build`).
+#
+# This job adds what the Netlify build cannot see: that the URL history in
+# content/insights/routes.json and every published date only move forward
+# from main (no address removed or given to another article; no first
+# publication date changed). It also runs the unit
+# tests, the type check and lint. Nothing here contacts a CMS or publishes.
+# The repository is public, so logs print file names and rule messages only.
+
+name: Insights checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: insights-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Insights and site checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Insights checks (history and dates against main)
+        run: npm run insights -- check --base "origin/${{ github.base_ref }}"
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint

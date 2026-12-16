@@ -1,5 +1,10 @@
 # 01 · Audit of the existing site
 
+> Written before the build, and kept as found. Since then the owner
+> retired the three notes it describes (they answer 410 Gone) and chose
+> file-based publishing over a CMS (decision 2 in the
+> [decision record](02-DECISION-RECORD.md)).
+
 Inspected 16 December 2026 on branch `claude/vigilant-rubin-51yxy5`
 (clean, level with `main` at `d56a62a`). The live site (madebyobra.com)
 was not reachable from the build environment at the start; see
