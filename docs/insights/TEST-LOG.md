@@ -9,7 +9,8 @@ reached from here (named in each row).
 
 Full per-check results, with details and links to screenshots:
 [`evidence/acceptance/results.md`](evidence/acceptance/results.md) (and
-`results.json`). Last run: 52 pass, 5 partial, 4 blocked, 0 fail.
+`results.json`). Last run (15:02 UTC, after rebuilding every build from
+the final code): 52 pass, 5 partial, 4 blocked, 0 fail.
 
 ## How it was run
 
@@ -75,10 +76,11 @@ Lighthouse via `tests/perf/lab.sh`).
 
 | Check | Result |
 | --- | --- |
-| Unit and library tests | 98/98 pass (`npm run test:unit`) |
+| Unit and library tests | 99/99 pass (`npm run test:unit`), including deploy notifications recorded only in their own dataset (production deploys in production; staging only its branch) and the export manifest's revisions and relations |
 | Type-check (site and Studio), lint | pass |
 | Studio schema validation | 0 errors, 0 warnings |
-| Studio production build (`sanity build`) | pass (placeholder project ID) |
+| Studio production build (`sanity build`) | pass (placeholder project ID), with one workspace (default `staging`) and with `production,staging`. Served locally, `/` redirects to the first workspace (`/production`); past that the Studio needs Sanity's servers, which this container cannot reach, so the Studio screens were **not** exercised end to end |
+| Branch-deploy build (`CONTEXT=branch-deploy`) | builds; `X-Robots-Tag: noindex` on every path; after **Accept all** the banner closes but no GA4 or LinkedIn host is requested and no event is sent, where a local build requests both and sends `insights_click` ([evidence](evidence/branch-deploy-analytics.json)) |
 | Netlify functions bundle; unconfigured request | bundles; answers 503 |
 | Nightly backup workflow | `actionlint` clean; actions pinned to commit SHAs |
 | Site build without the CMS | pass: 3 legacy notes, search off, 4 redirect rules |

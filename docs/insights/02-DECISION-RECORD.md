@@ -33,8 +33,11 @@ created or any money is spent.** All code is on the branch and reversible.
 
 **Option A.** Sanity holds new Insights, people profiles, category
 introductions, media bindings, approvals, route reservations and slug
-history in a **private dataset**. The Studio (editor) is code in
-`studio/`, deployed to Sanity's free Studio hosting. The public site
+history in **private datasets** (`staging` for rehearsal, `production`
+for the live library). The Studio (editor) is code in `studio/`,
+deployed to Sanity's free Studio hosting as one Studio with a
+**Staging** and a **Production** workspace; the Production workspace
+stays switched off until the owner authorises the release. The public site
 stays a static export: at build time a server-side step reads published
 content with a read-only token, re-runs every release check, and writes
 only an explicit allowlist of public fields. The three existing Notes
@@ -54,7 +57,7 @@ are untouched.
    listings, categories, search index, redirects and sitemap are fresh.
 4. Netlify's deploy notification (signed) is recorded back in Sanity;
    the Studio's **Publishing** tool shows Live / Building / Failed with
-   an editor-safe reason and a **Retry** button. A failed build leaves
+   an editor-safe reason and a **Retry publication** button. A failed build leaves
    the previous version live; Netlify emails the maintainer.
 
 No endpoint can start a build without a valid signature, and the

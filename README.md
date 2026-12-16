@@ -22,7 +22,14 @@ npm run lint
 npm run typecheck
 npm run check:links   # after a build: every internal link and #fragment resolves
 npm run check:media   # every homepage and About photograph is publicly reachable
+npm run test:unit     # Insights: parser, checks, operations, publishing, backup
+npm run insights:export          # portable export of the CMS (docs/insights/BACKUP.md)
+npm run insights:verify-backup   # restore test of an export or backup
 ```
+
+Without CMS variables the build uses the three original articles only;
+see `docs/insights/CONFIG.md` for the variables and `studio/` for the
+editor (`cd studio && npm ci && npm run dev`).
 
 ## Structure
 
@@ -34,7 +41,10 @@ app/
   festivals/ events/ brands/ artists/   Audience landing pages (one template)
   agencies/              The agency guide: long-form, its own layout
   [slug]/page.tsx        Product landing pages (one template)
-  what-we-make/ who-for/ services/ about/ notes/ contact/ privacy/
+  what-we-make/ who-for/ services/ about/ contact/ privacy/
+  insights/              Insights library: listing, pages, topics, articles,
+                         search, private preview, withdrawn page
+  notes/[slug]/          The three original articles, at their old URLs
   robots.ts sitemap.ts   robots.txt and sitemap.xml, generated at build
 components/
   site/                  Header, Footer, Logo, Container, Section, Editorial,
@@ -52,7 +62,8 @@ components/
   agencies/              The agencies page's own pieces (hero and intro
                          sections, the guide, quantity bands, pricing
                          strip, short version, closing CTA)
-  notes/                 NoteList, article rendering
+  insights/              Library cards, article template and body,
+                         preview frame, search
   (about)                app/about/page.tsx reads content/about.ts
   forms/                 ProjectForm (Web3Forms), on /contact/ only
 content/
@@ -65,15 +76,25 @@ content/
   audiences.ts           Per-audience landing page content (not agencies)
   agencies.ts            Agency guide: metadata, contents, FAQ, links, images
   pricing.ts             Published prices (approved figures only)
-  notes.ts               Notes entries (example content to replace)
+  notes.ts               The three original articles (file-backed,
+                         shown in Insights at their /notes/ URLs)
+lib/insights/            Insights: package parser, release checks, public
+                         projection, routes and redirects, search index,
+                         export/backup, the Sanity adapter and publishing
 lib/                     siteConfig (incl. tracking IDs), metadata helper,
                          schema.org builders, attribution constants,
                          inline-link syntax, titleFit (display-face widths
                          for fitted titles and tile labels), media (image
                          URLs), consent (cookie choice + Consent Mode),
                          analytics (consent-gated events)
-scripts/                 preview-noindex.mjs (runs as npm postbuild),
-                         check-links.mjs, check-media.mjs
+scripts/                 insights-pull.ts (prebuild), insights-postbuild.ts
+                         and preview-noindex.mjs (postbuild),
+                         insights-export.ts, insights-backup-verify.ts,
+                         serve-staging.mjs, check-links.mjs, check-media.mjs
+studio/                  The Insights CMS editor (Sanity Studio)
+netlify/functions/       Signed publish and deploy-status endpoints
+docs/insights/           Audit, decision record, configuration, release,
+                         backup, editor guide, test log
 public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
 ```
 
@@ -353,9 +374,18 @@ off-white alternate; lime and lilac carry the call-outs.
   the direct loaders then switch off so nothing is counted twice.
 - **Events** (`lib/analytics.ts`, sent only with analytics consent):
   `get_in_touch_click`, `who_for_tile_click`, `product_tile_click`,
-  `service_tile_click`, `notes_click`, `contact_form_submit`, plus the
-  agency guide's `agency_*` events, each with `section`, `category`,
-  `destination` and `page_path` only. Nothing typed into a form is sent.
+  `service_tile_click`, `insights_click` (was `notes_click`),
+  `contact_form_submit`, plus the agency guide's `agency_*` events, each
+  with `section`, `category`, `destination` and `page_path` only.
+  Insights adds `commercial_link_click`, `enquiry_click`,
+  `resource_download` and `generate_lead` (once per accepted enquiry)
+  with article and destination IDs: see `docs/insights/CONFIG.md`.
+  Nothing typed into a form is sent, and an analytics failure never
+  blocks an enquiry.
+- **No tracking** on the Insights preview page, on branch and preview
+  deploys (decided at build time from Netlify's `CONTEXT`; the banner
+  still shows), or in a staff browser opted out with
+  `?staff-no-track=on` (undo with `?staff-no-track=off`).
 - **Search Console** is verified by a DNS TXT record on madebyobra.com,
   outside this code.
 
@@ -398,13 +428,16 @@ off-white alternate; lime and lilac carry the call-outs.
 
 ## Notes / placeholders
 
-- **Notes** entries in `content/notes.ts` are example pieces written to set
-  the structure and tone. Replace before launch. A note can carry a real
-  named `author`, an `updated` date, a lead `image`, `toc: true` for long
-  pieces, `related` slugs and `cluster: "agencies"` (a link to the agency
-  guide at its foot, and a listing on that page); body text takes inline
-  links as `[label](/path/)`. The five planned agency pieces are listed
-  there.
+- **Insights** replaces Notes (`/notes/` redirects to `/insights/`). New
+  articles are written, checked, approved and published in the CMS
+  (`studio/`); the build pulls published articles and fails closed if
+  they do not pass the release checks. The three original articles stay
+  file-backed in `content/notes.ts` at their `/notes/<slug>/` URLs, with
+  statements awaiting the owner's review in
+  `docs/insights/OWNER-REVIEW.md`. Start with
+  `docs/insights/02-DECISION-RECORD.md` (costs and limits),
+  `docs/insights/CONFIG.md` (setup), `docs/insights/RELEASE.md`
+  (release and rollback) and `docs/insights/EDITOR-GUIDE.md` (editors).
 - **Enquiries**: every general "Get in touch" leads to `/contact/` (H1
   "Let's make something great.", on three lines at every width), the only
   page with the full form. `/start-a-project/` and `/brief` 301 there

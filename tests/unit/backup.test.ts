@@ -119,7 +119,13 @@ describe("backup and restore", () => {
     assert.ok(liveEntry.approval && liveEntry.approval.signoffs.length > 0);
     assert.deepEqual(liveEntry.media[0].rights?.holder, "madebyobra");
     assert.equal(liveEntry.media[0].width, 1200);
-    assert.equal(manifest.articles.find((article) => article.id === draftOnly)!.state, "draft");
+    assert.ok(liveEntry.revisions.published?.rev && liveEntry.revisions.draft?.rev, "both versions' revisions are recorded");
+    assert.notEqual(liveEntry.revisions.published?.rev, liveEntry.revisions.draft?.rev);
+    assert.match(liveEntry.relations.destination ?? "", /^\/[a-z-]+\/$/);
+    assert.ok(liveEntry.relations.author, "the author's profile ID is recorded");
+    const draftEntry = manifest.articles.find((article) => article.id === draftOnly)!;
+    assert.equal(draftEntry.state, "draft");
+    assert.equal(draftEntry.revisions.published, null);
     assert.deepEqual(assets, [
       { assetId: "image-0123456789abcdef-1200x900-jpg", url: "https://cdn.sanity.io/images/testproj/staging/0123456789abcdef-1200x900.jpg", path: "assets/image-0123456789abcdef-1200x900-jpg.jpg" },
     ]);

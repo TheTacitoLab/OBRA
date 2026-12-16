@@ -1,5 +1,6 @@
 import { ArchiveIcon } from "@sanity/icons/Archive";
 import { CheckmarkCircleIcon } from "@sanity/icons/CheckmarkCircle";
+import { ClockIcon } from "@sanity/icons/Clock";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 import { DownloadIcon } from "@sanity/icons/Download";
 import { LinkIcon } from "@sanity/icons/Link";
@@ -34,6 +35,7 @@ export const structure: StructureResolver = (S) =>
               S.documentTypeListItem("publishJob").title("Site builds").icon(PublishIcon),
               S.documentTypeListItem("auditEvent").title("Audit log").icon(LockIcon),
               S.documentTypeListItem("importReceipt").title("Import receipts").icon(ArchiveIcon),
+              S.documentTypeListItem("publishRequest").title("Publication requests").icon(ClockIcon),
             ]),
         ),
     ]);

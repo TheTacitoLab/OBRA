@@ -24,8 +24,9 @@
  *   4. Custom merchandise minimum orders explained: what MOQ actually applies to
  *   5. White-label merchandise production: how agencies can outsource
  *      production without losing the client relationship
- * Publish each with a real author, `cluster: "agencies"` and `toc: true`
- * when it runs long.
+ * Write each in the CMS with a real author, sector Agencies and
+ * destination /agencies/ (a contents list appears automatically on long
+ * pieces).
  */
 
 export type NoteCategory =

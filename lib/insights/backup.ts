@@ -3,7 +3,7 @@ import { articleHashes, canonicalJson, sha256Hex } from "./hash";
 import { importArticle } from "./importer";
 import { insightPath } from "./paths";
 import { isDraft } from "./sanity/ids";
-import { docToRecord, type CdnTarget } from "./sanity/mapping";
+import { docToRecord, type CdnTarget, type InsightDoc } from "./sanity/mapping";
 import { importContext, publishedPath, type WorkingSet } from "./sanity/operations";
 import type { ContentStore, Doc } from "./sanity/store";
 import type { InsightsSnapshot } from "./types";
@@ -58,8 +58,12 @@ export type ExportManifest = {
     draftFile: string | null;
     publishedAt: string | null;
     revisedAt: string | null;
+    /** The CMS revision IDs and last-edit times of each version, for reconciliation. */
+    revisions: { published: Revision | null; draft: Revision | null };
     previousPaths: string[];
     routes: { path: string; kind: string }[];
+    /** Links to other records by immutable ID (of the latest version). */
+    relations: { related: string[]; author: string | null; reviewer: string | null; owner: string | null; destination: string | null };
     approval: { approvedBy: string; approvedAt: string; signoffs: string[] } | null;
     checks: { text: string; closedBy: string | null; closedAt: string | null }[];
     media: {
@@ -78,6 +82,14 @@ export type ExportManifest = {
   categories: { key: string; intro: string | null }[];
   /** Filled in by the script once files and assets are written. */
   files: { path: string; sha256: string; bytes: number }[];
+};
+
+type Revision = { rev: string | null; createdAt: string | null; updatedAt: string | null };
+
+const revisionOf = (doc: InsightDoc | null): Revision | null => {
+  if (!doc) return null;
+  const meta = doc as InsightDoc & { _rev?: string; _createdAt?: string; _updatedAt?: string };
+  return { rev: meta._rev ?? null, createdAt: meta._createdAt ?? null, updatedAt: meta._updatedAt ?? null };
 };
 
 const extensionOf = (assetId: string) => /-([a-z0-9]+)$/.exec(assetId)?.[1] ?? "bin";
@@ -116,8 +128,10 @@ export function exportLibrary(ws: WorkingSet, cdn: CdnTarget, now = new Date()):
       draftFile,
       publishedAt: main.publishedAt,
       revisedAt: main.revisedAt,
+      revisions: { published: revisionOf(state.published), draft: revisionOf(state.draft) },
       previousPaths: main.previousPaths,
       routes,
+      relations: { related: latest.related, author: latest.author, reviewer: latest.reviewer, owner: latest.editorial.owner, destination: latest.destination },
       approval: approval ? { approvedBy: approval.approvedByName ?? approval.approvedBy, approvedAt: approval.approvedAt, signoffs: approval.signoffs.map((entry) => entry.key) } : null,
       checks: latest.editorial.checks.map((check) => ({ text: check.text, closedBy: check.closedBy, closedAt: check.closedAt })),
       media: latest.media.map((entry) => {

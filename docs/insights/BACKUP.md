@@ -28,8 +28,15 @@ outage or leaving the vendor.
 
 ## Portable export (any time)
 
+Paste the Viewer token at the prompt of the first command (it is not
+shown, and stays out of your shell history), then run the export:
+
 ```bash
-SANITY_PROJECT_ID=<id> SANITY_DATASET=production SANITY_EXPORT_TOKEN=<viewer token> npm run insights:export
+read -rs SANITY_EXPORT_TOKEN && export SANITY_EXPORT_TOKEN
+```
+
+```bash
+SANITY_PROJECT_ID=<id> SANITY_DATASET=production npm run insights:export
 ```
 
 Writes `exports/insights-<UTC time>/`:
@@ -41,9 +48,12 @@ Writes `exports/insights-<UTC time>/`:
 - `documents.ndjson`: every Insights document exactly as stored (articles,
   drafts, address claims, approvals, people, topic introductions,
   downloads, import receipts, build records, audit entries).
-- `manifest.json` (**private**): per article its state, address, earlier
-  addresses, address claims, approval and sign-offs, check closures,
-  image dimensions, crop and focal point, and rights; plus people and
+- `manifest.json` (**private**): per article its ID, state, address,
+  earlier addresses, address claims, the revision ID and created/edited
+  times of the live and draft versions, relations by ID (related
+  articles, author, reviewer, owner, destination), approval and
+  sign-offs, check closures, image dimensions, crop and focal point, and
+  rights; plus people (with byline and reviewer-credit permissions),
   topic introductions, and a SHA-256 checksum for every file.
 - `SHA256SUMS`: `sha256sum -c SHA256SUMS` proves nothing changed.
 
@@ -119,47 +129,64 @@ repository. The job refuses anything that is not an `age1…` public key.
 
 ## Restore
 
+Work in a folder outside the repository, for example `~/insights-restore`,
+on your own computer. Commands marked "repository" run in a clone of
+this repository with `npm ci` done.
+
 ### 1. Get and check the backup
+
+```bash
+mkdir -p ~/insights-restore && cd ~/insights-restore
+```
 
 ```bash
 gh run download --repo <owner>/<repo> --name insights-backup-production-<stamp>
 ```
 
-(or download it from the workflow run page), then:
+(or download it from the workflow run page: Actions → Insights backup →
+the run → Artifacts), then:
 
 ```bash
 sha256sum -c insights-backup-production-<stamp>.tar.age.sha256
 ```
 
+Save the private key from your password manager as
+`insights-backup-key.txt` in this folder for the next command only, then
+delete it:
+
 ```bash
-mkdir restore && age -d -i insights-backup-key.txt insights-backup-production-<stamp>.tar.age | tar -xf - -C restore
+mkdir restore && age -d -i insights-backup-key.txt insights-backup-production-<stamp>.tar.age | tar -xf - -C restore && rm insights-backup-key.txt
 ```
 
 ```bash
-cd restore && sha256sum -c SHA256SUMS
+(cd restore && sha256sum -c SHA256SUMS)
+```
+
+```bash
+mkdir restore/unpacked && tar -xzf restore/dataset.tar.gz -C restore/unpacked --strip-components=1
 ```
 
 ### 2. Prove it rebuilds the site (no CMS needed)
 
-```bash
-mkdir unpacked && tar -xzf dataset.tar.gz -C unpacked --strip-components=1
-```
+Repository:
 
 ```bash
-SANITY_PROJECT_ID=<id> SANITY_DATASET=production npm run insights:verify-backup -- restore/unpacked
+SANITY_PROJECT_ID=<id> SANITY_DATASET=production npm run insights:verify-backup -- ~/insights-restore/restore/unpacked
 ```
 
-It checks the documents pass every release check and every Markdown file
-re-imports exactly. Add `--expect-live` (with `SANITY_READ_TOKEN`) to
-compare with what is live now.
+It checks every file's checksum, that the documents pass every release
+check, and that every Markdown file re-imports exactly. To compare with
+what is live now, set `SANITY_READ_TOKEN` the same way as the export
+token (above) and add `--expect-live`. The same command accepts a
+manual export folder (`exports/insights-<time>`).
 
 ### 3. Restore into the CMS (needs the owner's authority)
 
-Always restore into **staging** first, check it on a deploy preview, then
-production.
+Always restore into **staging** first and check it on the staging branch
+deploy, then production. Repository:
 
 ```bash
-cd studio && npx sanity dataset import ../restore/dataset.tar.gz staging --replace
+cd studio && SANITY_STUDIO_PROJECT_ID=<id> npx sanity dataset import ~/insights-restore/restore/dataset.tar.gz staging --replace
 ```
 
 `--replace` overwrites documents with the same IDs and uploads images
@@ -169,7 +196,12 @@ dataset and switch the build to it (`SANITY_DATASET`), or delete the
 extra documents first. Creating a dataset may be limited by the plan.
 
 Then trigger a deploy (Netlify → Deploys → Trigger deploy) and check the
-site. Record what you did in the audit log template in `CONFIG.md`.
+site. If edits were made after the backup was taken, reconcile them
+before restoring production: [RELEASE.md → Keep post-launch
+edits](RELEASE.md#keep-post-launch-edits-snapshot-and-reconciliation).
+Record what you did in the access log (CONFIG.md, section 10), and
+delete `~/insights-restore` when you are done: it holds drafts and
+private notes in plain text.
 
 ### 4. Restore drill
 
