@@ -1,0 +1,17 @@
+{
+ "branch": {
+  "banner": true,
+  "tagHostsRequested": [],
+  "eventsAfterClick": []
+ },
+ "local": {
+  "banner": true,
+  "tagHostsRequested": [
+   "www.googletagmanager.com",
+   "snap.licdn.com"
+  ],
+  "eventsAfterClick": [
+   "[\"event\",\"insights_click\"]"
+  ]
+ }
+}

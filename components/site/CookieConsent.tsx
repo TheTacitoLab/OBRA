@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
+  ANALYTICS_OFF_FOR_DEPLOY,
   OPEN_CONSENT_EVENT,
   analyticsLocation,
   consentModeFor,
@@ -49,7 +50,7 @@ const addScript = (src: string) => {
  */
 function loadTags(choice: ConsentChoice) {
   const { gtmId, ga4Id, linkedInPartnerId } = siteConfig.analytics;
-  if (gtmId || trackingSuppressed()) return;
+  if (gtmId || ANALYTICS_OFF_FOR_DEPLOY || trackingSuppressed()) return;
   if (choice.analytics && !gaRequested) {
     gaRequested = true;
     window.gtag?.("js", new Date());

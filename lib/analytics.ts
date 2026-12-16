@@ -1,4 +1,4 @@
-import { readConsent, trackingSuppressed } from "@/lib/consent";
+import { ANALYTICS_OFF_FOR_DEPLOY, readConsent, trackingSuppressed } from "@/lib/consent";
 import { siteConfig } from "@/lib/siteConfig";
 
 declare global {
@@ -25,7 +25,7 @@ export type TrackParams = {
   /** Insights: the commercial page's registry type and stable ID. */
   destination_type?: string;
   destination_id?: string;
-  /** Insights: the enquiry action (sample, quote, feasibility, confidential). */
+  /** Insights: the enquiry action (brief, quote, feasibility, confidential). */
   action?: string;
   /** Insights: the managed download's asset ID. */
   asset_id?: string;
@@ -43,7 +43,7 @@ export type TrackParams = {
  */
 export function track(event: string, params: TrackParams = {}) {
   if (typeof window === "undefined") return;
-  if (!readConsent()?.analytics || trackingSuppressed()) return;
+  if (ANALYTICS_OFF_FOR_DEPLOY || !readConsent()?.analytics || trackingSuppressed()) return;
   const payload: Record<string, string> = { page_path: window.location.pathname };
   for (const [key, value] of Object.entries(params)) {
     if (value) payload[key] = value.slice(0, 100);

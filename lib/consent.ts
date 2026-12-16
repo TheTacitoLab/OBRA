@@ -92,6 +92,15 @@ export const NO_TRACK_PATHS = ["/insights/preview/"];
 /** Query parameters that are ours, not the visitor's, kept out of analytics. */
 export const INTERNAL_PARAMS = ["article", "action", "product", "enquiry", "staff-no-track"];
 
+/**
+ * Branch and preview deploys (staging) never load analytics or marketing
+ * tags and never send events, so reviews and synthetic test enquiries stay
+ * out of the live GA4 property. The banner still shows, so the page can be
+ * reviewed as visitors see it. Decided at build time from Netlify's
+ * CONTEXT (next.config.ts); production and local builds are unaffected.
+ */
+export const ANALYTICS_OFF_FOR_DEPLOY = ["branch-deploy", "deploy-preview"].includes(process.env.NEXT_PUBLIC_DEPLOY_CONTEXT ?? "");
+
 export function trackingSuppressed(): boolean {
   if (typeof window === "undefined") return true;
   if (NO_TRACK_PATHS.some((path) => window.location.pathname.startsWith(path))) return true;
@@ -130,6 +139,6 @@ export function consentBootstrapScript() {
     "var u=new URL(location.href);u.searchParams.delete('staff-no-track');history.replaceState(history.state,'',u);}",
     `nt=localStorage.getItem(${JSON.stringify(NO_TRACK_KEY)})==='1'||${JSON.stringify(NO_TRACK_PATHS)}.some(function(p){return location.pathname.indexOf(p)===0;});`,
     "}catch(e){}",
-    gtm ? `if(!nt){${gtm}}` : "",
+    gtm && !ANALYTICS_OFF_FOR_DEPLOY ? `if(!nt){${gtm}}` : "",
   ].join("");
 }
