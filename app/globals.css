@@ -1791,38 +1791,20 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      content-sized sections that let the next one arrive during the
      scroll rather than each filling a screen.
 
-     Who for and What we make are their photographs alone, with no title
-     in view (.home-chapter--frame): the collage is framed by the page's
-     own gutter on all four sides (--gutter: 20px on phones up to 80px on
-     the widest screens), so the margin above and below it is the margin
-     beside it. The foot first gives back the strip the next statement
-     laps (the section radius).
-
-     What we handle keeps its title: room under the rounded top edge
-     (about 48px on phones, 64-76px on desktop), the title, a clear pause
-     before the photographs (28-48px), and the same foot.
+     Each is its photographs alone, with no title in view: the collage is
+     framed by the page's own gutter on all four sides (--gutter: 20px on
+     phones up to 80px on the widest screens), so the margin above and
+     below it is the margin beside it. The foot first gives back the
+     strip the next statement laps (the section radius).
      ------------------------------------------------------------------- */
   /* (Not ".chapter": the agency guide owns that name.) */
   .home-chapter {
-    padding-top: clamp(3rem, 2rem + 2.5vw, 4.75rem);
-    padding-bottom: calc(
-      var(--radius-section) + clamp(1.75rem, 1rem + 2vw, 3rem)
-    );
-  }
-  .home-chapter--frame {
     padding-top: var(--gutter);
     padding-bottom: calc(var(--radius-section) + var(--gutter));
   }
-  .home-chapter__media {
-    margin-top: clamp(1.75rem, 1.2rem + 1.6vw, 3rem);
-  }
+  /* The link sits close under the collage, and its own tap height (44px,
+     about 11px of it under the words) counts towards the foot. */
   .home-chapter__action {
-    margin-top: clamp(1.5rem, 1.1rem + 1.2vw, 2.5rem);
-  }
-  /* Under a framed collage the link sits a little closer, and its own
-     tap height (44px, about 11px of it under the words) counts towards
-     the foot. */
-  .home-chapter--frame .home-chapter__action {
     margin-top: clamp(0.75rem, 0.5rem + 0.6vw, 1.25rem);
     margin-bottom: -0.625rem;
   }
@@ -1835,10 +1817,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      longer fits its tile on one line. */
   .home-chapter--who .tile__label {
     --inset: clamp(1.125rem, 0.6rem + 3cqi, 1.5rem);
-  }
-  /* The chapter's title, alone on its row. */
-  .chapter-head {
-    display: grid;
   }
   /* -------------------------------------------------------------------
      Collage (Collage.tsx): the homepage's image-led chapters. An

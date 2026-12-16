@@ -20,7 +20,7 @@ export function WhoFor() {
       last
       sectionClassName="sheet--round sheet--auto"
     >
-      <Container className="home-chapter home-chapter--frame home-chapter--who">
+      <Container className="home-chapter home-chapter--who">
         <h2 className="sr-only">{whoFor.title}</h2>
         <Collage
           tiles={whoForTiles}

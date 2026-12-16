@@ -20,7 +20,7 @@ export function WhatWeMake() {
       last
       sectionClassName="sheet--round sheet--auto"
     >
-      <Container className="home-chapter home-chapter--frame home-chapter--make">
+      <Container className="home-chapter home-chapter--make">
         <h2 className="sr-only">{whatWeMake.title}</h2>
         <Collage
           tiles={makeTiles}

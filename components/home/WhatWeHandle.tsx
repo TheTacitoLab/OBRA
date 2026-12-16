@@ -6,9 +6,11 @@ import { whatWeHandle } from "@/content/home";
 import { handleLayout, handleTiles } from "@/content/homeMedia";
 
 /**
- * Everything around the product: the title alone, then the services
- * as photographs, each leading to its row on the services page. Rises over
- * the second statement, and sizes to its content.
+ * Everything around the product: the services as photographs, framed by
+ * the same margin on every side, each leading to its row on the services
+ * page, then the way into the full list. Its title is there for screen
+ * readers and the page outline only. Rises over the second statement,
+ * and sizes to its content.
  */
 export function WhatWeHandle() {
   return (
@@ -19,15 +21,11 @@ export function WhatWeHandle() {
       sectionClassName="sheet--round sheet--auto"
     >
       <Container className="home-chapter home-chapter--handle">
-        <div className="chapter-head">
-          <h2 className="type-display" data-reveal="left">
-            {whatWeHandle.title}
-          </h2>
-        </div>
+        <h2 className="sr-only">{whatWeHandle.title}</h2>
         <Collage
-          className="home-chapter__media"
           tiles={handleTiles}
           layout={handleLayout}
+          tall={{ sm: 1.1, md: 1.15, lg: 1.2 }}
           event="service_tile_click"
           section="what_we_handle"
         />

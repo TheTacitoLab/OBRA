@@ -253,16 +253,15 @@ off-white alternate; lime and lilac carry the call-outs.
   browsers without `overflow: clip` get the banner in place.
 - **Chapters** (`.home-chapter`, not `.chapter`, which the agency guide
   owns): Who for, What we make and What we handle size to their content,
-  so the next statement is already arriving as they end. Who for and What
-  we make show no title (it stays in the markup as a screen-reader
-  heading): the photographs fill the section, framed by the page gutter
-  on all four sides (`.home-chapter--frame`, `--gutter`), and each
-  collage is drawn taller than its photographs' own frames to do it (the
-  `tall` prop on `Collage`, a factor per breakpoint; the layout is
-  unchanged, every tile simply shows a taller cut). What we handle keeps
-  its title above its photographs. The link sits under the photographs
-  where there is one. The statements are as tall as their words and the
-  padding around them (no fixed height).
+  so the next statement is already arriving as they end. None shows a
+  title (each stays in the markup as a screen-reader heading): the
+  photographs fill the section, framed by the page gutter on all four
+  sides (`--gutter`), and each collage is drawn taller than its
+  photographs' own frames to do it (the `tall` prop on `Collage`, a
+  factor per breakpoint; the layout is unchanged, every tile simply shows
+  a taller cut). The link sits under the photographs where there is one.
+  The statements are as tall as their words and the padding around them
+  (no fixed height).
 - **The information section** (`Overview.tsx`, after the last statement):
   the quiet, reading part of the homepage, set like an editorial article.
   Every block, the opening one included, is its heading on the left (about
