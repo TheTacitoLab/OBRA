@@ -158,23 +158,86 @@ The build reports the problem instead of guessing.
 
 ## From the owner's template
 
-The owner's template is a document with four tables and the article
-under an **Article body** heading. The session copies it field by field.
-Where a row label differs from the names below, the session maps it only
-when the meaning is unmistakable. If a cell is empty or unclear, it asks
-the owner. "None" in a cell means `null` (or `[]` for a list) where the
-field allows it.
+The owner's template is a five-page document called **Insights article
+template**. It has four tables (Details, Images, References and
+Editorial notes), a list of body rules, and the article under an
+**Article body** heading, which is always the last section. The session
+copies it cell by cell:
 
-| Template | Becomes |
+- Square brackets in a cell mean it was not filled in: ask the owner.
+- An empty cell: ask the owner.
+- **None** means `null`, or `[]` for a list, where the field allows it.
+  Where the field does not allow it (for example Title or Author), ask
+  the owner.
+
+**Details** (one row per field):
+
+| Template row | Key | Notes |
+| --- | --- | --- |
+| Title | `title` | |
+| URL slug | `slug` | It is also the folder name. |
+| SEO title | `seo_title` | |
+| Description | `description` | |
+| Excerpt | `excerpt` | |
+| Category | `category` | |
+| Sector | `sector` | |
+| Segment | `segment` | |
+| Products | `products` | A list. None gives `[]`. |
+| Services | `services` | A list. None gives `[]`. Products and services together need at least one entry. |
+| Author | `author` | The template gives the person's name. Use the `id` of the entry in `people.yml` with exactly that name. If there is none, ask the owner. Never add a person yourself. |
+| Reviewer | `reviewer` | The same, or None for `null`. |
+| Destination page | `destination` | One of the 15 paths the template lists. |
+| Button label | `cta.label` | |
+| Button action | `cta.action` | |
+| Button position | `cta.after` | The exact text of one H2 in the body. **End** gives `null`. |
+| Related articles | `related` | Up to three paths, or None for `[]`. |
+| Publication date | (not stored by hand) | None: the day the batch merges. A date: passed to `stamp --date YYYY-MM-DD` at merge. |
+
+**Images** (one row per picture; None in the first cell means a text-only
+article, `media: []`):
+
+| Column | Key |
 | --- | --- |
-| **Details** table | `title`, `slug`, `seo_title`, `description`, `excerpt`, `category`, `sector`, `segment`, `products`, `services`, `author` (a person from `people.yml`), `reviewer`, `destination`, `cta.label`, `cta.action`, `cta.after`, `related`. A publication date, if given, is passed to `stamp --date` at merge. |
-| **Images** table, one row per picture | `media[]`: `key`, `role`, `file`, `alt`, `caption`, `rights.holder`, `rights.basis`, `brief`. The picture files come with the batch. |
-| **References** table, one row per source | `references[]`: `label`, `url`. |
-| **Editorial notes** table | `editorial`: `opportunity`, `intent`, `query`, `evidence`, `checks`, `review_on`. |
-| Everything under **Article body** | The body, word for word, in the Markdown subset above. Headings stay headings, tables stay tables, and a picture's place becomes `[[media:key]]`. |
+| Key | `key` |
+| Role | `role` (`hero` or `inline`) |
+| File | `file`. The picture comes with the document. Copy it into the article folder under this name, then run `clean-image` on it. |
+| Alt text | `alt` |
+| Caption | `caption` (None gives `null`) |
+| Rights holder | `rights.holder` |
+| Rights basis | `rights.basis` |
+| Brief | `brief` (None gives `null`) |
 
-A PDF or a brief goes through the same mapping. Whatever it does not
-give, the owner is asked for.
+**References** (one row per source; None gives `[]`):
+
+| Column | Key |
+| --- | --- |
+| Label | `label` |
+| URL | `url` |
+
+**Editorial notes:**
+
+| Template row | Key | Notes |
+| --- | --- | --- |
+| Search query | `editorial.query` | |
+| Reader intent | `editorial.intent` | |
+| Opportunity | `editorial.opportunity` | None gives `null`. |
+| Evidence | `editorial.evidence` | One list entry per line. None gives `[]`. |
+| Checks before publication | `editorial.checks` | One list entry per line. Each becomes a tick box in the pull request. None gives `[]`. |
+| Review on | `editorial.review_on` | `"YYYY-MM-DD"`, or None for `null`. |
+
+**Article body:** everything under the heading, word for word, in the
+Markdown subset above:
+
+- Heading 2 becomes `##`, and Heading 3 becomes `###`.
+- Bold, italic, lists, quotes and tables keep their form.
+- Links keep their text and address.
+- A line written `[[media:key]]` stays as it is.
+
+Anything the body rules refuse (a pasted image, a footnote, a download
+link) is reported to the owner, not dropped silently.
+
+A PDF or a brief that is not this template goes through the same
+mapping, and the owner is asked for whatever it does not give.
 
 ## Safety limits
 

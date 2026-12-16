@@ -31,8 +31,10 @@ the file format and the template mapping are in
   article package v1 without rewriting, improving or adding to it. If a
   field is missing, empty or unclear, ask the owner instead of guessing.
   Use `null` only where the field allows it and the template says
-  "none". A brief that is not a filled-in template still needs every
-  field from the owner.
+  "None". A brief that is not a filled-in template still needs every
+  field from the owner. The template's row labels and the keys they fill
+  are listed in `docs/insights/ARTICLE-PACKAGE-V1.md` ("From the owner's
+  template").
 - **People.** An author or reviewer must already be in
   `content/insights/people.yml`. Add or change a person only on the
   owner's instruction.
