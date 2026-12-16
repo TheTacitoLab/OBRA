@@ -1,0 +1,136 @@
+# Nightly encrypted, off-host backup of the Insights CMS (see docs/insights/BACKUP.md).
+#
+# Does nothing until the owner configures it:
+#   repository variables  SANITY_PROJECT_ID
+#                         INSIGHTS_BACKUP_AGE_RECIPIENT  (an age public key, age1…)
+#                         INSIGHTS_BACKUP_DATASET        (optional, default "production")
+#   repository secret     SANITY_EXPORT_TOKEN            (a Viewer token for the project)
+#
+# Only ciphertext leaves the job: the dataset export (documents, drafts and
+# image files), the Markdown export and the private manifest are tarred,
+# checksummed and encrypted to the age public key before upload. The
+# private key never comes near GitHub. Logs print counts and check codes
+# only (this repository is public, so its Actions logs are too).
+
+name: Insights backup
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: insights-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted nightly backup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_DATASET: ${{ vars.INSIGHTS_BACKUP_DATASET || 'production' }}
+      AGE_RECIPIENT: ${{ vars.INSIGHTS_BACKUP_AGE_RECIPIENT }}
+      HAS_TOKEN: ${{ secrets.SANITY_EXPORT_TOKEN != '' }}
+      DO_NOT_TRACK: "1"
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$SANITY_PROJECT_ID" ] || [ -z "$AGE_RECIPIENT" ] || [ "$HAS_TOKEN" != "true" ]; then
+            echo "::notice title=Insights backup not configured::Set the SANITY_PROJECT_ID and INSIGHTS_BACKUP_AGE_RECIPIENT variables and the SANITY_EXPORT_TOKEN secret. See docs/insights/BACKUP.md."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$AGE_RECIPIENT" in
+            age1*) ;;
+            *) echo "::error::INSIGHTS_BACKUP_AGE_RECIPIENT must be an age public key (age1…), never a private key."; exit 1 ;;
+          esac
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix studio --no-audit --no-fund
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+
+      - name: Export the dataset (documents, drafts and image files)
+        if: steps.config.outputs.configured == 'true'
+        working-directory: studio
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_EXPORT_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ env.SANITY_DATASET }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/backup"
+          npx sanity dataset export "$SANITY_DATASET" "$RUNNER_TEMP/backup/dataset.tar.gz" --project "$SANITY_PROJECT_ID" --overwrite
+
+      - name: Export Markdown and the private manifest
+        if: steps.config.outputs.configured == 'true'
+        env:
+          SANITY_EXPORT_TOKEN: ${{ secrets.SANITY_EXPORT_TOKEN }}
+        run: |
+          umask 077
+          npm run --silent insights:export -- --out "$RUNNER_TEMP/backup/markdown"
+
+      - name: Restore test (rebuild the site from the backup and compare with live)
+        if: steps.config.outputs.configured == 'true'
+        env:
+          SANITY_READ_TOKEN: ${{ secrets.SANITY_EXPORT_TOKEN }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/restore"
+          tar -xzf "$RUNNER_TEMP/backup/dataset.tar.gz" -C "$RUNNER_TEMP/restore" --strip-components=1
+          npm run --silent insights:verify-backup -- "$RUNNER_TEMP/restore" --expect-live
+          npm run --silent insights:verify-backup -- "$RUNNER_TEMP/backup/markdown" --expect-live
+          rm -rf "$RUNNER_TEMP/restore"
+
+      - name: Encrypt
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          name="insights-backup-${SANITY_DATASET}-${stamp}"
+          cd "$RUNNER_TEMP/backup"
+          find . -type f ! -path ./SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          mkdir -p "$RUNNER_TEMP/out"
+          tar -cf - . | age -r "$AGE_RECIPIENT" -o "$RUNNER_TEMP/out/$name.tar.age"
+          cd "$RUNNER_TEMP/out"
+          sha256sum "$name.tar.age" > "$name.tar.age.sha256"
+          rm -rf "$RUNNER_TEMP/backup"
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+
+      - name: Store the encrypted backup for 30 days
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Remove working files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/backup" "$RUNNER_TEMP/restore" "$RUNNER_TEMP/out"

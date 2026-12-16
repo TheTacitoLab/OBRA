@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "check:media": "node scripts/check-media.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "insights:export": "tsx scripts/insights-export.ts",
+    "insights:verify-backup": "tsx scripts/insights-backup-verify.ts",
     "test:unit": "tsx --test tests/unit/*.test.ts"
   },
   "dependencies": {
