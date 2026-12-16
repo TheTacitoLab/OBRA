@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   OPEN_CONSENT_EVENT,
+  analyticsLocation,
   consentModeFor,
   readConsent,
+  trackingSuppressed,
   writeConsent,
   type ConsentChoice,
 } from "@/lib/consent";
@@ -47,11 +49,13 @@ const addScript = (src: string) => {
  */
 function loadTags(choice: ConsentChoice) {
   const { gtmId, ga4Id, linkedInPartnerId } = siteConfig.analytics;
-  if (gtmId) return;
+  if (gtmId || trackingSuppressed()) return;
   if (choice.analytics && !gaRequested) {
     gaRequested = true;
     window.gtag?.("js", new Date());
-    window.gtag?.("config", ga4Id);
+    // Our own query parameters (the enquiry context) stay out of the page
+    // address GA records; campaign (utm_*) parameters are kept.
+    window.gtag?.("config", ga4Id, { page_location: analyticsLocation() });
     addScript(`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`);
   }
   if (choice.marketing && !linkedInRequested) {
@@ -110,9 +114,11 @@ export function CookieConsent() {
   const titleId = useId();
 
   useEffect(() => {
+    // The CMS preview frame and opted-out staff browsers: no banner and no
+    // tags (loadTags checks too); the footer's settings link still works.
     const stored = readConsent();
     if (stored) loadTags(stored);
-    else setOpen(true);
+    else if (!trackingSuppressed()) setOpen(true);
     setReady(true);
 
     const onOpen = () => {

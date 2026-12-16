@@ -9,7 +9,7 @@ import { Figures } from "../guide/Figures";
 import { GuideRail, GuideStrip } from "../guide/GuideNav";
 import { Callout, GuideChapter, sectionNumber } from "../guide/GuideSection";
 import { GuideSpy } from "../guide/GuideSpy";
-import { NoteList } from "../notes/NoteList";
+import { InsightRows } from "../insights/InsightRows";
 import { ArrowLink, Button } from "../site/Button";
 import { Container } from "../site/Container";
 import {
@@ -21,7 +21,7 @@ import {
   agencySections,
   type AgencySectionId,
 } from "@/content/agencies";
-import { notesInCluster } from "@/content/notes";
+import { library } from "@/lib/insights/source";
 
 /** Anchor and number for a chapter, from the one contents list. */
 function chapter(id: AgencySectionId) {
@@ -61,7 +61,10 @@ function InlineLink({
  * Every word is in the HTML. Nothing here animates.
  */
 export function AgencyGuide() {
-  const further = notesInCluster("agencies");
+  // Insights articles whose commercial destination is this page.
+  const further = library()
+    .articles.filter((article) => article.destination?.id === "audience.agencies")
+    .slice(0, 6);
   const product = agencyEvents.product;
   const entries = agencySections.map((entry) => ({ ...entry }));
 
@@ -630,7 +633,7 @@ export function AgencyGuide() {
                   Further reading for agency producers
                 </h2>
                 <div className="chapter__body guide-wide">
-                  <NoteList notes={further} />
+                  <InsightRows articles={further} />
                 </div>
               </section>
             )}

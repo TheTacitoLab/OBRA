@@ -5,13 +5,19 @@ import { contactHref } from "@/lib/siteConfig";
  * on the homepage the link is a plain fragment (#who-for); everywhere else
  * it leads back to that section (/#who-for).
  */
-export type NavLink = { label: string; href: string; section?: string };
+export type NavLink = {
+  label: string;
+  href: string;
+  section?: string;
+  /** Other paths that mark this link current (Insights: the legacy /notes/ articles). */
+  alsoCurrent?: string[];
+};
 
 /**
  * Everything the homepage, footer and landing pages read from: the
  * audiences, the product categories, the services and the nav. The richer
- * per-audience content lives in content/audiences.ts; notes in
- * content/notes.ts.
+ * per-audience content lives in content/audiences.ts; the legacy notes in
+ * content/notes.ts (Insights articles come from the CMS).
  */
 
 /** Primary navigation, in order. Get in touch follows as the button. */
@@ -19,7 +25,7 @@ export const navLinks: NavLink[] = [
   { label: "Who for", href: "/#who-for", section: "who-for" },
   { label: "What we make", href: "/#what-we-make", section: "what-we-make" },
   { label: "Services", href: "/#what-we-handle", section: "what-we-handle" },
-  { label: "Notes", href: "/notes/" },
+  { label: "Insights", href: "/insights/", alsoCurrent: ["/notes/"] },
   { label: "About", href: "/about/" },
 ];
 
@@ -34,7 +40,7 @@ export const navHref = (link: NavLink, pathname: string) =>
 export const footerLinks: NavLink[] = [
   { label: "What we make", href: "/what-we-make/" },
   { label: "Services", href: "/services/" },
-  { label: "Notes", href: "/notes/" },
+  { label: "Insights", href: "/insights/", alsoCurrent: ["/notes/"] },
   { label: "About", href: "/about/" },
 ];
 

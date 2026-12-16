@@ -45,3 +45,6 @@ next-env.d.ts
 # insights: local exports and backups (never committed; public repository)
 /exports/
 /backups/
+# insights: fixture builds (private test data, never deployed)
+/public/__fixtures__/
+/.fixtures/

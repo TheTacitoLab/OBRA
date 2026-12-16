@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Container } from "@/components/site/Container";
 import { MarkedTitle } from "@/components/site/MarkedTitle";
-import { ProjectForm } from "@/components/forms/ProjectForm";
+import { ProjectForm, type ArticleTitles } from "@/components/forms/ProjectForm";
+import { library } from "@/lib/insights/source";
 import { JsonLd } from "@/components/site/JsonLd";
 import { pageMetadata } from "@/lib/metadata";
 import { buildPageSchema } from "@/lib/schema/organization";
@@ -24,6 +25,26 @@ export const metadata: Metadata = pageMetadata({
   description: page.description,
   path: page.path,
 });
+
+/**
+ * Where a visitor without JavaScript lands once Web3Forms has accepted the
+ * form: the live site in production, this deploy's own address on a
+ * branch or preview deploy (Netlify sets both at build time).
+ */
+function sentUrl() {
+  const base =
+    process.env.CONTEXT === "production"
+      ? siteConfig.url
+      : (process.env.DEPLOY_PRIME_URL ?? siteConfig.url);
+  return `${base.replace(/\/$/, "")}${contactHref}sent/`;
+}
+
+/** Published Insights articles by ID, so an enquiry from one names it. */
+function articleTitles(): ArticleTitles {
+  return Object.fromEntries(
+    library().articles.map((article) => [article.id, { title: article.title, path: article.path }]),
+  );
+}
 
 export default function ContactPage() {
   return (
@@ -71,6 +92,8 @@ export default function ContactPage() {
               <ProjectForm
                 accessKey={siteConfig.web3formsKey}
                 subject="New project enquiry"
+                articles={articleTitles()}
+                sentUrl={sentUrl()}
               />
             </div>
           </div>

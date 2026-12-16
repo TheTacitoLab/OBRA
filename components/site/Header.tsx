@@ -43,7 +43,8 @@ export function Header() {
   const currentState = useCallback(
     (link: NavLink): "page" | "true" | undefined => {
       if (!link.section) {
-        return pathname.startsWith(link.href) ? "page" : undefined;
+        const paths = [link.href, ...(link.alsoCurrent ?? [])];
+        return paths.some((href) => pathname.startsWith(href)) ? "page" : undefined;
       }
       const pages =
         link.section === "who-for"
@@ -73,8 +74,8 @@ export function Header() {
       className,
       "aria-current": currentState(link),
       "data-lit": lit ? "true" : undefined,
-      ...(link.href === "/notes/"
-        ? { "data-track": "notes_click", "data-track-section": section }
+      ...(link.href === "/insights/"
+        ? { "data-track": "insights_click", "data-track-section": section }
         : {}),
     };
     return link.section ? (

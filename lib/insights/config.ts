@@ -39,14 +39,15 @@ export const insightsConfig = {
 
 /**
  * Origins allowed to frame the private preview and post drafts to it:
- * the hosted Studio, plus a local Studio during development. Set
+ * the hosted Studio, plus a local Studio outside production builds. Set
  * NEXT_PUBLIC_STUDIO_ORIGIN at build time when the Studio's hostname is
- * known (docs/insights/CONFIG.md).
+ * known (docs/insights/CONFIG.md). Evaluated at build time only.
  */
 export function studioOrigins(): string[] {
   const configured = process.env.NEXT_PUBLIC_STUDIO_ORIGIN;
+  const local = process.env.CONTEXT === "production" ? [] : ["http://localhost:3333"];
   return [
     ...(configured ? configured.split(",").map((origin) => origin.trim()) : []),
-    "http://localhost:3333",
-  ].filter(Boolean);
+    ...local,
+  ].filter((origin) => /^https:\/\/[a-z0-9.-]+$|^http:\/\/localhost:\d+$/.test(origin));
 }

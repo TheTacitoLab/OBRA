@@ -1,8 +1,9 @@
-import { notes, type Note } from "@/content/notes";
+import { noteClusters, notes, type Note } from "@/content/notes";
 import { INLINE_LINK, plainText } from "@/lib/richText";
 import { siteConfig } from "@/lib/siteConfig";
 import { countWords } from "./markdown";
 import { headingIds } from "./paths";
+import { commercialByPath } from "./registry";
 import { categoryByLabel } from "./taxonomy";
 import type { PublicArticle, PublicBlock, PublicInline } from "./types";
 
@@ -68,7 +69,7 @@ export function normaliseNote(note: Note): PublicArticle {
     body,
     headings: body.flatMap((block) => (block.type === "heading" ? [{ id: block.id, text: block.text, level: block.level }] : [])),
     cta: null,
-    destination: null,
+    destination: legacyDestination(note),
     related: (note.related ?? []).map((slug) => notes.find((entry) => entry.slug === slug)?.id).filter((id): id is string => Boolean(id)),
     references: [],
     wordCount: countWords(text),
@@ -94,4 +95,12 @@ function inline(text: string): PublicInline[] {
   }
   if (cursor < text.length) parts.push({ type: "text", text: text.slice(cursor) });
   return parts;
+}
+
+/** A note in a topic cluster keeps its link to that cluster's commercial page. */
+function legacyDestination(note: Note): PublicArticle["destination"] {
+  if (!note.cluster) return null;
+  const cluster = noteClusters[note.cluster];
+  const entry = commercialByPath(cluster.href);
+  return entry ? { id: entry.id, type: entry.type, path: entry.path, label: cluster.label } : null;
 }

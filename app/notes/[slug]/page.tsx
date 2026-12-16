@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ClosingCta } from "@/components/landing/ClosingCta";
-import { NoteArticle } from "@/components/notes/NoteArticle";
-import { NoteList } from "@/components/notes/NoteList";
-import { JsonLd } from "@/components/site/JsonLd";
-import { Section } from "@/components/site/Section";
-import { findNote, noteHref, notes, relatedNotes } from "@/content/notes";
-import { pageMetadata } from "@/lib/metadata";
-import { buildNoteSchema } from "@/lib/schema/notes";
+import { articleMetadata, ArticlePage } from "@/components/insights/ArticlePage";
+import { notes } from "@/content/notes";
+import { library } from "@/lib/insights/source";
 
 /**
- * One route per note in content/notes.ts, pre-rendered at build time.
- * Anything else is a 404.
+ * The legacy Notes, at their original URLs (/notes/{slug}/), rendered by
+ * the Insights article layout from their read-only files. Anything else
+ * under /notes/ is a 404; /notes/ itself redirects to /insights/
+ * (netlify.toml, exact match only).
  */
 
 type Params = { slug: string };
@@ -22,53 +19,17 @@ export function generateStaticParams(): Params[] {
   return notes.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<Params>;
-}): Promise<Metadata> {
+const find = (slug: string) => library().byPath.get(`/notes/${slug}/`) ?? null;
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const note = findNote(slug);
-  if (!note) return {};
-  return pageMetadata({
-    title: note.title,
-    description: note.standfirst,
-    path: noteHref(slug),
-    ...(note.image
-      ? { image: { url: note.image.src, width: note.image.width, height: note.image.height, alt: note.image.alt } }
-      : {}),
-    article: {
-      publishedTime: note.date,
-      modifiedTime: note.updated,
-      authors: note.author ? [note.author.name] : undefined,
-    },
-  });
+  const article = find(slug);
+  return article ? articleMetadata(article) : {};
 }
 
-export default async function NotePage({
-  params,
-}: {
-  params: Promise<Params>;
-}) {
+export default async function NotePage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const note = findNote(slug);
-  if (!note) notFound();
-
-  const others = relatedNotes(note);
-
-  return (
-    <>
-      <JsonLd data={buildNoteSchema(note)} />
-      <NoteArticle note={note} />
-      {others.length > 0 && (
-        <Section tone="lilac-soft" size="compact">
-          <h2 className="type-display-sm">More notes.</h2>
-          <div className="mt-body">
-            <NoteList notes={others} />
-          </div>
-        </Section>
-      )}
-      <ClosingCta />
-    </>
-  );
+  const article = find(slug);
+  if (!article) notFound();
+  return <ArticlePage article={article} />;
 }

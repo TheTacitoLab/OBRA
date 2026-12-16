@@ -59,6 +59,26 @@
   to = "/brands/"
   status = 301
 
+# Notes became Insights. Only the old listing moves: exactly /notes and
+# /notes/, one hop, straight to the final URL. Never /notes/* — the three
+# legacy articles keep their /notes/{slug}/ URLs and stay live, and any
+# other /notes/ path is a 404. Query strings pass through unchanged.
+[[redirects]]
+  from = "/notes"
+  to = "/insights/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/notes/"
+  to = "/insights/"
+  status = 301
+  force = true
+
+# Insights redirects that change with content (page 1 of each listing,
+# earlier article slugs, withdrawn articles as 410, managed downloads) are
+# written to out/_redirects at build time by scripts/insights-postbuild.ts,
+# with the security headers for the preview and search in out/_headers.
 
 # The hero's film. It is fetched only after the page has loaded; a week in
 # the browser's cache saves fetching it again on the next visit. Give a
