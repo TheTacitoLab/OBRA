@@ -48,12 +48,15 @@ export function projectArticle(record: ArticleRecord, context: ProjectContext): 
     entry?.asset && entry.alt ? context.image(entry.asset, { alt: entry.alt, caption: entry.caption }) : null;
 
   const inline = (spans: Inline[]): PublicInline[] =>
-    spans.map((span) => {
+    spans.flatMap((span): PublicInline | PublicInline[] => {
       if (span.type === "text") return publicText(span);
       const children = span.children.map(publicText);
       if (span.href.startsWith("https://")) return { type: "link", href: span.href, kind: "external", children };
       const local = safeLocalPath(span.href);
       const current = span.articleId ? context.pathOfArticle(span.articleId) : null;
+      // A linked article was withdrawn since this one was published: keep
+      // the words, drop the dead link (the Unpublish action warned about it).
+      if (span.articleId && span.articleId !== record.id && !current) return children;
       const path = current ?? local?.path ?? "/";
       const href = local?.fragment ? `${path}#${local.fragment}` : path;
       const download = context.downloadAt(path);
