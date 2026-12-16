@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# insights: published-content snapshot pulled at build time (never committed)
+/.content/
+# insights: local exports and backups (never committed; public repository)
+/exports/
+/backups/

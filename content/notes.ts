@@ -1,10 +1,18 @@
 /**
- * Notes: the editorial index. Projects, product development, merchandise
- * observations, manufacturing insight, launches and the occasional opinion.
+ * Legacy Notes: the three articles published before Insights. They keep
+ * their URLs (/notes/{slug}/), bodies and original dates, are read-only,
+ * and are normalised into the Insights library, archives, related links,
+ * search and sitemap by lib/insights/legacy.ts. New articles are written
+ * in the CMS (docs/insights/EDITOR-GUIDE.md), never added here.
  *
- * The three entries below are EXAMPLE notes written to establish the page
- * structure, tone and length. Replace them with real pieces before launch.
- * Dates are ISO strings; newest first is handled by `notesByDate`.
+ * Their wording has not been changed. Statements flagged for the owner's
+ * review are listed in docs/insights/OWNER-REVIEW.md. The entries were
+ * written as examples to set the structure and tone; confirm, edit or
+ * withdraw them there rather than silently rewriting them.
+ *
+ * `id` is permanent (it orders the library and keys related links);
+ * `insightCategory` is the Insights topic; `category` is the original
+ * Notes label, kept for the record and no longer shown.
  *
  * Planned agency pieces (cluster "agencies"; each links into /agencies/
  * and, where relevant, /services/, product pages and, once built,
@@ -58,6 +66,10 @@ export const noteClusters = {
 export type NoteCluster = keyof typeof noteClusters;
 
 export type Note = {
+  /** Permanent identifier. Never change it. */
+  id: string;
+  /** The Insights topic this note is listed under. */
+  insightCategory: "Planning" | "Costs" | "Products" | "Production" | "Projects";
   slug: string;
   title: string;
   standfirst: string;
@@ -87,6 +99,8 @@ export type Note = {
 
 export const notes: Note[] = [
   {
+    id: "1bdd7b28-a9b6-4de7-a186-430693190f0d",
+    insightCategory: "Production",
     slug: "blanks-are-not-product",
     title: "Blanks are not product",
     standfirst:
@@ -117,6 +131,8 @@ export const notes: Note[] = [
     ],
   },
   {
+    id: "1ac511a1-bed4-4c52-aa1e-c5bda015c894",
+    insightCategory: "Costs",
     slug: "costing-a-collection",
     title: "Costing a collection: hero, entry and margin",
     standfirst:
@@ -147,6 +163,8 @@ export const notes: Note[] = [
     ],
   },
   {
+    id: "8ca326b1-e73c-41b2-8767-b4d1de74c2c1",
+    insightCategory: "Planning",
     slug: "what-actually-sells-on-site",
     title: "What actually sells on site",
     standfirst:
