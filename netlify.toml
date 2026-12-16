@@ -59,10 +59,9 @@
   to = "/brands/"
   status = 301
 
-# Notes became Insights. Only the old listing moves: exactly /notes and
-# /notes/, one hop, straight to the final URL. Never /notes/* — the three
-# legacy articles keep their /notes/{slug}/ URLs and stay live, and any
-# other /notes/ path is a 404. Query strings pass through unchanged.
+# Notes became Insights. The old listing moves: exactly /notes and
+# /notes/, one hop, straight to the final URL. Query strings pass through
+# unchanged. Never /notes/* — any other /notes/ path is a 404.
 [[redirects]]
   from = "/notes"
   to = "/insights/"
@@ -73,6 +72,45 @@
   from = "/notes/"
   to = "/insights/"
   status = 301
+  force = true
+
+# The three original notes were retired when Insights started from an
+# empty library: 410 Gone, with the recovery page's links back into the
+# site. Both forms of each address are listed so neither falls through.
+[[redirects]]
+  from = "/notes/blanks-are-not-product/"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/blanks-are-not-product"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/costing-a-collection/"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/costing-a-collection"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/what-actually-sells-on-site/"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/what-actually-sells-on-site"
+  to = "/insights/gone/"
+  status = 410
   force = true
 
 # Insights redirects that change with content (page 1 of each listing,

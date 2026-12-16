@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { InsightArticle } from "./InsightArticle";
 import { InsightGrid } from "./InsightCard";
 
-/** Metadata for one article, CMS or legacy: its own <title>, canonical and card. */
+/** Metadata for one article: its own <title>, canonical and card. */
 export function articleMetadata(article: PublicArticle): Metadata {
   return pageMetadata({
     title: article.seoTitle,

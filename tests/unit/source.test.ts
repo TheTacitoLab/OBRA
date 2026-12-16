@@ -63,15 +63,17 @@ describe("snapshot validation", () => {
     assert.ok(snapshotProblems(snapshot({ redirects: [{ from: "/insights/a/", to: "https://evil.example/", status: 301 }] })).length > 0);
   });
 
-  it("never lets a CMS article take a legacy note's URL", () => {
-    const [article] = syntheticCatalogue(1);
-    assert.throws(() => buildLibrary(snapshot({ articles: [{ ...article, path: "/notes/blanks-are-not-product/" }] })));
+  it("starts empty without a snapshot: no old notes are carried over", () => {
+    const empty = buildLibrary(null);
+    assert.equal(empty.articles.length, 0);
+    assert.equal(empty.categories.length, 0);
+    assert.equal(empty.search, false);
+    assert.equal(empty.origin.source, "none");
   });
 
-  it("merges legacy notes and CMS articles in one deterministic order", () => {
+  it("orders CMS articles deterministically", () => {
     const lib = buildLibrary(snapshot({ articles: syntheticCatalogue(13, { sameDay: true }) }));
-    assert.equal(lib.articles.length, 16);
-    assert.equal(lib.legacy.length, 3);
+    assert.equal(lib.articles.length, 13);
     assert.equal(lib.search, true);
     const again = buildLibrary(snapshot({ articles: [...syntheticCatalogue(13, { sameDay: true })].reverse() }));
     assert.deepEqual(again.articles.map((a) => a.id), lib.articles.map((a) => a.id));

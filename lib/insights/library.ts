@@ -52,19 +52,15 @@ export const inCategory = (articles: PublicArticle[], key: CategoryKey) =>
   articles.filter((article) => article.category === key);
 
 /**
- * Up to three handpicked related pieces, published only, never itself.
- * A legacy note keeps its old behaviour: its chosen notes, then the
- * latest others. A CMS article shows only what an editor chose; with no
- * choice the block is suppressed.
+ * Up to three handpicked related pieces, published only, never itself:
+ * only what an editor chose; with no choice the block is suppressed.
  */
 export function relatedArticles(article: PublicArticle, all: PublicArticle[]): PublicArticle[] {
   const byId = new Map(all.map((entry) => [entry.id, entry]));
   const chosen = article.related
     .map((id) => byId.get(id))
     .filter((entry): entry is PublicArticle => Boolean(entry) && entry!.id !== article.id);
-  if (article.source === "cms") return chosen.slice(0, insightsConfig.relatedMax);
-  const rest = sortArticles(all).filter((entry) => entry.id !== article.id && !chosen.includes(entry));
-  return [...chosen, ...rest].slice(0, insightsConfig.relatedMax);
+  return chosen.slice(0, insightsConfig.relatedMax);
 }
 
 export function searchEnabled(count: number) {

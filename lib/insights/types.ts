@@ -224,8 +224,8 @@ export type PublicDestination = {
 
 export type PublicArticle = {
   id: string;
-  /** "legacy" for the file-backed Notes, normalised read-only. */
-  source: "cms" | "legacy";
+  /** Where the article came from: always the CMS. */
+  source: "cms";
   path: string;
   title: string;
   /** Full <title>, brand included. */

@@ -43,8 +43,7 @@ export function Header() {
   const currentState = useCallback(
     (link: NavLink): "page" | "true" | undefined => {
       if (!link.section) {
-        const paths = [link.href, ...(link.alsoCurrent ?? [])];
-        return paths.some((href) => pathname.startsWith(href)) ? "page" : undefined;
+        return pathname.startsWith(link.href) ? "page" : undefined;
       }
       const pages =
         link.section === "who-for"

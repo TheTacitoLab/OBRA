@@ -25,7 +25,6 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { BACKUP_TYPES, exportLibrary, toNdjson } from "@/lib/insights/backup";
-import { legacyArticles } from "@/lib/insights/legacy";
 import { storeFromEnv } from "@/lib/insights/sanity/httpStore";
 import { loadWorkingSet } from "@/lib/insights/sanity/operations";
 import type { Doc } from "@/lib/insights/sanity/store";
@@ -50,7 +49,7 @@ async function main() {
   for (const type of BACKUP_TYPES) documents.push(...(await store.ofType(type, { perspective: "raw" })));
   documents.sort((a, b) => a._id.localeCompare(b._id));
 
-  const ws = await loadWorkingSet({ store, legacy: legacyArticles() });
+  const ws = await loadWorkingSet({ store });
   const { files, manifest, assets } = exportLibrary(ws, cdn);
   const sums: { path: string; sha256: string; bytes: number }[] = [];
   const write = (relative: string, data: string | Uint8Array) => {

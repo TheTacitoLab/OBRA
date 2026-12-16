@@ -10,8 +10,9 @@ import { contactHref } from "@/lib/siteConfig";
 /**
  * What a withdrawn article's address shows. The CDN serves this page with
  * status 410 at each withdrawn path (scripts/insights-postbuild.ts writes
- * the rules), so search engines drop the page instead of being sent to the
- * homepage. Never linked, noindex, not in the sitemap.
+ * the rules) and at the three retired /notes/ articles (netlify.toml), so
+ * search engines drop the page instead of being sent to the homepage.
+ * Never linked, noindex, not in the sitemap.
  */
 export const metadata: Metadata = pageMetadata({
   title: "Article withdrawn",

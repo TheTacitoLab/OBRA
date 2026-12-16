@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useClient, useCurrentUser } from "sanity";
-import { legacyArticles } from "@/lib/insights/legacy";
 import type { Env } from "@/lib/insights/sanity/operations";
 import type { Actor, Role } from "@/lib/insights/sanity/store";
 import { clientStore } from "./clientStore";
@@ -14,8 +13,6 @@ export function roleOf(roles: { name: string }[] | undefined): Role {
   return ROLE_ORDER.find((role) => names.has(role)) ?? "viewer";
 }
 
-const LEGACY = legacyArticles();
-
 /** Everything an operation needs, bound to this person's session. */
 export function useInsightsEnv(): Env | null {
   const client = useClient({ apiVersion: API_VERSION });
@@ -28,7 +25,6 @@ export function useInsightsEnv(): Env | null {
       store: clientStore(client),
       actor,
       cdn: { projectId, dataset },
-      legacy: LEGACY,
     };
   }, [client, user, projectId, dataset]);
 }

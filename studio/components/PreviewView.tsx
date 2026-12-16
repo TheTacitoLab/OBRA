@@ -57,8 +57,6 @@ export const PreviewView: UserViewComponent = (props) => {
     try {
       const article = projectArticle({ ...record, slug: record.slug || "draft", publishedAt: record.publishedAt ?? new Date().toISOString() }, context);
       const related: PublicArticle[] = record.related.flatMap((id) => {
-        const legacy = ws.legacy.find((entry) => entry.id === id);
-        if (legacy) return [legacy];
         const published = ws.articles.get(id)?.published;
         if (!published) return [];
         try {

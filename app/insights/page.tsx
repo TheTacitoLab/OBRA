@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata(insightsIndex);
 
-/** The library, page 1: every article, legacy Notes included, newest first. */
+/** The library, page 1: every published article, newest first. */
 export default function InsightsPage() {
   const lib = library();
   const view = listingView(1)!;

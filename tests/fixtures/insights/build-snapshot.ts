@@ -6,20 +6,20 @@
  *
  *   tsx tests/fixtures/insights/build-snapshot.ts <out.json> [--sample] [--synthetic N] [--same-day] [--long-titles]
  *
- * --sample      the article package v1 example from the specification,
- *               imported, completed with test values and projected exactly
- *               as a published article would be (with an earlier slug that
- *               redirects, and a withdrawn article that answers 410)
+ * --sample      the synthetic article package (tests/fixtures/insights/
+ *               package.ts), imported, completed with test values and
+ *               projected exactly as a published article would be (with an
+ *               earlier slug that redirects, and a withdrawn article that
+ *               answers 410). It relates to the first two synthetic
+ *               articles when there are any.
  * --synthetic N N synthetic articles (library sizes 0, 1, 13, 300…)
  *
- * Build the site against it with INSIGHTS_SNAPSHOT=<out.json>; add
- * INSIGHTS_LEGACY=off to leave the three legacy notes out (exact library
- * sizes). The sample's picture is generated into public/__fixtures__/.
+ * Build the site against it with INSIGHTS_SNAPSHOT=<out.json>. The
+ * sample's test picture is generated into public/__fixtures__/.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { legacyArticles } from "@/lib/insights/legacy";
 import { projectArticle, type ImageBuilder } from "@/lib/insights/project";
 import { buildRedirects } from "@/lib/insights/redirects";
 import type { InsightsSnapshot, PublicArticle } from "@/lib/insights/types";
@@ -56,16 +56,15 @@ if (flag("--sample")) {
       "d.rectangle([200, 300, 1000, 1000], fill=(9, 39, 66))",
       "d.ellipse([900, 200, 1400, 700], fill=(204, 255, 0))",
       "d.rectangle([1050, 750, 1450, 1050], fill=(200, 184, 222))",
-      `im.save(${JSON.stringify(path.join(imageDir, "packing.jpg"))}, quality=82)`,
+      `im.save(${JSON.stringify(path.join(imageDir, "synthetic-hero.jpg"))}, quality=82)`,
     ].join("\n"),
   ]);
   const record = completeSample("11111111-1111-4111-8111-111111111111");
-  const legacy = legacyArticles();
-  // Relate it to two legacy notes, as an editor would, by immutable ID.
-  record.related = [legacy[1].id, legacy[0].id];
+  // Relate it to two other articles, as an editor would, by immutable ID.
+  record.related = synthetic.slice(0, 2).reverse().map((article) => article.id);
   record.media = record.media.map((entry) => ({
     ...entry,
-    asset: entry.asset ? { ...entry.asset, url: "/__fixtures__/packing.jpg", width: 1600, height: 1200 } : entry.asset,
+    asset: entry.asset ? { ...entry.asset, url: "/__fixtures__/synthetic-hero.jpg", width: 1600, height: 1200 } : entry.asset,
   }));
   const image: ImageBuilder = (asset, { alt, caption }) => ({
     src: asset.url,
@@ -76,7 +75,7 @@ if (flag("--sample")) {
     caption,
     card: { src: asset.url, srcSet: `${asset.url} ${asset.width}w`, width: asset.width, height: asset.height },
   });
-  const byId = new Map<string, string>([...legacy, ...synthetic].map((article) => [article.id, article.path]));
+  const byId = new Map<string, string>(synthetic.map((article) => [article.id, article.path]));
   byId.set(record.id, `/insights/${record.slug}/`);
   const projected = projectArticle(
     { ...record, publishedAt: "2026-12-14T09:30:00.000Z" },
@@ -92,7 +91,7 @@ if (flag("--sample")) {
   const built = buildRedirects({
     routes: [
       { path: `/insights/${record.slug}/`, articleId: record.id, kind: "current" },
-      { path: "/insights/event-merchandise-deadlines/", articleId: record.id, kind: "previous" },
+      { path: "/insights/synthetic-package-renamed/", articleId: record.id, kind: "previous" },
       { path: "/insights/withdrawn-test-article/", articleId: "22222222-2222-4222-8222-222222222222", kind: "withdrawn" },
     ],
     currentPath: (id) => byId.get(id) ?? null,

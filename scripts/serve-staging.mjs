@@ -165,7 +165,9 @@ const server = createServer((req, res) => {
   const rule = matchRule(redirects, pathname);
   if (rule && (rule.force || !file)) {
     if (rule.status === 404 || rule.status === 410) {
-      const page = join(root, "404.html");
+      // As Netlify: the rule's target page, with the rule's status.
+      const target = fileFor(new URL(rule.to, url).pathname);
+      const page = target ?? join(root, "404.html");
       return send(rule.status, existsSync(page) ? readFileSync(page) : "Gone", TYPES[".html"]);
     }
     const target = new URL(rule.to, url);

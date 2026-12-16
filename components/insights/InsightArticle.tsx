@@ -10,7 +10,7 @@ import { ArticleBody, Figure } from "./ArticleBody";
 import { Breadcrumbs } from "./Breadcrumbs";
 
 /**
- * One article, CMS or legacy, on the Notes article layout: the trail, the
+ * One article, on the original Notes article layout: the trail, the
  * title across the full width, then the meta in the left column and the
  * standfirst and body in the right two thirds, so it reads off-centre
  * rather than as a centred column. Reading order on phones is trail,

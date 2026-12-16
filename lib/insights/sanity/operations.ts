@@ -54,8 +54,6 @@ export type Env = {
   store: ContentStore;
   actor: Actor;
   cdn: CdnTarget;
-  /** The file-backed legacy notes, as the site normalises them. */
-  legacy: PublicArticle[];
   now?: () => Date;
   uuid?: () => string;
   key?: () => string;
@@ -89,7 +87,6 @@ export type WorkingSet = {
   persons: Map<string, Person>;
   categories: CategoryRecord[];
   downloads: DownloadDoc[];
-  legacy: PublicArticle[];
 };
 
 export const PUBLISHER_ROLES = new Set(["editor", "administrator"]);
@@ -132,7 +129,7 @@ function contentOf(doc: Doc): Record<string, unknown> {
    Reading
    ------------------------------------------------------------------------ */
 
-export async function loadWorkingSet(env: Pick<Env, "store" | "legacy">): Promise<WorkingSet> {
+export async function loadWorkingSet(env: Pick<Env, "store">): Promise<WorkingSet> {
   const { store } = env;
   const [insights, routes, approvals, receipts, persons, categories, downloads] = await Promise.all([
     store.ofType<InsightDoc & Doc>("insight"),
@@ -186,25 +183,21 @@ export async function loadWorkingSet(env: Pick<Env, "store" | "legacy">): Promis
     ),
     categories: categories.filter((doc) => !isDraft(doc._id) && !isVersion(doc._id)).map(docToCategory),
     downloads: downloads.filter((doc) => !isDraft(doc._id) && !isVersion(doc._id)),
-    legacy: env.legacy,
   };
 }
 
 const slugOf = (doc: InsightDoc | null | undefined) => doc?.slug?.current ?? "";
 
-/** The live path of a published article (CMS or legacy), by id. */
+/** The live path of a published article, by id. */
 export function publishedPath(ws: WorkingSet, id: string): string | null {
   const published = ws.articles.get(id)?.published;
-  if (published && slugOf(published)) return insightPath(slugOf(published));
-  return ws.legacy.find((article) => article.id === id)?.path ?? null;
+  return published && slugOf(published) ? insightPath(slugOf(published)) : null;
 }
 
-export type Holder = { articleId: string; kind: "live" | "legacy" | "draft" | "redirect" | "withdrawn" };
+export type Holder = { articleId: string; kind: "live" | "draft" | "redirect" | "withdrawn" };
 
 /** Who holds an address: the importer's and the release checks' view. */
 export function routeHolder(ws: WorkingSet, path: string): Holder | null {
-  const legacy = ws.legacy.find((article) => article.path === path);
-  if (legacy) return { articleId: legacy.id, kind: "legacy" };
   const claim = ws.routes.find((route) => route.path === path);
   if (claim) {
     return {
@@ -234,8 +227,7 @@ function publishedAtPath(ws: WorkingSet, path: string): { id: string } | null {
   for (const state of ws.articles.values()) {
     if (state.published && insightPath(slugOf(state.published)) === path) return { id: state.id };
   }
-  const legacy = ws.legacy.find((article) => article.path === path);
-  return legacy ? { id: legacy.id } : null;
+  return null;
 }
 
 export function importContext(ws: WorkingSet, env: Pick<Env, "cdn">, targetArticleId?: string | null): ImportContext {
@@ -259,7 +251,6 @@ export function releaseContext(ws: WorkingSet, env: Pick<Env, "cdn">, articleId:
     if (!state.published || state.id === articleId) continue;
     otherMetadata.push({ id: state.id, seoTitle: state.published.seoTitle ?? "", description: state.published.description ?? "" });
   }
-  for (const article of ws.legacy) otherMetadata.push({ id: article.id, seoTitle: article.seoTitle, description: article.description });
   return {
     persons: ws.persons,
     approval: approvalDoc ? docToApproval(approvalDoc) : null,
@@ -978,7 +969,6 @@ export type SnapshotResult = { snapshot: InsightsSnapshot | null; errors: string
 export async function buildSnapshot(input: {
   store: ContentStore;
   cdn: CdnTarget;
-  legacy: PublicArticle[];
   brand: string;
   reservedSources?: Set<string>;
   image?: ImageBuilder;
@@ -1008,7 +998,6 @@ export async function buildSnapshot(input: {
     persons: new Map(persons.map(docToPerson).map((person) => [person.id, person])),
     categories: categories.map(docToCategory),
     downloads,
-    legacy: input.legacy,
   };
 
   const errors: string[] = [];
@@ -1046,7 +1035,7 @@ export async function buildSnapshot(input: {
     );
   }
 
-  const livePaths = new Set<string>([INSIGHTS_BASE, ...articles.map((entry) => entry.path), ...input.legacy.map((entry) => entry.path)]);
+  const livePaths = new Set<string>([INSIGHTS_BASE, ...articles.map((entry) => entry.path)]);
   const redirects = buildRedirects({
     routes: ws.routes.map((route) => ({ path: route.path, articleId: route.articleId, kind: route.kind })),
     currentPath: (id) => (ws.articles.has(id) ? publishedPath(ws, id) : null),

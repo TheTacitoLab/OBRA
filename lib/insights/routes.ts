@@ -42,7 +42,7 @@ export const categoryPageParams = () =>
   );
 
 export const articleParams = () =>
-  orPlaceholder(library().cmsArticles.map((article) => ({ slug: article.path.slice(INSIGHTS_BASE.length, -1) })), "slug");
+  orPlaceholder(library().articles.map((article) => ({ slug: article.path.slice(INSIGHTS_BASE.length, -1) })), "slug");
 
 /** A page number from the URL: digits only, no leading zero, 2 or more. */
 export function pageNumber(raw: string): number | null {

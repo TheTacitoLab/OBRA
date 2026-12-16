@@ -27,7 +27,7 @@ type PageMetadata = {
   ogDescription?: string;
   /** A page-specific share image (a real photograph); the wordmark card otherwise. */
   image?: OgImage;
-  /** Present for notes: typed as an article with its dates and author. */
+  /** Present for Insights articles: typed as an article with its dates and author. */
   article?: { publishedTime: string; modifiedTime?: string; authors?: string[] };
   /**
    * noindex, follow. For conversion-only pages (paid or outbound campaign

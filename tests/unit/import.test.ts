@@ -10,7 +10,7 @@ const codes = (text: string, context = emptyContext()) => importArticle(text, co
 const errors = (text: string, context = emptyContext()) =>
   importArticle(text, context).issues.filter((entry) => entry.severity === "error").map((entry) => entry.code);
 
-describe("04 import: the embedded sample", () => {
+describe("04 import: the synthetic package", () => {
   const result = importArticle(sample(), emptyContext());
 
   it("produces exactly one well-formed private draft", () => {
@@ -18,14 +18,14 @@ describe("04 import: the embedded sample", () => {
     assert.ok(result.record);
     assert.equal(result.record.publishedAt, null, "no publication date is imported");
     assert.equal(result.record.revisedAt, null);
-    assert.equal(result.record.slug, "event-merchandise-goods-in-date");
+    assert.equal(result.record.slug, "synthetic-test-package");
   });
 
   it("has three H2s in order", () => {
     assert.deepEqual(result.preview.h2, [
-      "Work back from the first handover",
-      "If the boxes go straight to a stand",
-      "A line you can copy into your brief",
+      "First synthetic section",
+      "Second synthetic section",
+      "Third synthetic section",
     ]);
   });
 
@@ -33,8 +33,8 @@ describe("04 import: the embedded sample", () => {
     assert.deepEqual(result.preview.tables, [{ columns: 3, rows: 4 }]);
     const table = result.record!.body.find((block) => block.type === "table");
     assert.ok(table && table.type === "table");
-    assert.deepEqual(table.header, ["What to confirm", "Example for a Friday conference", "Who can confirm it"]);
-    assert.deepEqual(table.rows[2], ["Last acceptable arrival of the contents", "Monday afternoon", "Warehouse receiver"]);
+    assert.deepEqual(table.header, ["Synthetic column one", "Synthetic column two", "Synthetic column three"]);
+    assert.deepEqual(table.rows[2], ["Row three, first cell", "Row three, second cell", "Row three, third cell"]);
   });
 
   it("keeps the quotation", () => {
@@ -42,16 +42,16 @@ describe("04 import: the embedded sample", () => {
     const quote = result.record!.body.find((block) => block.type === "quote");
     assert.ok(quote && quote.type === "quote");
     const text = quote.paragraphs[0].map((span) => (span.type === "text" ? span.text : "")).join("");
-    assert.match(text, /^We need approximately ___ units delivered to ___ by ___\./);
+    assert.match(text, /^Synthetic quotation with blanks: ___ units to ___ by ___\./);
   });
 
-  it("keeps the venue link and the reference", () => {
-    assert.deepEqual(result.preview.links, [{ href: "https://www.excel.london/exhibitor-manual-content-hub/courier-delivery", status: "external" }]);
+  it("keeps the outside link and the reference", () => {
+    assert.deepEqual(result.preview.links, [{ href: "https://example.com/synthetic-reference", status: "external" }]);
     assert.equal(result.record!.references.length, 1);
   });
 
   it("leaves the hero pending, profiles unresolved and checks open", () => {
-    assert.deepEqual(result.preview.missingImages, ["packing"]);
+    assert.deepEqual(result.preview.missingImages, ["hero-image"]);
     assert.equal(result.record!.media[0].role, "hero");
     assert.equal(result.record!.media[0].asset, null);
     assert.equal(result.record!.author, null);
@@ -65,26 +65,26 @@ describe("04 import: the embedded sample", () => {
   });
 
   it("places the CTA anchor on an existing H2", () => {
-    assert.equal(result.record!.cta.after, "Work back from the first handover");
+    assert.equal(result.record!.cta.after, "First synthetic section");
     assert.equal(result.record!.cta.action, "feasibility");
   });
 
   it("keeps editorial data apart from the content fields", () => {
     const { editorial, ...content } = result.record!;
-    assert.equal(editorial.opportunity, "M003");
-    assert.ok(!JSON.stringify(content).includes("M003"));
-    assert.ok(!JSON.stringify(content).includes("Replace or confirm the example"));
+    assert.equal(editorial.opportunity, "SYN-001");
+    assert.ok(!JSON.stringify(content).includes("SYN-001"));
+    assert.ok(!JSON.stringify(content).includes("Synthetic private check one"));
   });
 
   it("resolves profiles and related articles when they exist", () => {
-    const text = withLine(withLine(sample(), "author", 'author: "rob-hall"'), "related", 'related: ["/notes/costing-a-collection/"]');
+    const text = withLine(withLine(sample(), "author", 'author: "jane-doe"'), "related", 'related: ["/insights/synthetic-related-article/"]');
     const resolved = importArticle(text, emptyContext({
-      personExists: (id) => id === "rob-hall",
-      publishedArticleAt: (path) => (path === "/notes/costing-a-collection/" ? { id: "legacy-id" } : null),
+      personExists: (id) => id === "jane-doe",
+      publishedArticleAt: (path) => (path === "/insights/synthetic-related-article/" ? { id: "related-id" } : null),
     }));
     assert.equal(resolved.ok, true);
-    assert.equal(resolved.record!.author, "rob-hall");
-    assert.deepEqual(resolved.record!.related, ["legacy-id"]);
+    assert.equal(resolved.record!.author, "jane-doe");
+    assert.deepEqual(resolved.record!.related, ["related-id"]);
   });
 });
 
@@ -94,7 +94,7 @@ describe("05 rejection", () => {
   });
 
   it("rejects a duplicate key", () => {
-    const text = sample().replace('slug: "event-merchandise-goods-in-date"', 'slug: "event-merchandise-goods-in-date"\nslug: "another"');
+    const text = sample().replace('slug: "synthetic-test-package"', 'slug: "synthetic-test-package"\nslug: "another"');
     const result = importArticle(text, emptyContext());
     assert.equal(result.ok, false);
     const dup = result.issues.find((entry) => entry.code === "yaml.duplicate-key");
@@ -126,20 +126,20 @@ describe("05 rejection", () => {
   });
 
   it("rejects unsafe media", () => {
-    assert.ok(errors(sample().replace('key: "packing"', 'key: "../packing"')).includes("media.key"));
+    assert.ok(errors(sample().replace('key: "hero-image"', 'key: "../hero-image"')).includes("media.key"));
     assert.ok(errors(sample().replace('role: "hero"', 'role: "banner"')).includes("media.role"));
     // A hero token in the body.
-    assert.ok(errors(sample().replace("## Work back", "[[media:packing]]\n\n## Work back")).includes("body.media-hero"));
+    assert.ok(errors(sample().replace("## First synthetic", "[[media:hero-image]]\n\n## First synthetic")).includes("body.media-hero"));
     // An unknown token.
-    assert.ok(errors(sample().replace("## Work back", "[[media:nope]]\n\n## Work back")).includes("body.media-unknown"));
+    assert.ok(errors(sample().replace("## First synthetic", "[[media:nope]]\n\n## First synthetic")).includes("body.media-unknown"));
     // A token inside a sentence.
-    assert.ok(errors(sample().replace("Then check where", "[[media:packing]] Then check where")).includes("body.media-inline"));
+    assert.ok(errors(sample().replace("Then the synthetic paragraph continues", "[[media:hero-image]] Then the synthetic paragraph continues")).includes("body.media-inline"));
     // An inline image.
-    assert.ok(errors(sample().replace("## Work back", "![x](https://example.com/x.jpg)\n\n## Work back")).includes("body.image"));
+    assert.ok(errors(sample().replace("## First synthetic", "![x](https://example.com/x.jpg)\n\n## First synthetic")).includes("body.image"));
   });
 
   it("keeps an escaped media token as text", () => {
-    const result = importArticle(sample().replace("## Work back", "\\[\\[media:nope\\]\\]\n\n## Work back"), emptyContext());
+    const result = importArticle(sample().replace("## First synthetic", "\\[\\[media:nope\\]\\]\n\n## First synthetic"), emptyContext());
     assert.deepEqual(result.issues.filter((entry) => entry.code.startsWith("body.media")), []);
     const paragraph = result.record!.body.find((block) => block.type === "paragraph" && block.children.some((span) => span.type === "text" && span.text === "[[media:nope]]"));
     assert.ok(paragraph, "escaped token should arrive as a text paragraph");
@@ -165,7 +165,7 @@ describe("05 rejection", () => {
       ["[ref]: https://example.com", "body.definition"],
     ];
     for (const [snippet, code] of cases) {
-      const text = sample().replace("## Work back", `${snippet}\n\n## Work back`);
+      const text = sample().replace("## First synthetic", `${snippet}\n\n## First synthetic`);
       assert.ok(errors(text).includes(code), `${snippet} → ${code}; got ${errors(text).join(",")}`);
     }
   });
@@ -179,8 +179,8 @@ describe("05 rejection", () => {
   });
 
   it("rejects a duplicate slug across live, draft and redirected routes", () => {
-    for (const kind of ["live", "draft", "redirect", "withdrawn", "legacy"] as const) {
-      const context = emptyContext({ routeHolder: (path) => (path === "/insights/event-merchandise-goods-in-date/" ? { articleId: "other", kind } : null) });
+    for (const kind of ["live", "draft", "redirect", "withdrawn"] as const) {
+      const context = emptyContext({ routeHolder: (path) => (path === "/insights/synthetic-test-package/" ? { articleId: "other", kind } : null) });
       assert.ok(errors(sample(), context).includes("slug.collision"), kind);
     }
     // The explicitly chosen replacement target may keep its own slug.
@@ -231,7 +231,7 @@ describe("05 rejection", () => {
   });
 
   it("rejects a CTA anchor that is not exactly one H2, and an unknown action", () => {
-    assert.ok(errors(sample().replace('after: "Work back from the first handover"', 'after: "Work back"')).includes("cta.after"));
+    assert.ok(errors(sample().replace('after: "First synthetic section"', 'after: "Work back"')).includes("cta.after"));
     assert.ok(errors(sample().replace('action: "feasibility"', 'action: "nda"')).includes("cta.action"));
   });
 
@@ -249,14 +249,14 @@ describe("05 rejection", () => {
   });
 
   it("never echoes editorial text into error messages", () => {
-    const broken = sample().replace('query: "event merchandise lead times UK"', 'query: 42');
+    const broken = sample().replace('query: "synthetic private search query"', 'query: 42');
     const result = importArticle(broken, emptyContext());
     assert.equal(result.ok, false);
     assert.ok(!result.issues.some((entry) => entry.message.includes("Venue guidance illustrates")));
   });
 
   it("warns about link text that does not describe the destination", () => {
-    const text = sample().replace("Then check where", "[here](/events/) Then check where");
+    const text = sample().replace("Then the synthetic paragraph continues", "[here](/events/) Then the synthetic paragraph continues");
     assert.ok(codes(text).includes("body.link-text"));
   });
 });

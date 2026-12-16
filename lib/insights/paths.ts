@@ -33,7 +33,7 @@ export const slugMessages: Record<SlugProblem, string> = {
   empty: "Add a URL slug.",
   "too-long": `Keep the slug to ${SLUG_MAX} characters or fewer.`,
   syntax:
-    "Use lower-case letters, numbers and single hyphens only (e.g. event-merchandise-goods-in-date).",
+    "Use lower-case letters, numbers and single hyphens only (e.g. synthetic-test-package).",
   reserved:
     "That word is reserved for the library's own pages. Choose another slug.",
 };

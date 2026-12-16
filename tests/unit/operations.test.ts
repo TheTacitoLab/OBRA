@@ -26,7 +26,7 @@ import { ConflictError, PermissionError } from "@/lib/insights/sanity/store";
 import { SIGNOFF_KEYS } from "@/lib/insights/taxonomy";
 import { actors } from "../emulator/contentLake";
 import { sample, withLine } from "./helpers";
-import { approveAll, cdn, closeAll, errorCodes, fillIn, get, legacy, otherFile, publishNow, readyToPublish, setup } from "./workflow";
+import { approveAll, cdn, closeAll, errorCodes, fillIn, get, otherFile, publishNow, readyToPublish, setup } from "./workflow";
 
 describe("import", () => {
   it("creates exactly one private draft and offers it again on an exact repeat", async () => {
@@ -39,7 +39,7 @@ describe("import", () => {
     const insights = lake.all().filter((doc) => doc._type === "insight");
     assert.equal(insights.length, 1);
     assert.ok(insights[0]._id.startsWith("drafts."), "the only import result is a draft");
-    assert.ok(lake.all().some((doc) => doc._id === reservationId("event-merchandise-goods-in-date")));
+    assert.ok(lake.all().some((doc) => doc._id === reservationId("synthetic-test-package")));
   });
 
   it("never creates two drafts from concurrent imports of the same file", async () => {
@@ -90,10 +90,10 @@ describe("import", () => {
     await replaceDraft(writer, { text, targetArticleId: articleId, expectedRev: again.expectedRev!, confirmed: true });
     const draft = await get(writer, draftId(articleId));
     assert.equal(draft.excerpt, "A new excerpt from the revised file.");
-    assert.equal(draft.title, "When does your event merchandise actually need to arrive?");
+    assert.equal(draft.title, "Synthetic test package: when do the goods need to arrive?");
     assert.equal(draft.media[0].image.asset._ref, "image-0123456789abcdef-1200x900-jpg", "bound image kept");
     assert.equal(draft.author, "test-author", "the file's null does not erase the chosen author");
-    assert.equal(draft.media[0].alt, "An open delegate bag beside its contents on a packing bench");
+    assert.equal(draft.media[0].alt, "Synthetic alt text for the hero picture");
   });
 });
 
@@ -179,9 +179,9 @@ describe("approval and publication", () => {
     const live = await get(publisher, articleId);
     assert.ok(live.publishedAt);
     assert.equal(await publisher.store.get(draftId(articleId)), null, "the draft became the live version");
-    const claim = await get(publisher, routeId("event-merchandise-goods-in-date"));
+    const claim = await get(publisher, routeId("synthetic-test-package"));
     assert.deepEqual([claim.articleId, claim.kind], [articleId, "current"]);
-    assert.equal(await publisher.store.get(reservationId("event-merchandise-goods-in-date")), null);
+    assert.equal(await publisher.store.get(reservationId("synthetic-test-package")), null);
     assert.ok(lake.all().some((doc) => doc._type === "auditEvent" && doc.action === "publish"));
 
     // A later edit keeps the first publication date and may be marked as a material revision.
@@ -202,37 +202,37 @@ describe("change of URL and removal", () => {
     const { lake, writer, publisher } = setup();
     const articleId = await readyToPublish(writer, publisher);
     await publishNow(publisher, articleId);
-    for (const slug of ["event-merchandise-deadlines", "goods-in-dates-for-events"]) {
+    for (const slug of ["synthetic-package-renamed", "synthetic-package-final"]) {
       const plan = await planUrlChange(publisher, articleId, slug);
       assert.ok(plan.ok);
       const live = await get(publisher, articleId);
       await assert.rejects(changeUrl(writer, { articleId, newSlug: slug, expectedRev: live._rev!, confirmed: true }), PermissionError);
       await changeUrl(publisher, { articleId, newSlug: slug, expectedRev: live._rev!, confirmed: true });
     }
-    const { snapshot, errors } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, legacy, brand: "madebyobra" });
+    const { snapshot, errors } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, brand: "madebyobra" });
     assert.deepEqual(errors, []);
-    assert.equal(snapshot!.articles.find((entry) => entry.id === articleId)!.path, "/insights/goods-in-dates-for-events/");
+    assert.equal(snapshot!.articles.find((entry) => entry.id === articleId)!.path, "/insights/synthetic-package-final/");
     assert.deepEqual(snapshot!.redirects, [
-      { from: "/insights/event-merchandise-deadlines/", to: "/insights/goods-in-dates-for-events/", status: 301 },
-      { from: "/insights/event-merchandise-goods-in-date/", to: "/insights/goods-in-dates-for-events/", status: 301 },
+      { from: "/insights/synthetic-package-renamed/", to: "/insights/synthetic-package-final/", status: 301 },
+      { from: "/insights/synthetic-test-package/", to: "/insights/synthetic-package-final/", status: 301 },
     ]);
     const live = await get(publisher, articleId);
-    assert.deepEqual(live.previousPaths, ["/insights/event-merchandise-goods-in-date/", "/insights/event-merchandise-deadlines/"]);
+    assert.deepEqual(live.previousPaths, ["/insights/synthetic-test-package/", "/insights/synthetic-package-renamed/"]);
 
     // Moving back to the first address re-points its own claim; no loop.
-    await changeUrl(publisher, { articleId, newSlug: "event-merchandise-goods-in-date", expectedRev: live._rev!, confirmed: true });
-    const after = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, legacy, brand: "madebyobra" });
+    await changeUrl(publisher, { articleId, newSlug: "synthetic-test-package", expectedRev: live._rev!, confirmed: true });
+    const after = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, brand: "madebyobra" });
     assert.deepEqual(after.errors, []);
-    assert.deepEqual(after.snapshot!.redirects.map((rule) => rule.to), ["/insights/event-merchandise-goods-in-date/", "/insights/event-merchandise-goods-in-date/"]);
+    assert.deepEqual(after.snapshot!.redirects.map((rule) => rule.to), ["/insights/synthetic-test-package/", "/insights/synthetic-test-package/"]);
   });
 
-  it("refuses an address another article or a legacy note holds", async () => {
+  it("refuses an address another article holds, or a reserved one", async () => {
     const { writer, publisher } = setup();
     const first = await readyToPublish(writer, publisher);
     await publishNow(publisher, first);
     const second = await readyToPublish(writer, publisher, otherFile("a-second-article"));
     await publishNow(publisher, second);
-    const taken = await planUrlChange(publisher, second, "event-merchandise-goods-in-date");
+    const taken = await planUrlChange(publisher, second, "synthetic-test-package");
     assert.equal(taken.ok, false);
     const reserved = await planUrlChange(publisher, second, "page");
     assert.equal(reserved.ok, false);
@@ -254,22 +254,22 @@ describe("change of URL and removal", () => {
     await unpublish(publisher, { articleId: target, expectedRev: live._rev!, confirmed: true });
     assert.equal(await publisher.store.get(target), null);
     assert.ok(await publisher.store.get(draftId(target)), "draft kept");
-    const claim = await get(publisher, routeId("event-merchandise-goods-in-date"));
+    const claim = await get(publisher, routeId("synthetic-test-package"));
     assert.equal(claim.kind, "withdrawn");
 
-    const { snapshot, errors, warnings } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, legacy, brand: "madebyobra" });
+    const { snapshot, errors, warnings } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, brand: "madebyobra" });
     assert.deepEqual(errors, []);
     assert.equal(warnings.length, 1, "the linking article is reported, not blocked");
-    assert.deepEqual(snapshot!.gone, ["/insights/event-merchandise-goods-in-date/"]);
+    assert.deepEqual(snapshot!.gone, ["/insights/synthetic-test-package/"]);
     assert.ok(!snapshot!.articles.some((entry) => entry.id === target));
     assert.deepEqual(snapshot!.articles.find((entry) => entry.id === linking)!.related, []);
 
     // The address stays reserved for its article: another cannot take it, the original can return.
-    const blocked = await importDraft(writer, { text: otherFile("event-merchandise-goods-in-date") });
+    const blocked = await importDraft(writer, { text: otherFile("synthetic-test-package") });
     assert.equal(blocked.status, "invalid");
     const draft = await get(publisher, draftId(target));
     await publish(publisher, { articleId: target, expectedRev: draft._rev! });
-    assert.equal((await get(publisher, routeId("event-merchandise-goods-in-date"))).kind, "current");
+    assert.equal((await get(publisher, routeId("synthetic-test-package"))).kind, "current");
   });
 
   it("duplicates as a private draft with no address, dates, approvals or closed checks", async () => {
@@ -297,11 +297,11 @@ describe("build snapshot", () => {
     await publishNow(publisher, published);
     // A second article left as a draft must not appear at all.
     await importDraft(writer, { text: otherFile("still-a-draft") });
-    const { snapshot, errors } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, legacy, brand: "madebyobra" });
+    const { snapshot, errors } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, brand: "madebyobra" });
     assert.deepEqual(errors, []);
     assert.equal(snapshot!.articles.length, 1);
     const json = JSON.stringify(snapshot);
-    for (const secret of ["Photograph an open delegate bag", "M003", "event merchandise lead times UK", "Private Reviewer", "Replace or confirm the example", "still-a-draft", "user-publisher", "Own photography"]) {
+    for (const secret of ["Synthetic private brief", "SYN-001", "synthetic private search query", "Private Reviewer", "Synthetic private check one", "still-a-draft", "user-publisher", "Own photography"]) {
       assert.ok(!json.includes(secret), `snapshot leaks: ${secret}`);
     }
     const article = snapshot!.articles[0];
@@ -317,7 +317,7 @@ describe("build snapshot", () => {
     const draft = await get(writer, draftId(articleId));
     // An Editor bypasses the Studio and writes the live document through the API.
     await publisher.store.commit([{ createOrReplace: { ...draft, _id: articleId } }]);
-    const { snapshot, errors } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, legacy, brand: "madebyobra" });
+    const { snapshot, errors } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, brand: "madebyobra" });
     assert.equal(snapshot, null);
     assert.ok(errors.some((message) => message.includes("approve")));
     assert.ok(errors.some((message) => message.includes("not claimed")));

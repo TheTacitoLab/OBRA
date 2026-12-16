@@ -12,7 +12,7 @@
  *    article slugs straight to the current URL (one hop), withdrawn
  *    articles as 410 with the recovery page, managed downloads proxied from
  *    the CMS file CDN. Checked first: no loops, no chains, no rule over a
- *    live page, nothing under /notes/ (netlify.toml owns /notes exactly).
+ *    live page, nothing under /notes/ (every /notes rule lives in netlify.toml).
  * 4. Writes out/_headers: the preview is no-store, noindex and can be
  *    framed only by the Studio; search and the withdrawn page are noindex.
  *
@@ -115,7 +115,7 @@ for (const rule of rules) {
   if (sources.has(rule.from)) problems.push(`Two rules for ${rule.from}.`);
   sources.add(rule.from);
   if (rule.from === rule.to) problems.push(`Rule loops on itself: ${rule.from}.`);
-  if (rule.from.startsWith("/notes/") || rule.from === "/notes") problems.push(`Insights may not redirect ${rule.from}; /notes is exact-match in netlify.toml.`);
+  if (rule.from.startsWith("/notes/") || rule.from === "/notes") problems.push(`Insights may not redirect ${rule.from}; every /notes rule lives in netlify.toml.`);
   if (livePage(rule.from)) problems.push(`Rule from ${rule.from} would hide a live page.`);
   if (rule.status !== 410 && !livePage(rule.to)) problems.push(`Rule ${rule.from} → ${rule.to} points at a page that does not exist.`);
 }

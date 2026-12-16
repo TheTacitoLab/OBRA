@@ -17,7 +17,7 @@ import { buildSnapshot } from "@/lib/insights/sanity/operations";
 import type { Doc } from "@/lib/insights/sanity/store";
 import { siteConfig } from "@/lib/siteConfig";
 import { actors } from "../../emulator/contentLake";
-import { cdn, legacy, otherFile, publishNow, readyToPublish, setup } from "../../unit/workflow";
+import { cdn, otherFile, publishNow, readyToPublish, setup } from "../../unit/workflow";
 import { importDraft } from "@/lib/insights/sanity/operations";
 
 const asPointers = (value: unknown): unknown => {
@@ -40,7 +40,7 @@ async function main() {
   await publishNow(publisher, live);
   await importDraft(writer, { text: otherFile("still-a-draft") });
   const docs: Doc[] = lake.all();
-  const { snapshot } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, legacy, brand: siteConfig.name });
+  const { snapshot } = await buildSnapshot({ store: lake.storeFor(actors.viewer), cdn, brand: siteConfig.name });
 
   mkdirSync(path.join(out, "export"), { recursive: true });
   mkdirSync(path.join(out, "dataset"), { recursive: true });

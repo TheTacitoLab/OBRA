@@ -17,7 +17,8 @@ if (!/^https?:\/\//.test(origin)) {
   process.exit(2);
 }
 
-const LEGACY = ["blanks-are-not-product", "costing-a-collection", "what-actually-sells-on-site"];
+/** The three original notes, retired when Insights started empty. */
+const RETIRED = ["blanks-are-not-product", "costing-a-collection", "what-actually-sells-on-site"];
 const results = [];
 const check = async (name, fn) => {
   try {
@@ -57,12 +58,13 @@ await check("/insights/ is 200 and the navigation reads Insights", async () => {
   return "200";
 });
 
-for (const slug of LEGACY) {
-  await check(`/notes/${slug}/ is 200 and self-canonical`, async () => {
-    const response = await get(`/notes/${slug}/`);
-    assert(response.status === 200, `status ${response.status}`);
-    assert(response.body.includes(`<link rel="canonical" href="https://madebyobra.com/notes/${slug}/"`), "canonical");
-    return "200, canonical kept";
+for (const slug of RETIRED) {
+  await check(`retired note /notes/${slug}/ is 410 Gone, both forms`, async () => {
+    for (const path of [`/notes/${slug}/`, `/notes/${slug}`]) {
+      const response = await get(path);
+      assert(response.status === 410, `${path}: status ${response.status} ${response.location ?? ""}`);
+    }
+    return "410";
   });
   await check(`no mirror at /insights/${slug}/`, async () => {
     const response = await get(`/insights/${slug}/`);
@@ -93,11 +95,11 @@ await check("private preview: no-store, noindex, not in the sitemap", async () =
   return response.headers.get("content-security-policy") ?? "";
 });
 
-await check("sitemap lists /insights/ and the three notes, and nothing private", async () => {
+await check("sitemap lists /insights/, not the retired notes, and nothing private", async () => {
   const response = await get("/sitemap.xml");
   assert(response.status === 200, `status ${response.status}`);
-  for (const path of ["/insights/", ...LEGACY.map((slug) => `/notes/${slug}/`)]) assert(response.body.includes(`https://madebyobra.com${path}</loc>`), `missing ${path}`);
-  for (const path of ["/notes/</loc>", "/insights/preview/", "/insights/search/", "/insights/gone/", "/contact/sent/"]) assert(!response.body.includes(path), `lists ${path}`);
+  assert(response.body.includes("https://madebyobra.com/insights/</loc>"), "missing /insights/");
+  for (const path of [...RETIRED.map((slug) => `/notes/${slug}/`), "/notes/</loc>", "/insights/preview/", "/insights/search/", "/insights/gone/", "/contact/sent/"]) assert(!response.body.includes(path), `lists ${path}`);
   return `${(response.body.match(/<loc>/g) ?? []).length} URLs`;
 });
 

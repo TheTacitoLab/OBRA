@@ -6,7 +6,7 @@ Studio reads it, and **Export Markdown** writes it, so an exported
 article can be imported again as a draft.
 
 The filled example and template is
-[`tests/fixtures/insights/event-merchandise-goods-in-date.md`](../../tests/fixtures/insights/event-merchandise-goods-in-date.md),
+[`tests/fixtures/insights/synthetic-test-package.md`](../../tests/fixtures/insights/synthetic-test-package.md),
 byte for byte the example in the specification. It is a test draft (its
 dates are hypothetical) and is never built into the public site. Copy
 it, then replace its values and body.
@@ -45,7 +45,7 @@ is always an error.
 | `segment` | string | One exact entry from that sector's list (below). |
 | `products` | list of strings | Unique, from: Retro, Sportswear, Streetwear, Headwear, Accessories, Gifting, Bags & Luggage, Bespoke. |
 | `services` | list of strings | Unique, from: Creative Direction, Product Development, Sampling & Manufacturing, Procurement & Costing, Branding & Packaging, E-commerce, Fulfilment, Event Support, Logistics, White Label Production. `products` and `services` together need at least one entry. |
-| `author` | string or `null` | A person's profile ID from the Studio's **People** (for example `rob-hall`). `null` while drafting; required, and approved for a byline, before publication. |
+| `author` | string or `null` | A person's profile ID from the Studio's **People** (for example `jane-doe`). `null` while drafting; required, and approved for a byline, before publication. |
 | `reviewer` | string or `null` | A profile ID. Shown publicly only if that profile allows reviewer credit. |
 | `destination` | string or `null` | The commercial page the article leads to: a path from the site's managed list (for example `/events/`, `/headwear/`, `/services/`). No query, fragment or redirect. Required before publication. |
 | `cta` | mapping | Exactly `label`, `action`, `after`. |

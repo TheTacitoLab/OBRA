@@ -1,7 +1,7 @@
 import { insightsConfig } from "./config";
 
 /**
- * Dates are stored in UTC and shown in Europe/London. A date-only legacy
+ * Dates are stored in UTC and shown in Europe/London. A date-only
  * value ("2026-09-10") is read as that calendar day.
  */
 export function toInstant(value: string): Date {

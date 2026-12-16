@@ -36,11 +36,11 @@ export type ImportContext = {
   /** Approved person profile exists. */
   personExists: (id: string) => boolean;
   /**
-   * Who holds a route: a live, legacy, draft, redirected or withdrawn
+   * Who holds a route: a live, draft, redirected or withdrawn
    * article. null when the path is free.
    */
-  routeHolder: (path: string) => { articleId: string; kind: "live" | "legacy" | "draft" | "redirect" | "withdrawn" } | null;
-  /** A published article (CMS or legacy) at this exact canonical path. */
+  routeHolder: (path: string) => { articleId: string; kind: "live" | "draft" | "redirect" | "withdrawn" } | null;
+  /** A published article at this exact canonical path. */
   publishedArticleAt: (path: string) => { id: string } | null;
   /** A managed download exists at this path. */
   downloadExists: (path: string) => boolean;
@@ -276,7 +276,7 @@ export function importArticle(text: string, context: ImportContext): ImportResul
       return null;
     }
     if (!PROFILE_ID_PATTERN.test(value)) {
-      err(`${key}.syntax`, key, `${label(key)} must be a profile ID (for example rob-hall), not a name.`);
+      err(`${key}.syntax`, key, `${label(key)} must be a profile ID (for example jane-doe), not a name.`);
       return null;
     }
     if (!context.personExists(value)) {

@@ -44,30 +44,30 @@
       },
       {
         "@type": "WebPage",
-        "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#webpage",
-        "url": "https://madebyobra.com/insights/event-merchandise-goods-in-date/",
-        "name": "When does your event merchandise actually need to arrive?",
-        "description": "Work back from the last delivery your venue or packing team can accept. Use the handover table to brief a supplier and spot missing dates.",
+        "@id": "https://madebyobra.com/insights/synthetic-test-package/#webpage",
+        "url": "https://madebyobra.com/insights/synthetic-test-package/",
+        "name": "Synthetic test package: when do the goods need to arrive?",
+        "description": "Synthetic description for the importer tests. It is long enough to pass the length check and is never published anywhere.",
         "inLanguage": "en-GB",
         "isPartOf": {
           "@id": "https://madebyobra.com/#website"
         },
         "breadcrumb": {
-          "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#breadcrumb"
+          "@id": "https://madebyobra.com/insights/synthetic-test-package/#breadcrumb"
         }
       },
       {
         "@type": "BlogPosting",
-        "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#article",
-        "headline": "When does your event merchandise actually need to arrive?",
-        "description": "Work back from the last delivery your venue or packing team can accept. Use the handover table to brief a supplier and spot missing dates.",
+        "@id": "https://madebyobra.com/insights/synthetic-test-package/#article",
+        "headline": "Synthetic test package: when do the goods need to arrive?",
+        "description": "Synthetic description for the importer tests. It is long enough to pass the length check and is never published anywhere.",
         "articleSection": "Planning",
         "datePublished": "2026-12-14T09:30:00.000Z",
         "dateModified": "2026-12-14T09:30:00.000Z",
-        "wordCount": 322,
+        "wordCount": 145,
         "inLanguage": "en-GB",
         "image": [
-          "https://madebyobra.com/__fixtures__/packing.jpg"
+          "https://madebyobra.com/__fixtures__/synthetic-hero.jpg"
         ],
         "author": {
           "@type": "Person",
@@ -81,7 +81,7 @@
           "@id": "https://madebyobra.com/#organization"
         },
         "mainEntityOfPage": {
-          "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#webpage"
+          "@id": "https://madebyobra.com/insights/synthetic-test-package/#webpage"
         },
         "isPartOf": {
           "@id": "https://madebyobra.com/#website"
@@ -89,7 +89,7 @@
       },
       {
         "@type": "BreadcrumbList",
-        "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#breadcrumb",
+        "@id": "https://madebyobra.com/insights/synthetic-test-package/#breadcrumb",
         "itemListElement": [
           {
             "@type": "ListItem",
@@ -112,7 +112,7 @@
           {
             "@type": "ListItem",
             "position": 4,
-            "name": "When does your event merchandise actually need to arrive?"
+            "name": "Synthetic test package: when do the goods need to arrive?"
           }
         ]
       }

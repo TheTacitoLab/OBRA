@@ -79,7 +79,7 @@ export function buildListingSchema({
 }
 
 /**
- * BlogPosting + WebPage + BreadcrumbList for one article, legacy or CMS.
+ * BlogPosting + WebPage + BreadcrumbList for one article.
  * The author is the approved person when there is one, otherwise the
  * studio; the publisher is always the shared Organization node. Only
  * public, visible facts are stated.

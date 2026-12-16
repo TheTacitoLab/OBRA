@@ -4,7 +4,6 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { legacyArticles } from "@/lib/insights/legacy";
 import { categorySummaries, paginate, relatedArticles, sortArticles } from "@/lib/insights/library";
 import { buildRedirects, planRename, type RouteRecord } from "@/lib/insights/redirects";
 import { buildSearchIndex, queryGroups, search } from "@/lib/insights/search";
@@ -41,45 +40,36 @@ describe("ordering and pagination", () => {
   });
 
   it("hides empty topics and keeps sparse topics noindex", () => {
-    const summaries = categorySummaries(legacyArticles(), []);
-    assert.deepEqual(summaries.map((s) => s.key), ["planning", "costs", "production"]);
+    const three = syntheticCatalogue(3);
+    const summaries = categorySummaries(three, []);
+    assert.deepEqual(summaries.map((s) => s.key).sort(), [...new Set(three.map((a) => a.category))].sort());
     assert.ok(summaries.every((s) => !s.indexable));
+    assert.deepEqual(categorySummaries([], []), [], "no topics while the library is empty");
     const rich = categorySummaries(syntheticCatalogue(30), [{ key: "planning", intro: "word ".repeat(30) }]);
     assert.equal(rich.find((s) => s.key === "planning")?.indexable, true);
     assert.equal(rich.find((s) => s.key === "costs")?.indexable, false);
   });
 
-  it("keeps the legacy notes' original dates and paths", () => {
-    const legacy = legacyArticles();
-    assert.deepEqual(
-      legacy.map((a) => [a.path, a.publishedAt, a.category]),
-      [
-        ["/notes/blanks-are-not-product/", "2026-09-10", "production"],
-        ["/notes/costing-a-collection/", "2026-08-22", "costs"],
-        ["/notes/what-actually-sells-on-site/", "2026-07-30", "planning"],
-      ],
-    );
-  });
-
-  it("uses handpicked related pieces only for CMS articles", () => {
+  it("uses handpicked related pieces only", () => {
     const list = syntheticCatalogue(5);
     const cms = { ...list[0], related: [list[1].id, list[0].id, "missing"] };
     assert.deepEqual(relatedArticles(cms, list).map((a) => a.id), [list[1].id]);
-    assert.deepEqual(relatedArticles({ ...list[0], related: [] }, list), []);
-    const legacy = legacyArticles();
-    assert.equal(relatedArticles(legacy[0], legacy).length, 2, "legacy keeps 'latest others'");
+    assert.deepEqual(relatedArticles({ ...list[0], related: [] }, list), [], "nothing is filled in automatically");
   });
 });
 
 describe("search", () => {
   const index = buildSearchIndex([
-    ...legacyArticles(),
-    ...syntheticCatalogue(3).map((article, i) =>
+    ...syntheticCatalogue(5).map((article, i) =>
       i === 0
         ? { ...article, title: "Minimum order quantities explained", excerpt: "What MOQ applies to.", searchText: "body" }
         : i === 1
           ? { ...article, title: "Choosing a football shirt fabric", excerpt: "Knit and weight.", searchText: "jersey talk" }
-          : { ...article, title: "Plain title", excerpt: "Nothing here", searchText: "merchandise appears only in the body" },
+          : i === 2
+            ? { ...article, title: "Plain title", excerpt: "Nothing here", searchText: "merchandise appears only in the body" }
+            : i === 3
+              ? { ...article, title: "Another plain title", excerpt: "Nothing here", searchText: "a collection, a collection and a collection again" }
+              : { ...article, title: "Costing a collection: hero, entry and margin", excerpt: "Nothing here", searchText: "body" },
     ),
   ]);
 

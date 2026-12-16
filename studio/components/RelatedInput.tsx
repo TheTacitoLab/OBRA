@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Flex, Stack, Text } from "@sanity/ui";
+import { Button, Card, Flex, Stack, Text } from "@sanity/ui";
 import { Autocomplete } from "@sanity/ui/autocomplete";
 import { set, setIfMissing, unset, useFormValue, type ArrayOfPrimitivesInputProps } from "sanity";
 import { publishedId } from "@/lib/insights/sanity/ids";
@@ -55,7 +55,6 @@ export function RelatedInput(props: ArrayOfPrimitivesInputProps) {
                   {article?.path ?? id}
                 </Text>
               </Stack>
-              {article?.source === "legacy" && <Badge>Note</Badge>}
               <Button mode="bleed" text="Up" disabled={props.readOnly || index === 0} onClick={() => move(index, -1)} />
               <Button mode="bleed" text="Down" disabled={props.readOnly || index === value.length - 1} onClick={() => move(index, 1)} />
               <Button mode="ghost" tone="critical" text="Remove" disabled={props.readOnly} onClick={() => remove(id)} />

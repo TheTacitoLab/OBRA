@@ -3,7 +3,7 @@
  * public snapshot the static build renders (.content/insights.json).
  *
  *   - Not configured (no SANITY_PROJECT_ID / SANITY_DATASET /
- *     SANITY_READ_TOKEN): the site builds with the legacy notes only,
+ *     SANITY_READ_TOKEN): the site builds with an empty Insights library,
  *     unless INSIGHTS_REQUIRE_SNAPSHOT=1, which turns that into a failure.
  *     Set it in production once the CMS is live, so a missing token can
  *     never quietly drop every article.
@@ -17,7 +17,6 @@
  */
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { legacyArticles } from "@/lib/insights/legacy";
 import { storeFromEnv } from "@/lib/insights/sanity/httpStore";
 import { buildSnapshot } from "@/lib/insights/sanity/operations";
 import { DEFAULT_SNAPSHOT } from "@/lib/insights/source";
@@ -36,7 +35,7 @@ async function main() {
     if (process.env.INSIGHTS_REQUIRE_SNAPSHOT === "1") {
       throw new Error("INSIGHTS_REQUIRE_SNAPSHOT=1 but SANITY_PROJECT_ID, SANITY_DATASET or SANITY_READ_TOKEN is not set.");
     }
-    log("CMS not configured; building with the legacy notes only.");
+    log("CMS not configured; building with an empty Insights library.");
     return;
   }
 
@@ -52,7 +51,6 @@ async function main() {
   const result = await buildSnapshot({
     store: configured.store,
     cdn,
-    legacy: legacyArticles(),
     brand: siteConfig.name,
     reservedSources: reservedSources(),
   });

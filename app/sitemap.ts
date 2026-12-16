@@ -12,8 +12,8 @@ import { privacyHref, siteConfig, contactHref } from "@/lib/siteConfig";
  * `trailingSlash: true` in next.config.ts). Leave out anything noindex
  * (campaign landing pages), redirects, the 404 and query-string variants.
  *
- * Insights: the library, every published article (legacy Notes at their
- * /notes/ URLs, CMS articles at /insights/{slug}/), and only the topic
+ * Insights: the library, every published article (at /insights/{slug}/),
+ * and only the topic
  * archives that are indexable (a written introduction and enough
  * articles). Later listing pages, search, preview and the withdrawn page
  * stay out.

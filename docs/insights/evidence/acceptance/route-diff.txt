@@ -1,14 +1,14 @@
 Baseline routes: 24
-Branch routes: 30
+Branch routes: 24
 
-Removed (now redirected):
-/notes/
+Removed:
+/notes/  301 → /insights/
+/notes/blanks-are-not-product/  410 Gone (retired note)
+/notes/costing-a-collection/  410 Gone (retired note)
+/notes/what-actually-sells-on-site/  410 Gone (retired note)
 
 Added:
 /contact/sent/
 /insights/
-/insights/category/costs/
-/insights/category/planning/
-/insights/category/production/
 /insights/gone/
 /insights/preview/

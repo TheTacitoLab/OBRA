@@ -23,14 +23,14 @@ import { draftId } from "@/lib/insights/sanity/ids";
 import { buildSnapshot, changeUrl, importDraft, loadWorkingSet } from "@/lib/insights/sanity/operations";
 import type { Doc } from "@/lib/insights/sanity/store";
 import { actors } from "../emulator/contentLake";
-import { cdn, get, legacy, otherFile, publishNow, readyToPublish, setup } from "./workflow";
+import { cdn, get, otherFile, publishNow, readyToPublish, setup } from "./workflow";
 
 async function library() {
   const { lake, writer, publisher } = setup();
   const live = await readyToPublish(writer, publisher);
   await publishNow(publisher, live);
   const current = await get(publisher, live);
-  await changeUrl(publisher, { articleId: live, newSlug: "goods-in-dates-for-events", expectedRev: current._rev!, confirmed: true });
+  await changeUrl(publisher, { articleId: live, newSlug: "synthetic-package-final", expectedRev: current._rev!, confirmed: true });
   // A draft edit of the live article, which must not leak into the rebuilt site.
   // (The Studio starts a draft as a copy of the live document.)
   const renamed = await get(publisher, live);
@@ -60,7 +60,7 @@ function asDatasetExport(docs: Doc[]): Doc[] {
 }
 
 const snapshotOf = async (store: Parameters<typeof buildSnapshot>[0]["store"]) => {
-  const result = await buildSnapshot({ store, cdn, legacy, brand: "madebyobra" });
+  const result = await buildSnapshot({ store, cdn, brand: "madebyobra" });
   assert.deepEqual(result.errors, []);
   return result.snapshot!;
 };
@@ -82,8 +82,8 @@ describe("backup and restore", () => {
     assert.ok(!JSON.stringify(rebuilt).includes("An unpublished edit"), "draft edits stay out of the site");
 
     // Drafts, approvals, address history and receipts come back too.
-    const before = await loadWorkingSet({ store: lake.storeFor(actors.admin), legacy });
-    const after = await loadWorkingSet({ store, legacy });
+    const before = await loadWorkingSet({ store: lake.storeFor(actors.admin) });
+    const after = await loadWorkingSet({ store });
     assert.deepEqual([...after.articles.keys()].sort(), [...before.articles.keys()].sort());
     assert.deepEqual(after.routes.map((route) => [route._id, route.kind]).sort(), before.routes.map((route) => [route._id, route.kind]).sort());
     assert.equal(after.approvals.size, before.approvals.size);
@@ -103,18 +103,18 @@ describe("backup and restore", () => {
 
   it("exports every article as Markdown with a private manifest and checksums", async () => {
     const { lake, live, draftOnly } = await library();
-    const ws = await loadWorkingSet({ store: lake.storeFor(actors.admin), legacy });
+    const ws = await loadWorkingSet({ store: lake.storeFor(actors.admin) });
     const { files, manifest, assets } = exportLibrary(ws, cdn, new Date("2026-12-16T02:17:00Z"));
     assert.equal(manifest.private, true);
-    assert.deepEqual(files.map((file) => file.path).sort(), ["articles/goods-in-dates-for-events.draft.md", "articles/goods-in-dates-for-events.md", "articles/still-a-draft.draft.md"]);
+    assert.deepEqual(files.map((file) => file.path).sort(), ["articles/still-a-draft.draft.md", "articles/synthetic-package-final.draft.md", "articles/synthetic-package-final.md"]);
     for (const entry of manifest.files) {
       const file = files.find((candidate) => candidate.path === entry.path)!;
       assert.equal(entry.sha256, createHash("sha256").update(file.content).digest("hex"));
     }
     const liveEntry = manifest.articles.find((article) => article.id === live)!;
     assert.equal(liveEntry.state, "changed");
-    assert.equal(liveEntry.path, "/insights/goods-in-dates-for-events/");
-    assert.deepEqual(liveEntry.previousPaths, ["/insights/event-merchandise-goods-in-date/"]);
+    assert.equal(liveEntry.path, "/insights/synthetic-package-final/");
+    assert.deepEqual(liveEntry.previousPaths, ["/insights/synthetic-test-package/"]);
     assert.deepEqual(liveEntry.routes.map((route) => route.kind).sort(), ["current", "previous"]);
     assert.ok(liveEntry.approval && liveEntry.approval.signoffs.length > 0);
     assert.deepEqual(liveEntry.media[0].rights?.holder, "madebyobra");

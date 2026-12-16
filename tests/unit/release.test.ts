@@ -19,7 +19,7 @@ describe("hashing", () => {
   it("matches SHA-256 test vectors", () => {
     assert.equal(sha256Hex(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
     assert.equal(sha256Hex("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-    assert.equal(sha256Hex("When does your event merchandise actually need to arrive? ’"), sha256Hex("When does your event merchandise actually need to arrive? ’"));
+    assert.equal(sha256Hex("Synthetic test package: when do the goods need to arrive? ’"), sha256Hex("Synthetic test package: when do the goods need to arrive? ’"));
     assert.equal(sha256Hex("a".repeat(1000)), "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3");
   });
 });
@@ -115,12 +115,12 @@ describe("public projection (allowlist)", () => {
 
   it("contains no private editorial data", () => {
     for (const secret of [
-      "M003",
-      "Check whether a production schedule fits",
-      "event merchandise lead times UK",
+      "SYN-001",
+      "Synthetic private intent",
+      "synthetic private search query",
       "Venue guidance illustrates",
-      "Replace or confirm the example",
-      "Photograph an open delegate bag",
+      "Synthetic private check one",
+      "Synthetic private brief",
       "Own photography",
       "test-author",
       "Private Reviewer",
@@ -142,14 +142,14 @@ describe("public projection (allowlist)", () => {
     const ctaIndex = article.body.findIndex((block) => block.type === "cta");
     assert.equal(article.body.filter((block) => block.type === "cta").length, 1);
     const nextHeading = article.body[ctaIndex + 1];
-    assert.ok(nextHeading?.type === "heading" && nextHeading.text === "If the boxes go straight to a stand");
+    assert.ok(nextHeading?.type === "heading" && nextHeading.text === "Second synthetic section");
     assert.equal(article.cta?.href, "/contact/?article=11111111-1111-4111-8111-111111111111&action=feasibility&product=gifting");
   });
 
   it("does not repeat the lead as a standfirst, and labels the table", () => {
     assert.equal(article.standfirst, record.excerpt);
     const table = article.body.find((block) => block.type === "table");
-    assert.ok(table?.type === "table" && table.label === "Table: Work back from the first handover");
+    assert.ok(table?.type === "table" && table.label === "Table: First synthetic section");
   });
 });
 
@@ -172,7 +172,7 @@ describe("export round trip", () => {
       ...record,
       body: [
         { type: "paragraph" as const, children: [{ type: "text" as const, text: "# Not a heading with *stars*, [brackets] and <tags> | pipes" }] },
-        { type: "paragraph" as const, children: [{ type: "text" as const, text: "[[media:packing]] stays text" }] },
+        { type: "paragraph" as const, children: [{ type: "text" as const, text: "[[media:hero-image]] stays text" }] },
         { type: "table" as const, header: ["A | B", "C"], rows: [["1 | 2", "*x*"]] },
       ],
       cta: { ...record.cta, after: null },

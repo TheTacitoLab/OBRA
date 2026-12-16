@@ -27,7 +27,7 @@ export type ImageBuilder = (asset: MediaAsset, entry: { alt: string; caption: st
 
 export type ProjectContext = {
   persons: Map<string, Person>;
-  /** Current path of a published article (CMS or legacy), by id. */
+  /** Current path of a published article, by id. */
   pathOfArticle: (id: string) => string | null;
   /** A managed download at this path. */
   downloadAt: (path: string) => { assetId: string; url: string } | null;

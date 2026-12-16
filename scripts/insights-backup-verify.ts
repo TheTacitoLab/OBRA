@@ -25,7 +25,6 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { exportLibrary, memoryStore, parseNdjson, restoreAssetPointers, restoreDocuments, snapshotFingerprint, verifyMarkdownExports } from "@/lib/insights/backup";
-import { legacyArticles } from "@/lib/insights/legacy";
 import type { CdnTarget } from "@/lib/insights/sanity/mapping";
 import { storeFromEnv } from "@/lib/insights/sanity/httpStore";
 import { buildSnapshot, loadWorkingSet } from "@/lib/insights/sanity/operations";
@@ -103,8 +102,7 @@ async function main() {
   const projectId = process.env.SANITY_PROJECT_ID || argument("--project") || "verify";
   const dataset = process.env.SANITY_DATASET || argument("--dataset") || "backup";
   const cdn: CdnTarget = { projectId, dataset };
-  const legacy = legacyArticles();
-  const rebuilt = await buildSnapshot({ store, cdn, legacy, brand: siteConfig.name });
+  const rebuilt = await buildSnapshot({ store, cdn, brand: siteConfig.name });
   if (rebuilt.warnings.length) log(`${rebuilt.warnings.length} warning(s): ${detail(rebuilt.warnings.join(" | "))}`);
   if (!rebuilt.snapshot) {
     fail(`the restored content does not pass the release checks (${rebuilt.errors.length}):\n- ${[...new Set(rebuilt.errors.map(errorLine))].join("\n- ")}`);
@@ -112,7 +110,7 @@ async function main() {
     log(`rebuilt snapshot: ${rebuilt.snapshot.articles.length} article(s), ${rebuilt.snapshot.redirects.length} redirect(s), ${rebuilt.snapshot.gone.length} withdrawn.`);
   }
 
-  const ws = await loadWorkingSet({ store, legacy });
+  const ws = await loadWorkingSet({ store });
   const library = exportLibrary(ws, cdn);
   const trips = verifyMarkdownExports(ws, cdn, library.files, library.manifest);
   for (const trip of trips) {
@@ -130,7 +128,7 @@ async function main() {
   if (process.argv.includes("--expect-live")) {
     const live = storeFromEnv();
     if (!live) throw new Error("--expect-live needs SANITY_PROJECT_ID, SANITY_DATASET and SANITY_READ_TOKEN.");
-    const result = await buildSnapshot({ store: live.store, cdn: live.cdn, legacy, brand: siteConfig.name });
+    const result = await buildSnapshot({ store: live.store, cdn: live.cdn, brand: siteConfig.name });
     if (!result.snapshot) fail("the live content does not pass the release checks, so there is nothing to compare with.");
     expected = result.snapshot;
   }

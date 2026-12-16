@@ -153,7 +153,7 @@ export const RESERVED_SLUGS = new Set([
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const SLUG_MAX = 90;
 
-/** Person profile IDs follow slug syntax (e.g. "rob-hall"). */
+/** Person profile IDs follow slug syntax (e.g. "jane-doe"). */
 export const PROFILE_ID_PATTERN = SLUG_PATTERN;
 
 /**

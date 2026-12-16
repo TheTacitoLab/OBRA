@@ -33,7 +33,7 @@ export type ReleaseContext = {
   approval: Approval | null;
   /** Holder of a route path, as in the importer. */
   routeHolder: (path: string) => { articleId: string; kind: string } | null;
-  /** A published article (CMS or legacy) with this id, and its path. */
+  /** A published article with this id, and its path. */
   publishedById: (id: string) => { path: string } | null;
   /** A published article at this path. */
   publishedAt: (path: string) => { id: string } | null;

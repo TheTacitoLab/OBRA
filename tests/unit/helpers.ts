@@ -1,12 +1,12 @@
-import { readFileSync } from "node:fs";
 import { articleHashes } from "@/lib/insights/hash";
 import { importArticle, type ImportContext } from "@/lib/insights/importer";
 import { SIGNOFF_KEYS } from "@/lib/insights/taxonomy";
 import type { Approval, ArticleRecord, Person } from "@/lib/insights/types";
 import type { ReleaseContext } from "@/lib/insights/checks";
+import { syntheticPackage } from "../fixtures/insights/package";
 
-export const SAMPLE_PATH = "tests/fixtures/insights/event-merchandise-goods-in-date.md";
-export const sample = () => readFileSync(SAMPLE_PATH, "utf8");
+/** The synthetic article package every import test starts from. */
+export const sample = syntheticPackage;
 
 export const emptyContext = (overrides: Partial<ImportContext> = {}): ImportContext => ({
   personExists: () => false,
@@ -48,9 +48,9 @@ export function completeSample(id = "11111111-1111-4111-8111-111111111111"): Art
     publishedAt: now,
     media: record.media.map((entry) => ({
       ...entry,
-      alt: "An open delegate bag beside its contents on a packing bench",
-      caption: "Contents checked in before the packing slot.",
-      asset: { assetId: "image-test-1200x900-jpg", url: "/fixtures/packing.jpg", width: 1200, height: 900, focal: { x: 0.5, y: 0.5 } },
+      alt: "Synthetic alt text for the hero picture",
+      caption: "Synthetic caption for the hero picture.",
+      asset: { assetId: "image-test-1200x900-jpg", url: "/fixtures/synthetic-hero.jpg", width: 1200, height: 900, focal: { x: 0.5, y: 0.5 } },
       rights: { holder: "madebyobra", basis: "Own photography", confirmedBy: "test-author", confirmedAt: now },
     })),
     editorial: { ...record.editorial, reviewOn: "2027-06-01" },

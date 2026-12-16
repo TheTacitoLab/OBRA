@@ -4,8 +4,9 @@
  * Each build is served by scripts/serve-staging.mjs (the Netlify stand-in):
  *
  *   BASE     4410  origin/main before this work (the baseline)
- *   STAGING  4411  this branch, CMS not configured (legacy notes only)
- *   SAMPLE   4412  + the specification's sample, published (fixture)
+ *   STAGING  4411  this branch, CMS not configured (an empty library)
+ *   SAMPLE   4412  the synthetic test package published, with two
+ *                  synthetic articles it relates to (fixture)
  *   LIB0..   4413–4416  0, 1, 13 and 300 synthetic articles (fixtures)
  *
  * Fixture builds are private test builds (tests/fixtures/insights). No
@@ -49,27 +50,24 @@ const SNAPSHOT_300 = process.env.SNAPSHOT_300 ?? "/tmp/fx/s300.json";
 const STUDIO_PORT = 3333; // the preview's allowed parent origin in a local build
 const AXE = process.env.AXE_PATH ?? "/tmp/axe/node_modules/axe-core/axe.min.js";
 
-const LEGACY = [
-  { slug: "blanks-are-not-product", category: "Production" },
-  { slug: "costing-a-collection", category: "Costs" },
-  { slug: "what-actually-sells-on-site", category: "Planning" },
-];
+/** The three original notes, retired when Insights started empty: 410. */
+const RETIRED = ["blanks-are-not-product", "costing-a-collection", "what-actually-sells-on-site"];
 const SAMPLE = {
   id: "11111111-1111-4111-8111-111111111111",
-  path: "/insights/event-merchandise-goods-in-date/",
-  earlier: "/insights/event-merchandise-deadlines/",
+  path: "/insights/synthetic-test-package/",
+  earlier: "/insights/synthetic-package-renamed/",
   withdrawn: "/insights/withdrawn-test-article/",
 };
-/** Values that exist only in the sample's private editorial data. */
+/** Values that exist only in the synthetic package's private editorial data. */
 const PRIVATE_MARKERS = [
-  "Photograph an open delegate bag",
-  "Remove names and shipping labels",
-  "M003",
-  "Check whether a production schedule fits",
-  "event merchandise lead times UK",
-  "Venue guidance illustrates a receiving constraint",
-  "Replace or confirm the example with a production reviewer",
-  "Check overlap with the agency guide",
+  "Synthetic private brief",
+  "describe the picture to take",
+  "SYN-001",
+  "Synthetic private intent",
+  "synthetic private search query",
+  "Synthetic private evidence note",
+  "Synthetic private check one",
+  "Synthetic private check four",
   "Private Reviewer",
   "Own photography",
   "importFingerprint",
@@ -260,21 +258,26 @@ function unitCheck(tests, id, title, patterns) {
    ------------------------------------------------------------------------ */
 
 async function t01(browser) {
-  await check("01.1", "Route inventory: every baseline route survives; /notes/ is the only one replaced (by a redirect)", async () => {
+  await check("01.1", "Route inventory: every baseline route survives except /notes/ (301 to /insights/) and the three retired notes (410)", async () => {
     const before = htmlRoutes(DIRS.base);
     const after = htmlRoutes(DIRS.staging);
     const removed = before.filter((route) => !after.includes(route));
     const added = after.filter((route) => !before.includes(route));
-    assert(removed.length === 1 && removed[0] === "/notes/", `removed: ${removed.join(", ")}`);
+    const expected = ["/notes/", ...RETIRED.map((slug) => `/notes/${slug}/`)].sort();
+    assert(JSON.stringify([...removed].sort()) === JSON.stringify(expected), `removed: ${removed.join(", ")}`);
     const statuses = [];
     for (const route of before) {
       const response = await get(URLS.staging + route);
       if (route === "/notes/") assert(response.status === 301 && response.location === "/insights/", `/notes/ → ${response.status} ${response.location}`);
+      else if (removed.includes(route)) assert(response.status === 410, `${route} → ${response.status}`);
       else if (response.status !== 200) statuses.push(`${route} ${response.status}`);
     }
     assert(statuses.length === 0, `not 200: ${statuses.join(", ")}`);
-    writeFileSync(join(EVIDENCE, "route-diff.txt"), `Baseline routes: ${before.length}\nBranch routes: ${after.length}\n\nRemoved (now redirected):\n${removed.join("\n")}\n\nAdded:\n${added.join("\n")}\n`);
-    return { details: `${before.length} baseline routes, all 200 on the branch except /notes/ (301 → /insights/). Added: ${added.join(", ")}`, evidence: ["route-diff.txt"] };
+    writeFileSync(
+      join(EVIDENCE, "route-diff.txt"),
+      `Baseline routes: ${before.length}\nBranch routes: ${after.length}\n\nRemoved:\n${removed.map((route) => `${route}  ${route === "/notes/" ? "301 → /insights/" : "410 Gone (retired note)"}`).join("\n")}\n\nAdded:\n${added.join("\n")}\n`,
+    );
+    return { details: `${before.length} baseline routes: all 200 on the branch except /notes/ (301 → /insights/) and the three retired notes (410). Added: ${added.join(", ")}`, evidence: ["route-diff.txt"] };
   });
 
   await check("01.2", "Captures: unchanged pages match the baseline apart from the navigation label", async () => {
@@ -347,13 +350,12 @@ async function t01(browser) {
     return { details: notes.join("; "), evidence: ["shots/01-cookie-banner-390.jpg", "shots/01-mobile-menu-390.jpg"] };
   });
 
-  await check("01.4", "Navigation reads Insights, with the active state on Insights, archives and legacy notes", async () => {
+  await check("01.4", "Navigation reads Insights, with the active state on Insights, its articles and archives", async () => {
     const { context, page } = await newPage(browser, { width: 1280 });
     const notes = [];
     for (const [origin, path] of [
       [URLS.staging, "/"],
       [URLS.staging, "/insights/"],
-      [URLS.staging, "/notes/blanks-are-not-product/"],
       [URLS.sample, SAMPLE.path],
       [URLS.lib13, "/insights/category/planning/"],
       [URLS.lib13, "/insights/page/2/"],
@@ -373,7 +375,7 @@ async function t01(browser) {
   });
 }
 
-async function t02(browser) {
+async function t02() {
   await check("02.1", "Both old index variants: /notes and /notes/ → one 301 to /insights/", async () => {
     const out = [];
     for (const path of ["/notes", "/notes/"]) {
@@ -399,59 +401,43 @@ async function t02(browser) {
     return { details: `${out.join("; ")} (local stand-in; confirm on the Netlify staging deploy)` };
   });
 
-  for (const note of LEGACY) {
-    await check(`02.3-${note.slug}`, `Retained note /notes/${note.slug}/: 200, original body, date and canonical`, async () => {
-      const [before, after] = await Promise.all([get(`${URLS.base}/notes/${note.slug}/`), get(`${URLS.staging}/notes/${note.slug}/`)]);
-      assert(after.status === 200, `status ${after.status}`);
-      const body = (html) => {
-        const start = html.indexOf('class="prose-note');
-        const open = html.lastIndexOf("<", start);
-        const end = html.indexOf("</article>", start) > 0 ? html.indexOf("</article>", start) : html.indexOf("</main>", start);
-        // The body only: the old page's "More notes." list follows it in the same article.
-        return text(html.slice(open, end)).replace(/(More Insights|More notes)\..*$/s, "").trim();
-      };
-      const canonical = (html) => /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
-      // The note's own date: the first <time> between <main> and the body
-      // (the old layout puts it before the H1 in the markup, the new after).
-      const firstDate = (html) => /<time dateTime="([^"]+)">([^<]+)<\/time>/.exec(html.slice(html.indexOf("<main"), html.indexOf('class="prose-note')))?.slice(1, 3).join(" ");
-      const title = (html) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1];
-      assert(canonical(after.body) === canonical(before.body) && canonical(after.body) === `https://madebyobra.com/notes/${note.slug}/`, `canonical ${canonical(after.body)}`);
-      assert(title(after.body) === title(before.body), `H1 changed: ${title(before.body)} → ${title(after.body)}`);
-      assert(firstDate(after.body) === firstDate(before.body), `date changed: ${firstDate(before.body)} → ${firstDate(after.body)}`);
-      const a = body(before.body);
-      const b = body(after.body);
-      assert(a === b, `body text differs (baseline ${a.length} chars, branch ${b.length} chars)`);
-      return { details: `canonical, H1 and date (${firstDate(after.body)}) identical to the baseline; body text identical (${b.length} characters)` };
+  for (const slug of RETIRED) {
+    await check(`02.3-${slug}`, `Retired note /notes/${slug}/: 410 Gone with the recovery page, both forms of the address`, async () => {
+      const out = [];
+      for (const path of [`/notes/${slug}/`, `/notes/${slug}`, `/notes/${slug}/?ref=newsletter`]) {
+        const response = await get(URLS.staging + path);
+        assert(response.status === 410, `${path}: ${response.status} ${response.location ?? ""}`);
+        assert(/href="\/insights\/"/.test(response.body) && /href="\/"/.test(response.body), `${path}: no links back into the site`);
+        assert(/<meta name="robots" content="noindex/.test(response.body), `${path}: recovery page not noindex`);
+        out.push(`${path} 410`);
+      }
+      const baseline = await get(`${URLS.base}/notes/${slug}/`);
+      return { details: `${out.join("; ")} (baseline ${baseline.status}); the recovery page links to /insights/ and the homepage and is noindex` };
     });
   }
 
-  await check("02.4", "Anchors: every heading ID of the legacy notes is unchanged and reachable", async () => {
+  await check("02.4", "Retired notes leave no trace: not in the library, the sitemap or the search index, and no /insights/ copy", async () => {
+    const listing = await get(`${URLS.staging}/insights/`);
+    const sitemap = await get(`${URLS.staging}/sitemap.xml`);
     const out = [];
-    for (const note of LEGACY) {
-      const ids = (html) => [...html.matchAll(/<h[23] id="([^"]+)"/g)].map((match) => match[1]);
-      const [before, after] = await Promise.all([get(`${URLS.base}/notes/${note.slug}/`), get(`${URLS.staging}/notes/${note.slug}/`)]);
-      const missing = ids(before.body).filter((id) => !ids(after.body).includes(id));
-      assert(missing.length === 0, `${note.slug}: missing ${missing.join(", ")}`);
-      out.push(`${note.slug}: ${ids(before.body).length} heading anchor(s) kept`);
+    for (const slug of RETIRED) {
+      assert(!listing.body.includes(`/${slug}/`), `${slug} linked from /insights/`);
+      assert(!sitemap.body.includes(`/${slug}/`), `${slug} in the sitemap`);
+      const copy = await get(`${URLS.staging}/insights/${slug}/`);
+      assert(copy.status === 404, `/insights/${slug}/ answered ${copy.status}`);
+      out.push(`${slug}: absent; /insights/${slug}/ 404`);
     }
-    const { context, page } = await newPage(browser);
-    const anchor = /<h2 id="([^"]+)"/.exec((await get(`${URLS.staging}/notes/blanks-are-not-product/`)).body)?.[1];
-    await page.goto(`${URLS.staging}/notes/blanks-are-not-product/#${anchor}`);
-    const top = await page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1, anchor);
-    await context.close();
-    assert(top >= 0 && top < 400, `#${anchor} not scrolled into view (top ${top})`);
-    out.push(`#${anchor} lands in view`);
-    return { details: out.join("; ") };
+    const index = await get(`${URLS.staging}/insights/search-index.json`);
+    assert(index.status === 404, `search index exists for an empty library (${index.status})`);
+    return { details: `${out.join("; ")}; no search index while the library is empty` };
   });
 
-  await check("02.5", "Unrelated and mistyped paths are not redirected; no /insights/ mirror of a legacy note", async () => {
+  await check("02.5", "Unrelated and mistyped paths are not redirected", async () => {
     const cases = [
       ["/notes/unknown-note/", 404],
       ["/notes/unknown-note", 404],
       ["/notesfoo/", 404],
-      ["/insights/blanks-are-not-product/", 404],
-      ["/insights/costing-a-collection/", 404],
-      ["/notes/blanks-are-not-product/?ref=newsletter", 200],
+      ["/notes/blanks-are-not-product/extra/", 404],
     ];
     const out = [];
     for (const [path, expected] of cases) {
@@ -459,26 +445,18 @@ async function t02(browser) {
       assert(response.status === expected, `${path}: ${response.status} (expected ${expected}) ${response.location ?? ""}`);
       out.push(`${path} ${response.status}`);
     }
-    const slashless = await get(`${URLS.staging}/notes/blanks-are-not-product`);
-    assert(slashless.status === 301 && slashless.location === "/notes/blanks-are-not-product/", `slashless ${slashless.status} ${slashless.location}`);
-    out.push("/notes/blanks-are-not-product → 301 to its trailing-slash URL (pretty URLs)");
     return { details: out.join("; ") };
   });
 
-  await check("02.6", "No duplicate mirrors: legacy notes listed once, under /notes/, with their mapped topics", async () => {
+  await check("02.6", "The library starts empty on the branch: a calm empty state, no topics, no search", async () => {
     const listing = await get(`${URLS.staging}/insights/`);
-    const sitemap = await get(`${URLS.staging}/sitemap.xml`);
-    const out = [];
-    for (const note of LEGACY) {
-      const links = [...listing.body.matchAll(new RegExp(`href="(/[a-z]+/${note.slug}/)"`, "g"))].map((match) => match[1]);
-      assert(links.length >= 1 && links.every((link) => link === `/notes/${note.slug}/`), `${note.slug} links: ${links.join(", ")}`);
-      const inSitemap = (sitemap.body.match(new RegExp(`/${note.slug}/`, "g")) ?? []).length;
-      assert(inSitemap === 1, `${note.slug} appears ${inSitemap} times in the sitemap`);
-      const page = await get(`${URLS.staging}/notes/${note.slug}/`);
-      assert(text(page.body).includes(note.category), `${note.slug} does not show ${note.category}`);
-      out.push(`${note.slug}: /notes/ only, ${note.category}`);
-    }
-    return { details: out.join("; ") };
+    assert(listing.status === 200, `status ${listing.status}`);
+    const cards = (listing.body.match(/<article class="insight-card"/g) ?? []).length;
+    assert(cards === 0, `${cards} cards on an empty library`);
+    assert((await get(`${URLS.staging}/insights/search/`)).status === 404, "search page exists");
+    assert((await get(`${URLS.staging}/insights/page/2/`)).status === 404, "page 2 exists");
+    assert((await get(`${URLS.staging}/insights/category/planning/`)).status === 404, "an empty topic archive exists");
+    return { details: "/insights/ 200 with no cards; search, page 2 and topic archives 404 until there are articles" };
   });
 }
 
@@ -514,7 +492,7 @@ async function t03(browser) {
     assert(/noindex/.test(response.headers.get("x-robots-tag") ?? ""), "no X-Robots-Tag noindex");
     assert(/frame-ancestors http:\/\/localhost:3333/.test(response.headers.get("content-security-policy") ?? ""), "frame-ancestors missing");
     assert(/<meta name="robots" content="noindex/.test(response.body), "no robots meta noindex");
-    for (const marker of ["event-merchandise", "delegate bag"]) assert(!response.body.includes(marker), `preview HTML contains ${marker}`);
+    for (const marker of ["synthetic-test-package", "Synthetic private brief"]) assert(!response.body.includes(marker), `preview HTML contains ${marker}`);
     const sitemap = await get(`${URLS.sample}/sitemap.xml`);
     assert(!sitemap.body.includes("/insights/preview"), "preview in the sitemap");
     const linked = allFiles(DIRS.sample).filter((file) => file.endsWith(".html") && !file.includes("/insights/preview/") && readFileSync(file, "utf8").includes('href="/insights/preview'));
@@ -522,7 +500,7 @@ async function t03(browser) {
 
     // A parent on the Studio's origin frames the preview and posts the
     // sample's projection; a parent on any other origin is refused.
-    const projection = JSON.parse(readFileSync("/tmp/fx/sample.json", "utf8")).articles[0];
+    const projection = JSON.parse(readFileSync("/tmp/fx/sample.json", "utf8")).articles.find((article) => article.path === SAMPLE.path);
     const { createServer } = await import("node:http");
     const parentHtml = (src) => `<!doctype html><title>studio</title><iframe id="f" src="${src}" style="width:1000px;height:1400px"></iframe>
 <script>addEventListener("message",(e)=>{if(e.data&&e.data.type==="mbo-insights-preview-ready"){document.getElementById("f").contentWindow.postMessage({type:"mbo-insights-preview",version:1,article:${JSON.stringify(projection)}},"*")}});</script>`;
@@ -535,27 +513,30 @@ async function t03(browser) {
         }).listen(portNumber, () => resolve(server));
         servers.push(server);
       });
-    await serve(STUDIO_PORT);
-    await serve(4419);
-    const { context, page, analytics } = await newPage(browser, { width: 1100, height: 1500, consent: ACCEPT_ANALYTICS });
-    await page.goto(`http://localhost:${STUDIO_PORT}/`);
-    const frame = page.frameLocator("#f");
-    await frame.getByRole("heading", { level: 1 }).waitFor({ timeout: 8000 });
-    const h1 = await frame.getByRole("heading", { level: 1 }).textContent();
-    assert(h1?.includes("When does your event merchandise"), `preview H1: ${h1}`);
-    const evidence = [await shot(page, "03-preview-from-studio-origin")];
-    const frameEvents = await page.frames()[1].evaluate(() => (window.dataLayer ?? []).filter((entry) => entry && entry[0] === "event").length);
-    assert(frameEvents === 0 && analytics.length === 0, `analytics on the preview: ${frameEvents} events, ${analytics.length} requests`);
-    // Another origin: the browser refuses to frame it at all (CSP frame-ancestors).
-    const blocked = [];
-    page.on("console", (message) => blocked.push(message.text()));
-    await page.goto("http://localhost:4419/");
-    await page.waitForTimeout(1500);
-    const otherH1 = await page.frames()[1]?.evaluate(() => document.querySelector("h1")?.textContent ?? null).catch(() => null);
-    assert(!otherH1 || !otherH1.includes("When does"), "a non-Studio origin could render the draft");
-    await context.close();
-    for (const server of servers) server.close();
-    return { details: "headers: no-store, X-Robots-Tag noindex, frame-ancestors (Studio only), Referrer-Policy no-referrer; robots meta noindex; not in sitemap or linked; Studio origin renders the posted draft with no analytics; another origin cannot frame it", evidence };
+    try {
+      await serve(STUDIO_PORT);
+      await serve(4419);
+      const { context, page, analytics } = await newPage(browser, { width: 1100, height: 1500, consent: ACCEPT_ANALYTICS });
+      await page.goto(`http://localhost:${STUDIO_PORT}/`);
+      const frame = page.frameLocator("#f");
+      await frame.getByRole("heading", { level: 1 }).waitFor({ timeout: 8000 });
+      const h1 = await frame.getByRole("heading", { level: 1 }).textContent();
+      assert(h1?.includes("Synthetic test package"), `preview H1: ${h1}`);
+      const evidence = [await shot(page, "03-preview-from-studio-origin")];
+      const frameEvents = await page.frames()[1].evaluate(() => (window.dataLayer ?? []).filter((entry) => entry && entry[0] === "event").length);
+      assert(frameEvents === 0 && analytics.length === 0, `analytics on the preview: ${frameEvents} events, ${analytics.length} requests`);
+      // Another origin: the browser refuses to frame it at all (CSP frame-ancestors).
+      const blocked = [];
+      page.on("console", (message) => blocked.push(message.text()));
+      await page.goto("http://localhost:4419/");
+      await page.waitForTimeout(1500);
+      const otherH1 = await page.frames()[1]?.evaluate(() => document.querySelector("h1")?.textContent ?? null).catch(() => null);
+      assert(!otherH1 || !otherH1.includes("Synthetic test package"), "a non-Studio origin could render the draft");
+      await context.close();
+      return { details: "headers: no-store, X-Robots-Tag noindex, frame-ancestors (Studio only), Referrer-Policy no-referrer; robots meta noindex; not in sitemap or linked; Studio origin renders the posted draft with no analytics; another origin cannot frame it", evidence };
+    } finally {
+      for (const server of servers) server.close();
+    }
   });
 
   await check("03.4", "Withdrawn and earlier URLs serve nothing of the old content", async () => {
@@ -570,7 +551,7 @@ async function t03(browser) {
 }
 
 async function t07(browser) {
-  await check("07.1", "Published sample: detail page, grid, dates, category, links and sitemap", async () => {
+  await check("07.1", "Published synthetic package: detail page, grid, dates, category, related links and sitemap", async () => {
     const out = [];
     const detail = await get(URLS.sample + SAMPLE.path);
     assert(detail.status === 200, `detail ${detail.status}`);
@@ -744,7 +725,7 @@ async function t09() {
   await check("09.1", "Raw response carries the article without JavaScript", async () => {
     const response = await get(URLS.sample + SAMPLE.path);
     const body = text(response.body);
-    for (const phrase of ["When does your event merchandise actually need to arrive?", "Work back from the first handover", "Last acceptable arrival of the contents", "A line you can copy into your brief"]) {
+    for (const phrase of ["Synthetic test package: when do the goods need to arrive?", "First synthetic section", "Row three, first cell", "Third synthetic section"]) {
       assert(body.includes(phrase), `missing: ${phrase}`);
     }
     assert(/<table>[\s\S]*<caption/.test(response.body) && /scope="col"/.test(response.body), "table without caption or column scope");
@@ -755,9 +736,9 @@ async function t09() {
     const html = (await get(URLS.sample + SAMPLE.path)).body;
     const meta = (name) => new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`).exec(html)?.[1];
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
-    assert(title === "Event merchandise deadlines and goods-in dates | madebyobra.", `title: ${title}`);
-    assert(meta("description")?.startsWith("Work back from the last delivery"), `description: ${meta("description")}`);
-    assert(/<link rel="canonical" href="https:\/\/madebyobra.com\/insights\/event-merchandise-goods-in-date\/"/.test(html), "canonical");
+    assert(title === "Synthetic test package for the importer | madebyobra.", `title: ${title}`);
+    assert(meta("description")?.startsWith("Synthetic description for the importer tests"), `description: ${meta("description")}`);
+    assert(/<link rel="canonical" href="https:\/\/madebyobra.com\/insights\/synthetic-test-package\/"/.test(html), "canonical");
     assert(!/<meta name="robots" content="noindex/.test(html), "article is noindex");
     for (const name of ["og:title", "og:description", "og:url", "og:image", "og:type", "twitter:card"]) assert(meta(name), `missing ${name}`);
     assert(meta("og:type") === "article", `og:type ${meta("og:type")}`);
@@ -785,11 +766,11 @@ async function t09() {
   await check("09.4", "Sitemap inclusion and exclusion", async () => {
     const sitemap = (await get(`${URLS.sample}/sitemap.xml`)).body;
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace("https://madebyobra.com", ""));
-    for (const path of ["/insights/", SAMPLE.path, ...LEGACY.map((note) => `/notes/${note.slug}/`)]) assert(locs.includes(path), `missing ${path}`);
-    for (const path of ["/notes/", "/insights/preview/", "/insights/search/", "/insights/gone/", "/contact/sent/", "/insights/page/1/", SAMPLE.earlier, SAMPLE.withdrawn, "/insights/category/planning/"]) {
+    for (const path of ["/insights/", SAMPLE.path]) assert(locs.includes(path), `missing ${path}`);
+    for (const path of ["/notes/", ...RETIRED.map((slug) => `/notes/${slug}/`), "/insights/preview/", "/insights/search/", "/insights/gone/", "/contact/sent/", "/insights/page/1/", SAMPLE.earlier, SAMPLE.withdrawn, "/insights/category/planning/"]) {
       assert(!locs.includes(path), `should not list ${path}`);
     }
-    return { details: `${locs.length} URLs; includes /insights/, the article and the three notes; excludes /notes/, preview, search, gone, contact/sent, page 1, earlier and withdrawn URLs and the noindex topic archive` };
+    return { details: `${locs.length} URLs; includes /insights/ and the articles; excludes /notes/, the retired notes, preview, search, gone, contact/sent, page 1, earlier and withdrawn URLs and the noindex topic archive` };
   });
 
   await check("09.5", "JSON-LD matches the visible facts", async () => {
@@ -846,7 +827,7 @@ async function t10(browser) {
     const note = page.getByRole("note", { name: "About this enquiry" });
     await note.waitFor();
     const noteText = (await note.innerText()).replace(/\s+/g, " ");
-    assert(noteText.includes("When does your event merchandise actually need to arrive?"), `context: ${noteText}`);
+    assert(noteText.includes("Synthetic test package: when do the goods need to arrive?"), `context: ${noteText}`);
     const product = await page.getByLabel("What are you looking to make?").inputValue();
     assert(product === "Gifting", `product field: ${product}`);
     const events = await dataLayerEvents(page);
@@ -925,7 +906,7 @@ async function t10(browser) {
     await context.close();
     assert(posts.length === 1, `${posts.length} requests (double click and repeat must send one)`);
     const post = posts[0];
-    assert(field(post, "source_article")?.includes("When does your event merchandise"), "source_article missing");
+    assert(field(post, "source_article")?.includes("Synthetic test package"), "source_article missing");
     assert(field(post, "enquiry_type"), "enquiry_type missing");
     assert(field(post, "utm_source") === "newsletter", "utm_source missing");
     for (const forbidden of ["budget", "article_id", "product_code"]) assert(!post.includes(`name="${forbidden}"`), `unexpected field ${forbidden}`);
@@ -1039,7 +1020,7 @@ async function t13(browser) {
     ["article", URLS.sample, SAMPLE.path],
     ["topic", URLS.lib13, "/insights/category/planning/"],
     ["long-titles", URLS.lib13, "/insights/"],
-    ["legacy-note", URLS.staging, "/notes/costing-a-collection/"],
+    ["retired-note", URLS.staging, "/notes/costing-a-collection/"],
     ["contact-context", URLS.sample, `/contact/?article=${SAMPLE.id}&action=feasibility&product=gifting`],
     ["gone", URLS.sample, SAMPLE.withdrawn],
   ];
@@ -1225,11 +1206,11 @@ const browser = await chromium.launch();
 const started = Date.now();
 try {
   await t01(browser);
-  await t02(browser);
+  await t02();
   await t03(browser);
 
   const tests = unitResults();
-  unitCheck(tests, "04", "Import of the embedded sample: one draft, 3 H2s, 3×4 table, quotation, venue link, pending hero, unresolved profiles, open checks, no publish", [/^produces exactly one/, /^has three H2s/, /^has a three-column table/, /^keeps the quotation/, /^keeps the venue link/, /^leaves the hero pending/, /^creates exactly one private draft/, /^writes nothing for an invalid file/]);
+  unitCheck(tests, "04", "Import of the synthetic package: one draft, 3 H2s, 3×4 table, quotation, outside link, pending hero, unresolved profiles, open checks, no publish", [/^produces exactly one/, /^has three H2s/, /^has a three-column table/, /^keeps the quotation/, /^keeps the outside link/, /^leaves the hero pending/, /^creates exactly one private draft/, /^writes nothing for an invalid file/]);
   unitCheck(tests, "05", "Rejection: broken YAML, duplicate key, unknown status, invalid path, wrong segment, unsafe media, unsupported content, duplicate slug, repeated import, conflicting edit, permission denial; no partial writes", [/^rejects broken YAML/, /^rejects a duplicate key/, /^rejects an unknown status/, /^rejects an invalid destination path/, /^rejects an invalid related path/, /^rejects the wrong segment/, /^rejects unsafe media/, /^rejects unsupported content/, /^rejects a duplicate slug/, /^offers the existing draft for an exact repeat/, /^replaces a chosen draft only at the reviewed revision/, /^lets a writer import and edit drafts but not/, /^refuses every write from a viewer/, /^never creates two drafts from concurrent imports/, /^gives the address to one of two concurrent imports/, /^writes nothing for an invalid file/]);
   record("06", "Editor: hand-made draft, edits, media crop, commercial page and related Insight, save, reload, preview, restore, duplicate, cancel", "blocked",
     "The Studio is built (sanity build succeeds; schema validates with 0 errors), and the operations behind duplicate, restore-as-draft and the preview renderer are tested (operations.test.ts; 03.3 renders a posted draft in the preview). The Studio itself could not be exercised: it needs a Sanity project and its API (sanity.io, *.api.sanity.io), which this environment cannot reach and which do not exist yet.");
@@ -1239,7 +1220,7 @@ try {
   await t09();
   await t10(browser);
   await t11(browser);
-  unitCheck(tests, "11.3", "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore", [/^redirects every earlier address straight to the latest after two renames/, /^collapses two renames into direct one-hop rules/, /^allows renaming back to an earlier slug without a loop/, /^refuses a rename onto another article/, /^refuses an address another article or a legacy note holds/, /^unpublishes to a 410/, /^answers 410 for withdrawn articles/]);
+  unitCheck(tests, "11.3", "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore", [/^redirects every earlier address straight to the latest after two renames/, /^collapses two renames into direct one-hop rules/, /^allows renaming back to an earlier slug without a loop/, /^refuses a rename onto another article/, /^refuses an address another article holds/, /^unpublishes to a 410/, /^answers 410 for withdrawn articles/]);
   record("11.4", "Cancellation, and scheduling across a timezone change", "blocked",
     "Cancel buttons are in the Studio dialogs (Change URL, Unpublish, Import), which could not be run here. Scheduling is not offered: Sanity's scheduling now goes through Releases, which this build turns off until it can be shown to run the same release checks at publish time (spec: \"optional scheduling if reliable\"). Times are shown in Europe/London and stored in UTC (Studio date fields).");
   unitCheck(tests, "12.1", "Reliability (library level): failed publish job recorded, signed notifications, backup round trips", [/^records a signed notification as a publishJob/, /^restores every document into an empty store/, /^reads the CMS's own dataset export format/, /^exports every article as Markdown/, /^rejects malformed backup lines/]);

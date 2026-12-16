@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-16T15:02:08.619Z",
-  "elapsedSeconds": 88,
+  "ranAt": "2026-12-16T16:20:44.684Z",
+  "elapsedSeconds": 85,
   "summary": {
     "pass": 52,
     "partial": 5,
@@ -9,9 +9,9 @@
   "results": [
     {
       "id": "01.1",
-      "title": "Route inventory: every baseline route survives; /notes/ is the only one replaced (by a redirect)",
+      "title": "Route inventory: every baseline route survives except /notes/ (301 to /insights/) and the three retired notes (410)",
       "status": "pass",
-      "details": "24 baseline routes, all 200 on the branch except /notes/ (301 → /insights/). Added: /contact/sent/, /insights/, /insights/category/costs/, /insights/category/planning/, /insights/category/production/, /insights/gone/, /insights/preview/",
+      "details": "24 baseline routes: all 200 on the branch except /notes/ (301 → /insights/) and the three retired notes (410). Added: /contact/sent/, /insights/, /insights/gone/, /insights/preview/",
       "evidence": [
         "route-diff.txt"
       ]
@@ -46,9 +46,9 @@
     },
     {
       "id": "01.4",
-      "title": "Navigation reads Insights, with the active state on Insights, archives and legacy notes",
+      "title": "Navigation reads Insights, with the active state on Insights, its articles and archives",
       "status": "pass",
-      "details": "/: not current; /insights/: page; /notes/blanks-are-not-product/: page; /insights/event-merchandise-goods-in-date/: page; /insights/category/planning/: page; /insights/page/2/: page",
+      "details": "/: not current; /insights/: page; /insights/synthetic-test-package/: page; /insights/category/planning/: page; /insights/page/2/: page",
       "evidence": []
     },
     {
@@ -67,51 +67,51 @@
     },
     {
       "id": "02.3-blanks-are-not-product",
-      "title": "Retained note /notes/blanks-are-not-product/: 200, original body, date and canonical",
+      "title": "Retired note /notes/blanks-are-not-product/: 410 Gone with the recovery page, both forms of the address",
       "status": "pass",
-      "details": "canonical, H1 and date (2026-09-10 10 Sept 2026) identical to the baseline; body text identical (1049 characters)",
+      "details": "/notes/blanks-are-not-product/ 410; /notes/blanks-are-not-product 410; /notes/blanks-are-not-product/?ref=newsletter 410 (baseline 200); the recovery page links to /insights/ and the homepage and is noindex",
       "evidence": []
     },
     {
       "id": "02.3-costing-a-collection",
-      "title": "Retained note /notes/costing-a-collection/: 200, original body, date and canonical",
+      "title": "Retired note /notes/costing-a-collection/: 410 Gone with the recovery page, both forms of the address",
       "status": "pass",
-      "details": "canonical, H1 and date (2026-08-22 22 Aug 2026) identical to the baseline; body text identical (934 characters)",
+      "details": "/notes/costing-a-collection/ 410; /notes/costing-a-collection 410; /notes/costing-a-collection/?ref=newsletter 410 (baseline 200); the recovery page links to /insights/ and the homepage and is noindex",
       "evidence": []
     },
     {
       "id": "02.3-what-actually-sells-on-site",
-      "title": "Retained note /notes/what-actually-sells-on-site/: 200, original body, date and canonical",
+      "title": "Retired note /notes/what-actually-sells-on-site/: 410 Gone with the recovery page, both forms of the address",
       "status": "pass",
-      "details": "canonical, H1 and date (2026-07-30 30 Jul 2026) identical to the baseline; body text identical (959 characters)",
+      "details": "/notes/what-actually-sells-on-site/ 410; /notes/what-actually-sells-on-site 410; /notes/what-actually-sells-on-site/?ref=newsletter 410 (baseline 200); the recovery page links to /insights/ and the homepage and is noindex",
       "evidence": []
     },
     {
       "id": "02.4",
-      "title": "Anchors: every heading ID of the legacy notes is unchanged and reachable",
+      "title": "Retired notes leave no trace: not in the library, the sitemap or the search index, and no /insights/ copy",
       "status": "pass",
-      "details": "blanks-are-not-product: 1 heading anchor(s) kept; costing-a-collection: 1 heading anchor(s) kept; what-actually-sells-on-site: 1 heading anchor(s) kept; #where-the-freedom-goes lands in view",
+      "details": "blanks-are-not-product: absent; /insights/blanks-are-not-product/ 404; costing-a-collection: absent; /insights/costing-a-collection/ 404; what-actually-sells-on-site: absent; /insights/what-actually-sells-on-site/ 404; no search index while the library is empty",
       "evidence": []
     },
     {
       "id": "02.5",
-      "title": "Unrelated and mistyped paths are not redirected; no /insights/ mirror of a legacy note",
+      "title": "Unrelated and mistyped paths are not redirected",
       "status": "pass",
-      "details": "/notes/unknown-note/ 404; /notes/unknown-note 404; /notesfoo/ 404; /insights/blanks-are-not-product/ 404; /insights/costing-a-collection/ 404; /notes/blanks-are-not-product/?ref=newsletter 200; /notes/blanks-are-not-product → 301 to its trailing-slash URL (pretty URLs)",
+      "details": "/notes/unknown-note/ 404; /notes/unknown-note 404; /notesfoo/ 404; /notes/blanks-are-not-product/extra/ 404",
       "evidence": []
     },
     {
       "id": "02.6",
-      "title": "No duplicate mirrors: legacy notes listed once, under /notes/, with their mapped topics",
+      "title": "The library starts empty on the branch: a calm empty state, no topics, no search",
       "status": "pass",
-      "details": "blanks-are-not-product: /notes/ only, Production; costing-a-collection: /notes/ only, Costs; what-actually-sells-on-site: /notes/ only, Planning",
+      "details": "/insights/ 200 with no cards; search, page 2 and topic archives 404 until there are articles",
       "evidence": []
     },
     {
       "id": "03.1",
       "title": "Private editorial data absent from every public file (HTML, RSC payloads, JSON, JS, headers, redirects)",
       "status": "pass",
-      "details": "111 text files scanned for 11 private values (brief, opportunity, intent, query, evidence, checks, uncredited reviewer, rights basis, import fingerprint): none found",
+      "details": "106 text files scanned for 11 private values (brief, opportunity, intent, query, evidence, checks, uncredited reviewer, rights basis, import fingerprint): none found",
       "evidence": []
     },
     {
@@ -146,9 +146,9 @@
     },
     {
       "id": "04",
-      "title": "Import of the embedded sample: one draft, 3 H2s, 3×4 table, quotation, venue link, pending hero, unresolved profiles, open checks, no publish",
+      "title": "Import of the synthetic package: one draft, 3 H2s, 3×4 table, quotation, outside link, pending hero, unresolved profiles, open checks, no publish",
       "status": "pass",
-      "details": "ok: produces exactly one well-formed private draft\nok: has three H2s in order\nok: has a three-column table with four body rows\nok: keeps the quotation\nok: keeps the venue link and the reference\nok: leaves the hero pending, profiles unresolved and checks open\nok: creates exactly one private draft and offers it again on an exact repeat\nok: writes nothing for an invalid file",
+      "details": "ok: produces exactly one well-formed private draft\nok: has three H2s in order\nok: has a three-column table with four body rows\nok: keeps the quotation\nok: keeps the outside link and the reference\nok: leaves the hero pending, profiles unresolved and checks open\nok: creates exactly one private draft and offers it again on an exact repeat\nok: writes nothing for an invalid file",
       "evidence": []
     },
     {
@@ -174,9 +174,9 @@
     },
     {
       "id": "07.1",
-      "title": "Published sample: detail page, grid, dates, category, links and sitemap",
+      "title": "Published synthetic package: detail page, grid, dates, category, related links and sitemap",
       "status": "pass",
-      "details": "detail 200, one H1, date 14 Dec 2026; grid lists 4 cards, newest (the sample) first; Planning archive lists it; sitemap includes it, not its earlier or withdrawn URLs; 17 internal links resolve 200",
+      "details": "detail 200, one H1, date 14 Dec 2026; grid lists 3 cards, newest (the sample) first; Planning archive lists it; sitemap includes it, not its earlier or withdrawn URLs; 17 internal links resolve 200",
       "evidence": [
         "shots/07-sample-article-1280.jpg",
         "shots/07-sample-grid-1280.jpg"
@@ -260,7 +260,7 @@
       "id": "09.2",
       "title": "Title, description, canonical, robots and social cards",
       "status": "pass",
-      "details": "title \"Event merchandise deadlines and goods-in dates | madebyobra.\"; og:type article, og:image https://madebyobra.com/__fixtures__/packing.jpg; twitter:card summary_large_image; sparse topic archive noindex",
+      "details": "title \"Synthetic test package for the importer | madebyobra.\"; og:type article, og:image https://madebyobra.com/__fixtures__/synthetic-hero.jpg; twitter:card summary_large_image; sparse topic archive noindex",
       "evidence": []
     },
     {
@@ -274,7 +274,7 @@
       "id": "09.4",
       "title": "Sitemap inclusion and exclusion",
       "status": "pass",
-      "details": "24 URLs; includes /insights/, the article and the three notes; excludes /notes/, preview, search, gone, contact/sent, page 1, earlier and withdrawn URLs and the noindex topic archive",
+      "details": "23 URLs; includes /insights/ and the articles; excludes /notes/, the retired notes, preview, search, gone, contact/sent, page 1, earlier and withdrawn URLs and the noindex topic archive",
       "evidence": []
     },
     {
@@ -290,7 +290,7 @@
       "id": "09.6",
       "title": "No public test fixtures: the real build contains no fixture content",
       "status": "pass",
-      "details": "62 files of the real build scanned: no synthetic articles, fixture images or fixture sources; fixture snapshots are refused in a Netlify production build (lib/insights/source.ts)",
+      "details": "50 files of the real build scanned: no synthetic articles, fixture images or fixture sources; fixture snapshots are refused in a Netlify production build (lib/insights/source.ts)",
       "evidence": []
     },
     {
@@ -304,7 +304,7 @@
       "id": "10.2",
       "title": "From the article (product decision): click-through, visible and changeable context, direct form",
       "status": "pass",
-      "details": "URL params: article, action, product; context \"Check a delivery date From the article When does your event merchandise actually need to arrive? Not about this? Remove\"; product prefilled \"Gifting\"; Remove clears context, URL and prefill; enquiry_click {article_id, action: feasibility}; 2 analytics request(s) blocked",
+      "details": "URL params: article, action, product; context \"Check a delivery date From the article Synthetic test package: when do the goods need to arrive? Not about this? Remove\"; product prefilled \"Gifting\"; Remove clears context, URL and prefill; enquiry_click {article_id, action: feasibility}; 2 analytics request(s) blocked",
       "evidence": [
         "shots/10-contact-with-context-1280.jpg"
       ]
@@ -313,7 +313,7 @@
       "id": "10.3",
       "title": "From a confidential agency guide: confidential context; unknown values are ignored",
       "status": "pass",
-      "details": "confidential: \"A confidential project From the article When does your event merchandise actually need to arrive? Not about this? Remove\"; unknown article/action/product and personal fields in the URL are ignored",
+      "details": "confidential: \"A confidential project From the article Synthetic test package: when do the goods need to arrive? Not about this? Remove\"; unknown article/action/product and personal fields in the URL are ignored",
       "evidence": [
         "shots/10-contact-confidential-390.jpg"
       ]
@@ -377,7 +377,7 @@
       "id": "11.1",
       "title": "An earlier URL redirects in one hop to the current one, keeping the query",
       "status": "pass",
-      "details": "/insights/event-merchandise-deadlines/ → 301 /insights/event-merchandise-goods-in-date/?utm_source=x → 200",
+      "details": "/insights/synthetic-package-renamed/ → 301 /insights/synthetic-test-package/?utm_source=x → 200",
       "evidence": []
     },
     {
@@ -391,7 +391,7 @@
       "id": "11.3",
       "title": "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore",
       "status": "pass",
-      "details": "ok: collapses two renames into direct one-hop rules\nok: allows renaming back to an earlier slug without a loop\nok: refuses a rename onto another article's path\nok: answers 410 for withdrawn articles and reports collisions\nok: redirects every earlier address straight to the latest after two renames\nok: refuses an address another article or a legacy note holds\nok: unpublishes to a 410, keeps the words as a draft and warns about incoming links",
+      "details": "ok: collapses two renames into direct one-hop rules\nok: allows renaming back to an earlier slug without a loop\nok: refuses a rename onto another article's path\nok: answers 410 for withdrawn articles and reports collisions\nok: redirects every earlier address straight to the latest after two renames\nok: refuses an address another article holds, or a reserved one\nok: unpublishes to a 410, keeps the words as a draft and warns about incoming links",
       "evidence": []
     },
     {
@@ -429,7 +429,7 @@
         "shots/13-article-390.jpg",
         "shots/13-topic-390.jpg",
         "shots/13-long-titles-390.jpg",
-        "shots/13-legacy-note-390.jpg",
+        "shots/13-retired-note-390.jpg",
         "shots/13-contact-context-390.jpg",
         "shots/13-gone-390.jpg",
         "shots/13-insights-768.jpg",
@@ -471,7 +471,7 @@
       "id": "13.5",
       "title": "Screen reader structure: landmarks, one H1, heading order, named regions, alt text, table headers",
       "status": "partial",
-      "details": "insights: ok; article: ok; topic: ok; long-titles: ok; legacy-note: ok (lang=\"en-GB\" checked via axe). Accessibility tree saved. Automated structure only: a person using VoiceOver/NVDA should read the article and submit the form before release.",
+      "details": "insights: ok; article: ok; topic: ok; long-titles: ok; retired-note: ok (lang=\"en-GB\" checked via axe). Accessibility tree saved. Automated structure only: a person using VoiceOver/NVDA should read the article and submit the form before release.",
       "evidence": [
         "aria-snapshot-article.yml"
       ]
@@ -480,7 +480,7 @@
       "id": "13.6",
       "title": "axe-core (WCAG 2.2 A/AA rules) on the Insights pages and the contact form",
       "status": "pass",
-      "details": "insights: no violations\narticle: no violations\ntopic: no violations\nlong-titles: color-contrast: 1× inactive control, exempt under WCAG 1.4.3 (span[data-disabled=\"true\"])\nlegacy-note: no violations\ncontact-context: no violations\ngone: no violations\nsearch: no violations\npage-2: no violations",
+      "details": "insights: no violations\narticle: no violations\ntopic: no violations\nlong-titles: color-contrast: 1× inactive control, exempt under WCAG 1.4.3 (span[data-disabled=\"true\"])\nretired-note: no violations\ncontact-context: no violations\ngone: no violations\nsearch: no violations\npage-2: no violations",
       "evidence": []
     },
     {

@@ -3,7 +3,6 @@
  * in-memory Content Lake: what a writer and a publisher do in the Studio.
  */
 import assert from "node:assert/strict";
-import { legacyArticles } from "@/lib/insights/legacy";
 import { draftId } from "@/lib/insights/sanity/ids";
 import { approve, closeCheck, importDraft, publish, type Env } from "@/lib/insights/sanity/operations";
 import type { Actor, Doc } from "@/lib/insights/sanity/store";
@@ -12,7 +11,6 @@ import { ContentLake, actors } from "../emulator/contentLake";
 import { sample, withLine } from "./helpers";
 
 export const cdn = { projectId: "testproj", dataset: "staging" };
-export const legacy = legacyArticles();
 let ids = 0;
 
 export function setup() {
@@ -25,7 +23,6 @@ export function setup() {
     store: lake.storeFor(actor, { yieldOnRead }),
     actor,
     cdn,
-    legacy,
     uuid: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`,
   });
   return { lake, env, writer: env(actors.writer), publisher: env(actors.publisher) };
@@ -63,8 +60,8 @@ export async function fillIn(env: Env, articleId: string) {
           "editorial.reviewOn": "2027-06-01",
           media: draft.media.map((entry: Record<string, unknown>) => ({
             ...entry,
-            alt: "An open delegate bag beside its contents on a packing bench",
-            caption: "Contents checked in before the packing slot.",
+            alt: "Synthetic alt text for the hero picture",
+            caption: "Synthetic caption for the hero picture.",
             image: { _type: "image", asset: { _type: "reference", _ref: "image-0123456789abcdef-1200x900-jpg" }, hotspot: { x: 0.5, y: 0.5, width: 1, height: 1 } },
             rights: { holder: "madebyobra", basis: "Own photography", confirmedBy: "Test Writer", confirmedAt: at },
           })),

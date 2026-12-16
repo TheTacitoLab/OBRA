@@ -6,8 +6,7 @@ import { articleParams } from "@/lib/insights/routes";
 import { library } from "@/lib/insights/source";
 
 /**
- * A published CMS article at /insights/{slug}/. Legacy Notes stay at
- * /notes/{slug}/ and are never mirrored here. Earlier slugs redirect in
+ * A published article at /insights/{slug}/. Earlier slugs redirect in
  * one hop (postbuild writes the rules); anything else is a 404.
  */
 
