@@ -168,8 +168,24 @@ export function ProjectForm({
 
   useEffect(() => {
     setEnhanced(true);
-    setContext(readContext(articles));
+    const next = readContext(articles);
+    setContext(next);
+    // A product chosen in an article starts the "what are you making"
+    // answer; the visitor can change it like any other field.
+    const field = formRef.current?.elements.namedItem("product") as HTMLInputElement | null;
+    if (next.product && field && !field.value) field.value = next.product;
   }, [articles]);
+
+  /** The visitor says the enquiry is not about the article: forget it. */
+  function clearContext() {
+    const field = formRef.current?.elements.namedItem("product") as HTMLInputElement | null;
+    if (field && context.product && field.value === context.product) field.value = "";
+    setContext({ article: null, action: null, product: null });
+    const url = new URL(window.location.href);
+    for (const key of ["article", "action", "product"]) url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", url);
+    formRef.current?.querySelector<HTMLElement>("input[name='name']")?.focus();
+  }
 
   // The form unmounts on success, so move focus to the confirmation; the
   // live region below is always in the DOM, so the change is announced.
@@ -277,16 +293,19 @@ export function ProjectForm({
       });
       const data = await response.json();
       if (data.success) {
+        // The message is accepted: show that first, so nothing after this
+        // (analytics included) can turn a received enquiry into an error.
+        setStatus("success");
+        form.reset();
+        setFiles([]);
         // Only once Web3Forms has accepted the message. The events only:
         // nothing typed into the form goes to analytics.
         track("contact_form_submit", { section: "contact_form" });
         track("generate_lead", {
           section: context.article ? "insights_article" : "contact_form",
-          category: context.action ?? undefined,
+          article_id: context.article?.id,
+          action: context.action ?? undefined,
         });
-        setStatus("success");
-        form.reset();
-        setFiles([]);
       } else {
         setStatus("error");
       }
@@ -336,8 +355,8 @@ export function ProjectForm({
         <input type="hidden" name="subject" value={subject} />
         <input type="hidden" name="from_name" value="madebyobra website" />
         {sentUrl && <input type="hidden" name="redirect" value={sentUrl} />}
-        {(context.article || context.action) && (
-          <div className="enquiry-context" role="note">
+        {(context.article || context.action || context.product) && (
+          <div className="enquiry-context" role="note" aria-label="About this enquiry">
             {context.action && (
               <p className="type-small">
                 <span className="font-semibold">{CTA_ACTIONS[context.action].topic}</span>
@@ -351,6 +370,11 @@ export function ProjectForm({
                 </a>
               </p>
             )}
+            <p className="type-small">
+              <button type="button" className="text-link" onClick={clearContext}>
+                Not about this? Remove
+              </button>
+            </p>
           </div>
         )}
         <div className="form-grid">

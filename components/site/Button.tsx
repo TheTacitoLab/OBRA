@@ -44,18 +44,37 @@ type Tracking = {
   trackSection?: string;
   /** What it leads to, e.g. an audience or product slug. */
   trackCategory?: string;
+  /** Insights event parameters (IDs only), e.g. destination_type. */
+  trackParams?: TrackParamAttributes;
 };
+
+/** Insights event parameters carried as data attributes (IDs only). */
+export type TrackParamAttributes = {
+  destinationType?: string;
+  destinationId?: string;
+  action?: string;
+  assetId?: string;
+};
+
+export const trackParamAttributes = (params: TrackParamAttributes = {}) => ({
+  "data-track-destination-type": params.destinationType,
+  "data-track-destination-id": params.destinationId,
+  "data-track-action": params.action,
+  "data-track-asset-id": params.assetId,
+});
 
 export const trackingAttributes = ({
   track,
   trackSection,
   trackCategory,
+  trackParams,
 }: Tracking) =>
   track
     ? {
         "data-track": track,
         "data-track-section": trackSection,
         "data-track-category": trackCategory,
+        ...trackParamAttributes(trackParams),
       }
     : {};
 
@@ -75,6 +94,7 @@ export function Button({
   track,
   trackSection,
   trackCategory,
+  trackParams,
   arrow = "right",
 }: {
   href: string;
@@ -90,7 +110,7 @@ export function Button({
       <a
         href={href}
         className={classes}
-        {...trackingAttributes({ track, trackSection, trackCategory })}
+        {...trackingAttributes({ track, trackSection, trackCategory, trackParams })}
       >
         <span>{children}</span>
         <Arrow direction={arrow} />
@@ -120,6 +140,7 @@ export function ArrowLink({
   track,
   trackSection,
   trackCategory,
+  trackParams,
 }: {
   href: string;
   children: ReactNode;
@@ -141,7 +162,7 @@ export function ArrowLink({
       <a
         href={href}
         className={classes}
-        {...trackingAttributes({ track, trackSection, trackCategory })}
+        {...trackingAttributes({ track, trackSection, trackCategory, trackParams })}
       >
         {inner}
       </a>

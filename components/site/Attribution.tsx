@@ -9,7 +9,10 @@ import { contactHref } from "@/lib/siteConfig";
  * Click events and campaign attribution. A link marked
  * `data-track="get_in_touch_click"` (with optional `data-track-section` and
  * `data-track-category`) is reported through lib/analytics.ts, which sends
- * nothing unless the visitor has allowed analytics.
+ * nothing unless the visitor has allowed analytics. Insights links add
+ * `data-track-destination-type`, `-destination-id`, `-action` or
+ * `-asset-id`, and the article's ID comes from the nearest
+ * `[data-article-id]` (the article element).
  *
  * Plain-anchor links to the enquiry form also carry any utm_* parameters
  * the visitor arrived with, and the agency guide's tracked buttons their
@@ -27,10 +30,17 @@ export function Attribution() {
       const name = link?.dataset.track;
       if (!link || !name) return;
       const internal = link.origin === window.location.origin;
+      const data = link.dataset;
       track(name, {
-        section: link.dataset.trackSection,
-        category: link.dataset.trackCategory,
+        section: data.trackSection,
+        category: data.trackCategory,
         destination: internal ? link.pathname + link.hash : undefined,
+        // Insights: IDs only, from the article the link sits in.
+        article_id: link.closest<HTMLElement>("[data-article-id]")?.dataset.articleId,
+        destination_type: data.trackDestinationType,
+        destination_id: data.trackDestinationId,
+        action: data.trackAction,
+        asset_id: data.trackAssetId,
       });
       if (!internal || link.pathname !== contactHref) return;
       const url = new URL(link.href);

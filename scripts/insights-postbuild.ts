@@ -4,6 +4,8 @@
  * 1. Deletes the placeholder pages that `output: "export"` needs for an
  *    empty dynamic route (EMPTY_PARAM, lib/insights/routes.ts) and fails if
  *    any is left.
+ *    Also removes out/__fixtures__ (test pictures) from any build that is
+ *    not a private fixture build.
  * 2. Removes search from the export while the library is too small for it
  *    (insightsConfig), so /insights/search/ is a real 404 then.
  * 3. Writes out/_redirects: page 1 of every listing to its base URL, earlier
@@ -70,6 +72,13 @@ walk(OUT, (file) => {
   if (file.includes(EMPTY_PARAM)) problems.push(`Placeholder left in the export: ${path.relative(OUT, file)}`);
 });
 log(`removed ${removed} placeholder file(s).`);
+
+// Test pictures for private fixture builds (public/__fixtures__, gitignored)
+// never ship in a real build, even if a local copy exists.
+if (!lib.origin.source.startsWith("fixture") && existsSync(path.join(OUT, "__fixtures__"))) {
+  rmSync(path.join(OUT, "__fixtures__"), { recursive: true, force: true });
+  log("removed test fixtures from the export.");
+}
 
 /* 2. Search ------------------------------------------------------------- */
 

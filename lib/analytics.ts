@@ -20,6 +20,15 @@ export type TrackParams = {
   category?: string;
   /** Where the link leads, as a site path. */
   destination?: string;
+  /** Insights: the article's immutable ID (never its title or path). */
+  article_id?: string;
+  /** Insights: the commercial page's registry type and stable ID. */
+  destination_type?: string;
+  destination_id?: string;
+  /** Insights: the enquiry action (sample, quote, feasibility, confidential). */
+  action?: string;
+  /** Insights: the managed download's asset ID. */
+  asset_id?: string;
 };
 
 /**
@@ -39,7 +48,13 @@ export function track(event: string, params: TrackParams = {}) {
   for (const [key, value] of Object.entries(params)) {
     if (value) payload[key] = value.slice(0, 100);
   }
-  if (siteConfig.analytics.gtmId) window.dataLayer?.push({ event, ...payload });
-  else window.gtag?.("event", event, payload);
-  window.plausible?.(event, { props: payload });
+  // Analytics must never break the page or an enquiry: a blocked, broken
+  // or replaced tag is swallowed here.
+  try {
+    if (siteConfig.analytics.gtmId) window.dataLayer?.push({ event, ...payload });
+    else window.gtag?.("event", event, payload);
+  } catch {}
+  try {
+    window.plausible?.(event, { props: payload });
+  } catch {}
 }

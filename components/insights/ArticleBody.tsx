@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button } from "@/components/site/Button";
+import { Button, trackParamAttributes } from "@/components/site/Button";
 import { commercialByPath, CONTACT_PATH } from "@/lib/insights/registry";
+import { CTA_ACTION_KEYS } from "@/lib/insights/taxonomy";
 import type { PublicArticle, PublicBlock, PublicImage, PublicInline, TextSpan } from "@/lib/insights/types";
 
 /**
@@ -151,7 +152,7 @@ function ArticleCta({ article }: { article: PublicArticle }) {
   return (
     <aside className="insight-cta" aria-label="Next step">
       <p className="type-body insight-cta__copy">{CTA_COPY[cta.action]}</p>
-      <Button href={cta.href} track="enquiry_click" trackSection="article_cta" trackCategory={cta.action}>
+      <Button href={cta.href} track="enquiry_click" trackSection="article_cta" trackParams={{ action: cta.action }}>
         {cta.label}
       </Button>
     </aside>
@@ -164,7 +165,7 @@ function spans(children: PublicInline[]): ReactNode[] {
     const label = span.children.map((child, childIndex) => <Marked key={childIndex} span={child} />);
     if (span.kind === "download") {
       return (
-        <a key={index} href={span.href} className="text-link" data-track="resource_download" data-track-category={span.assetId}>
+        <a key={index} href={span.href} className="text-link" data-track="resource_download" {...trackParamAttributes({ assetId: span.assetId })}>
           {label}
         </a>
       );
@@ -179,7 +180,14 @@ function spans(children: PublicInline[]): ReactNode[] {
     const [path] = span.href.split("#");
     if (path === CONTACT_PATH) {
       return (
-        <a key={index} href={span.href} className="text-link" data-track="enquiry_click" data-track-section="article_body">
+        <a
+          key={index}
+          href={span.href}
+          className="text-link"
+          data-track="enquiry_click"
+          data-track-section="article_body"
+          {...trackParamAttributes({ action: enquiryAction(span.href) })}
+        >
           {label}
         </a>
       );
@@ -193,7 +201,7 @@ function spans(children: PublicInline[]): ReactNode[] {
           className="text-link"
           data-track="commercial_link_click"
           data-track-section="article_body"
-          data-track-category={commercial.id}
+          {...trackParamAttributes({ destinationType: commercial.type, destinationId: commercial.id })}
         >
           {label}
         </a>
@@ -213,4 +221,10 @@ function Marked({ span }: { span: TextSpan }) {
   if (marks.includes("em")) node = <em>{node}</em>;
   if (marks.includes("strong")) node = <strong>{node}</strong>;
   return <>{node}</>;
+}
+
+/** The allowlisted action in a body link to the enquiry form, if any. */
+function enquiryAction(href: string): string | undefined {
+  const action = new URLSearchParams(href.split("?")[1]?.split("#")[0] ?? "").get("action");
+  return action && (CTA_ACTION_KEYS as string[]).includes(action) ? action : undefined;
 }

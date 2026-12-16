@@ -1,0 +1,121 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://madebyobra.com/#organization",
+        "name": "madebyobra",
+        "url": "https://madebyobra.com/",
+        "description": "British bespoke merchandise design and manufacturing studio for agencies, festivals, events, artists and brands. Original apparel, product development and full-service production.",
+        "slogan": "Less bland. More brand.",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://madebyobra.com/brand/madebyobra.png"
+        },
+        "email": "hello@madebyobra.com",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "email": "hello@madebyobra.com",
+          "contactType": "enquiries"
+        },
+        "sameAs": [
+          "https://www.instagram.com/madebyobra/",
+          "https://www.linkedin.com/company/madebyobra/"
+        ],
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "TACITO Group"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "GB"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://madebyobra.com/#website",
+        "url": "https://madebyobra.com/",
+        "name": "madebyobra",
+        "inLanguage": "en-GB",
+        "publisher": {
+          "@id": "https://madebyobra.com/#organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#webpage",
+        "url": "https://madebyobra.com/insights/event-merchandise-goods-in-date/",
+        "name": "When does your event merchandise actually need to arrive?",
+        "description": "Work back from the last delivery your venue or packing team can accept. Use the handover table to brief a supplier and spot missing dates.",
+        "inLanguage": "en-GB",
+        "isPartOf": {
+          "@id": "https://madebyobra.com/#website"
+        },
+        "breadcrumb": {
+          "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#breadcrumb"
+        }
+      },
+      {
+        "@type": "BlogPosting",
+        "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#article",
+        "headline": "When does your event merchandise actually need to arrive?",
+        "description": "Work back from the last delivery your venue or packing team can accept. Use the handover table to brief a supplier and spot missing dates.",
+        "articleSection": "Planning",
+        "datePublished": "2026-12-14T09:30:00.000Z",
+        "dateModified": "2026-12-14T09:30:00.000Z",
+        "wordCount": 322,
+        "inLanguage": "en-GB",
+        "image": [
+          "https://madebyobra.com/__fixtures__/packing.jpg"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Test Author",
+          "jobTitle": "Production lead",
+          "worksFor": {
+            "@id": "https://madebyobra.com/#organization"
+          }
+        },
+        "publisher": {
+          "@id": "https://madebyobra.com/#organization"
+        },
+        "mainEntityOfPage": {
+          "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#webpage"
+        },
+        "isPartOf": {
+          "@id": "https://madebyobra.com/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://madebyobra.com/insights/event-merchandise-goods-in-date/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madebyobra.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Insights",
+            "item": "https://madebyobra.com/insights/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Planning",
+            "item": "https://madebyobra.com/insights/category/planning/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "When does your event merchandise actually need to arrive?"
+          }
+        ]
+      }
+    ]
+  }
+]

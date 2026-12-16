@@ -1,0 +1,14 @@
+Baseline routes: 24
+Branch routes: 30
+
+Removed (now redirected):
+/notes/
+
+Added:
+/contact/sent/
+/insights/
+/insights/category/costs/
+/insights/category/planning/
+/insights/category/production/
+/insights/gone/
+/insights/preview/

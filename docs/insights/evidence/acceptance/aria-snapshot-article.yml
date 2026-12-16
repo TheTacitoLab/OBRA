@@ -1,0 +1,103 @@
+- main:
+  - article:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: /
+        - listitem:
+          - text: /
+          - link "Insights":
+            - /url: /insights/
+        - listitem:
+          - text: /
+          - link "Planning":
+            - /url: /insights/category/planning/
+    - heading "When does your event merchandise actually need to arrive?" [level=1]
+    - text: Planning
+    - time: 14 Dec 2026
+    - paragraph: By Test Author Production lead
+    - paragraph: The doors open on Friday. If the bags are packed on Tuesday, a Thursday delivery is already too late.
+    - figure "Contents checked in before the packing slot.":
+      - img "An open delegate bag beside its contents on a packing bench"
+      - text: Contents checked in before the packing slot.
+    - paragraph: Start with the last date somebody can take delivery and still do their part of the job. That person might be at a packing bench several days before the venue opens.
+    - paragraph: Imagine your conference starts on Friday. You’ve asked a team to pack the delegate bags on Tuesday and they need all the contents checked in by Monday afternoon. A supplier offering delivery on Thursday can comfortably beat the event date and still miss the job.
+    - heading "Work back from the first handover" [level=2]
+    - paragraph: Ask whoever is doing the packing when they need the last item in the building. Then check where it has to go. The conference postcode is little use if the bags are being packed in a warehouse forty miles away.
+    - 'region "Table: Work back from the first handover"':
+      - 'table "Table: Work back from the first handover"':
+        - caption: "Table: Work back from the first handover"
+        - rowgroup:
+          - row "What to confirm Example for a Friday conference Who can confirm it":
+            - columnheader "What to confirm"
+            - columnheader "Example for a Friday conference"
+            - columnheader "Who can confirm it"
+        - rowgroup:
+          - row "Bags ready for collection Before the venue transfer Packing lead":
+            - rowheader "Bags ready for collection"
+            - cell "Before the venue transfer"
+            - cell "Packing lead"
+          - row "Packing slot Tuesday Packing lead":
+            - rowheader "Packing slot"
+            - cell "Tuesday"
+            - cell "Packing lead"
+          - row "Last acceptable arrival of the contents Monday afternoon Warehouse receiver":
+            - rowheader "Last acceptable arrival of the contents"
+            - cell "Monday afternoon"
+            - cell "Warehouse receiver"
+          - row "Approval of the physical sample Still to agree Buyer and supplier":
+            - rowheader "Approval of the physical sample"
+            - cell "Still to agree"
+            - cell "Buyer and supplier"
+    - paragraph: Give the supplier Monday afternoon as the deadline for that delivery. Ask what needs approving, when the sample will arrive and how much room there is for another sample if something needs changing.
+    - complementary "Next step":
+      - paragraph: Tell us when the goods need to arrive, not just the event date, and we’ll check what’s achievable.
+      - link "Check my delivery date":
+        - /url: /contact/?article=11111111-1111-4111-8111-111111111111&action=feasibility&product=gifting
+    - heading "If the boxes go straight to a stand" [level=2]
+    - paragraph:
+      - text: Find the delivery instructions for your show. For instance,
+      - link "Excel London’s courier guidance":
+        - /url: https://www.excel.london/exhibitor-manual-content-hub/courier-delivery
+      - text: explains how a representative may need to meet the delivery. Confirm the arrangements for your own booking before putting somebody’s name on the label.
+    - heading "A line you can copy into your brief" [level=2]
+    - blockquote:
+      - paragraph: We need approximately ___ units delivered to ___ by ___. The next job is ___ and it starts on ___. Our artwork is currently ___. Could you confirm the latest sample approval date and what changes if we miss it?
+    - paragraph: If the venue hasn’t confirmed the slot, say so. A provisional date is useful as long as everyone knows which part of the plan could move.
+    - region "Sources":
+      - heading "Sources" [level=2]
+      - list:
+        - listitem:
+          - link "Excel London guidance on courier deliveries to stands":
+            - /url: https://www.excel.london/exhibitor-manual-content-hub/courier-delivery
+    - complementary "Related page":
+      - paragraph: Related page
+      - link "Merchandise for events":
+        - /url: /events/
+  - heading "More Insights." [level=2]
+  - list:
+    - listitem:
+      - article:
+        - paragraph:
+          - text: Costs
+          - time: 22 Aug 2026
+        - 'heading "Costing a collection: hero, entry and margin" [level=3]':
+          - 'link "Costing a collection: hero, entry and margin"':
+            - /url: /notes/costing-a-collection/
+        - paragraph: A range works commercially when every piece has a job. Here is how we balance the three that matter.
+    - listitem:
+      - article:
+        - paragraph:
+          - text: Production
+          - time: 10 Sept 2026
+        - heading "Blanks are not product" [level=3]:
+          - link "Blanks are not product":
+            - /url: /notes/blanks-are-not-product/
+        - paragraph: Why every product we make starts from a base that already works, and what that frees up for the brand.
+  - heading "Get in touch." [level=2]
+  - paragraph: Whether you’ve got a finished brief or the beginnings of an idea, we’d be happy to hear about it.
+  - link "Get in touch":
+    - /url: /contact/
+  - link "hello@madebyobra.com":
+    - /url: mailto:hello@madebyobra.com

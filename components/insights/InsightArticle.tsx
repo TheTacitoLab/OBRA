@@ -27,7 +27,7 @@ export function InsightArticle({ article }: { article: PublicArticle }) {
   const showToc = h2s.length >= insightsConfig.tocMinHeadings;
   return (
     <Section tone="paper" size="large" hero>
-      <article className="grid grid-cols-1 gap-y-4 md:grid-cols-12 md:gap-x-8 md:gap-y-head lg:gap-x-12">
+      <article data-article-id={article.id} className="grid grid-cols-1 gap-y-4 md:grid-cols-12 md:gap-x-8 md:gap-y-head lg:gap-x-12">
         <div className="md:col-span-12">
           <Breadcrumbs crumbs={articleCrumbs(article)} />
         </div>
@@ -88,7 +88,7 @@ export function InsightArticle({ article }: { article: PublicArticle }) {
                 className="mt-2 type-title"
                 track="commercial_link_click"
                 trackSection="article_destination"
-                trackCategory={article.destination.id}
+                trackParams={{ destinationType: article.destination.type, destinationId: article.destination.id }}
               >
                 {article.destination.label}
               </ArrowLink>
