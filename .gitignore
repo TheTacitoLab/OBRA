@@ -39,3 +39,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# insights: published-content snapshot pulled at build time (never committed)
+/.content/
+# insights: local exports and backups (never committed; public repository)
+/exports/
+/backups/
+# insights: fixture builds (private test data, never deployed)
+/public/__fixtures__/
+/.fixtures/
+# insights: the Studio's own dependencies and build output
+/studio/node_modules/
+/studio/dist/
+/studio/.sanity/
+!/studio/.env.example
+
+# insights: picture sizes written at build time from content/insights (never committed)
+/public/insights-media/

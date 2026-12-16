@@ -55,8 +55,8 @@ export function Footer() {
                     <Link
                       href={link.href}
                       className="nav-link"
-                      {...(link.href === "/notes/"
-                        ? { "data-track": "notes_click", "data-track-section": "footer" }
+                      {...(link.href === "/insights/"
+                        ? { "data-track": "insights_click", "data-track-section": "footer" }
                         : {})}
                     >
                       <span className="u-wipe">{link.label}</span>

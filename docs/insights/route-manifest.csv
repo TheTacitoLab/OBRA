@@ -1,0 +1,47 @@
+url,kind,status_before,evidence,target,status_after,action,canonical_after,sitemap_after,notes,live_check
+/notes,listing,301 to /notes/ (pretty URL),out/notes/index.html; trailingSlash,/insights/,301,exact-match permanent redirect in one hop,,no,netlify.toml rule; not a blanket /notes/* rule,16 Dec 2026: 301 → /notes/
+/notes/,listing,200,out/notes/index.html; sitemap.xml; Header/Footer nav; AgencyIntro link,/insights/,301,exact-match permanent redirect in one hop,,no,query string passed through by Netlify,16 Dec 2026: 200
+/notes/blanks-are-not-product/,retired article,200,out/notes/blanks-are-not-product/index.html; sitemap lastmod 2026-09-10,/insights/gone/,410,retired at the owner's request (Insights starts from scratch); answers 410 Gone with the recovery page; the slug is never reused,,no,"netlify.toml rule, with and without the trailing slash; content/notes.ts removed",16 Dec 2026: 200
+/notes/costing-a-collection/,retired article,200,out/notes/costing-a-collection/index.html; sitemap lastmod 2026-08-22,/insights/gone/,410,retired at the owner's request (Insights starts from scratch); answers 410 Gone with the recovery page; the slug is never reused,,no,"netlify.toml rule, with and without the trailing slash; content/notes.ts removed",16 Dec 2026: 200
+/notes/what-actually-sells-on-site/,retired article,200,out/notes/what-actually-sells-on-site/index.html; sitemap lastmod 2026-07-30,/insights/gone/,410,retired at the owner's request (Insights starts from scratch); answers 410 Gone with the recovery page; the slug is never reused,,no,"netlify.toml rule, with and without the trailing slash; content/notes.ts removed",16 Dec 2026: 200
+/notes/{anything-else}/,unknown,404,not built,,404,true 404 (no blanket redirect),,no,,16 Dec 2026: /notes/no-such-note/: 404
+/insights/,library,404 (new),,,200,canonical library and page 1; shows the empty state until the first batch is merged,https://madebyobra.com/insights/,yes,articles come from content/insights/ (file route),16 Dec 2026: 404
+/insights/page/1/,pagination,404 (new),,/insights/,301,page 1 redirects to base,,no,generated in out/_redirects,16 Dec 2026: 404
+/insights/page/{n}/,pagination,404 (new),,,200 for 2..last; 404 otherwise,self-canonical,self,no,12 per page (config),16 Dec 2026: /insights/page/2/: 404
+/insights/category/{key}/,category archive,404 (new),,,200 when non-empty; 404 when empty,curated topic archive; noindex until intro + enough articles,self,only when indexable,keys: planning costs products production projects,16 Dec 2026: /insights/category/costs/: 404
+/insights/category/{key}/page/1/,pagination,404 (new),,/insights/category/{key}/,301,page 1 redirects to base,,no,,16 Dec 2026: /insights/category/costs/page/1/: 404
+/insights/category/{key}/page/{n}/,pagination,404 (new),,,200 for 2..last; 404 otherwise,self-canonical; inherits archive noindex,self,no,,16 Dec 2026: /insights/category/costs/page/2/: 404
+/insights/{slug}/,article,404 (new),,,200 when published,published from content/insights/articles/<slug>/article.md; the address is fixed once published (routes.json),self,yes (lastmod = material revision or first publication),a changed address leaves a 301 straight to the current one; a withdrawn article answers 410; an address is never given to another article,16 Dec 2026: /insights/event-merchandise-goods-in-date/: 404
+/insights/search/,search,404 (new),,,200 when search enabled; 404 otherwise,noindex; results never in sitemap,,no,hidden on small libraries (config),16 Dec 2026: 404
+/insights/preview/,private preview shell (dormant Studio),404 (new),,,404 (not built),compiled only while the Studio is switched on (INSIGHTS_SOURCE=sanity),,no,previews are Netlify Deploy Previews of each pull request instead,16 Dec 2026: 404
+/insights/gone/,withdrawn-article page,404 (new),,,200 (served with 410 by rules),recovery page for withdrawn articles and the three retired notes,,no,noindex,16 Dec 2026: 404
+/,commercial,200,out/index.html; sitemap,,200,unchanged,https://madebyobra.com/,yes,,16 Dec 2026: 200
+/contact/,commercial,200,out/contact/index.html; sitemap,,200,unchanged layout; reads allowlisted article/action/product context,https://madebyobra.com/contact/,yes,,16 Dec 2026: 200
+/who-for/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/what-we-make/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/services/,commercial,200,out; sitemap; anchors #creative-direction #product-development #sampling-and-manufacturing #procurement-and-costing #branding-and-packaging #e-commerce #fulfilment #event-support #logistics #white-label-production,,200,unchanged,self,yes,,16 Dec 2026: 200
+/about/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/festivals/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/events/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/brands/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/artists/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/agencies/,commercial,200,out; sitemap; lastmod from content/agencies.ts,,200,"unchanged except ""Browse agency notes"" link now points at /insights/",self,yes,,16 Dec 2026: 200
+/headwear/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/t-shirts/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/tops/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/sportswear/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/retro-football-shirts/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/trainingwear/,commercial,200,out; sitemap,,200,unchanged (not in the spec's list but live),self,yes,,16 Dec 2026: 200
+/accessories/,commercial,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/privacy/,legal,200,out; sitemap,,200,unchanged,self,yes,,16 Dec 2026: 200
+/404.html,error,404,out/404.html,,404,unchanged,,no,,16 Dec 2026: 200 when requested directly (the error page file); unknown paths answer 404 with it
+/robots.txt,control,200,out/robots.txt,,200,unchanged rules,,n/a,,16 Dec 2026: 200
+/sitemap.xml,control,200,out/sitemap.xml (23 URLs),,200,/notes/ and the retired notes removed; /insights/ and indexable archives and articles added; other URLs preserved,,n/a,,16 Dec 2026: 200
+/festival,redirect,301 /festivals/,netlify.toml,/festivals/,301,unchanged,,no,,16 Dec 2026: 301 → /festivals/
+/custom-football-shirts-for-festivals,redirect,301 /festivals/,netlify.toml,/festivals/,301,unchanged,,no,,16 Dec 2026: 301 → /festivals/
+/brief,redirect,301 /contact/,netlify.toml,/contact/,301,unchanged,,no,,16 Dec 2026: 301 → /contact/
+/start-a-project,redirect,301 /contact/,netlify.toml,/contact/,301,unchanged,,no,,16 Dec 2026: 301 → /contact/
+/culture-led-brands,redirect,301 /brands/,netlify.toml,/brands/,301,unchanged,,no,,16 Dec 2026: 301 → /brands/
+/api/insights/publish,CMS endpoint (dormant),404 (new),netlify/sanity-functions/ (not deployed),,404,not deployed while the Studio is off (Netlify deploys only netlify/functions/),,no,,
+/api/insights/deploy-status,CMS endpoint (dormant),404 (new),netlify/sanity-functions/ (not deployed),,404,not deployed while the Studio is off,,no,,
+/insights-media/{hash}/{width}.webp,article pictures,404 (new),generated at build time from content/insights/articles/<slug>/,,200,WebP sizes and 4:3 card crops written by the prebuild; metadata removed,,no,not committed (public/insights-media/ is git-ignored),

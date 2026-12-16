@@ -1,0 +1,10 @@
+# People who may be named on Insights articles, as author or reviewer.
+# Being listed here is the owner's approval to show the name in a byline.
+# This repository is public: add someone only with their agreement, and
+# only what may appear on the site.
+#
+#   - id: jane-doe            lower-case letters, numbers and hyphens
+#     name: Jane Doe          as it appears in the byline
+#     role: Production lead   shown under the name
+#     url: null               optional public https:// profile link
+people: []

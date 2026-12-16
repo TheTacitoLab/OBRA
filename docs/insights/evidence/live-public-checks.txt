@@ -1,0 +1,18 @@
+# public-checks.mjs https://madebyobra.com, 16 Dec 2026 (GET only), before release
+FAIL  /notes and /notes/ → one 301 to /insights/  (/notes: 301 /notes/)
+FAIL  query string kept through the /notes/ redirect  (200 null)
+FAIL  /insights/ is 200 and the navigation reads Insights  (status 404)
+FAIL  retired note /notes/blanks-are-not-product/ is 410 Gone, both forms  (/notes/blanks-are-not-product/: status 200 )
+PASS  no mirror at /insights/blanks-are-not-product/  (404)
+FAIL  retired note /notes/costing-a-collection/ is 410 Gone, both forms  (/notes/costing-a-collection/: status 200 )
+PASS  no mirror at /insights/costing-a-collection/  (404)
+FAIL  retired note /notes/what-actually-sells-on-site/ is 410 Gone, both forms  (/notes/what-actually-sells-on-site/: status 200 )
+PASS  no mirror at /insights/what-actually-sells-on-site/  (404)
+PASS  unknown /notes/ path is a 404, not a redirect  (404)
+FAIL  page 1 of the listing redirects to the listing; invalid pages 404  (page 1: 404 null)
+PASS  Studio switched off: no preview page and no CMS endpoint  (/insights/preview/ 404, /api/insights/publish 404, /api/insights/deploy-status 404)
+FAIL  sitemap lists /insights/, not the retired notes, and nothing private  (missing /insights/)
+PASS  no test fixtures in public pages  (none)
+PASS  production is indexable  (no X-Robots-Tag)
+
+7/15 passed against https://madebyobra.com

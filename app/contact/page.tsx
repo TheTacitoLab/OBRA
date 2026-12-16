@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Container } from "@/components/site/Container";
 import { MarkedTitle } from "@/components/site/MarkedTitle";
-import { ProjectForm } from "@/components/forms/ProjectForm";
+import { ProjectForm, type ArticleTitles } from "@/components/forms/ProjectForm";
+import { library } from "@/lib/insights/source";
 import { JsonLd } from "@/components/site/JsonLd";
 import { pageMetadata } from "@/lib/metadata";
 import { buildPageSchema } from "@/lib/schema/organization";
@@ -24,6 +25,37 @@ export const metadata: Metadata = pageMetadata({
   description: page.description,
   path: page.path,
 });
+
+/**
+ * Where a visitor without JavaScript lands once Web3Forms has accepted the
+ * form: the live site in production, this deploy's own address on a
+ * branch or preview deploy (Netlify sets both at build time).
+ */
+function sentUrl() {
+  const base =
+    process.env.CONTEXT === "production"
+      ? siteConfig.url
+      : (process.env.DEPLOY_PRIME_URL ?? siteConfig.url);
+  return `${base.replace(/\/$/, "")}${contactHref}sent/`;
+}
+
+/**
+ * The Web3Forms access key (a public, form-only key). A branch or preview
+ * deploy can point at a sandbox form with WEB3FORMS_SANDBOX_KEY, so test
+ * enquiries never reach the real inbox; production always uses the live
+ * key in siteConfig.
+ */
+function formKey() {
+  const sandbox = process.env.WEB3FORMS_SANDBOX_KEY;
+  return process.env.CONTEXT !== "production" && sandbox && /^[0-9a-f-]{36}$/i.test(sandbox) ? sandbox : siteConfig.web3formsKey;
+}
+
+/** Published Insights articles by ID, so an enquiry from one names it. */
+function articleTitles(): ArticleTitles {
+  return Object.fromEntries(
+    library().articles.map((article) => [article.id, { title: article.title, path: article.path }]),
+  );
+}
 
 export default function ContactPage() {
   return (
@@ -69,8 +101,10 @@ export default function ContactPage() {
             </div>
             <div className="contact__form">
               <ProjectForm
-                accessKey={siteConfig.web3formsKey}
+                accessKey={formKey()}
                 subject="New project enquiry"
+                articles={articleTitles()}
+                sentUrl={sentUrl()}
               />
             </div>
           </div>

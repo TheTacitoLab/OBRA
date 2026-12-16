@@ -59,6 +59,64 @@
   to = "/brands/"
   status = 301
 
+# Notes became Insights. The old listing moves: exactly /notes and
+# /notes/, one hop, straight to the final URL. Query strings pass through
+# unchanged. Never /notes/* — any other /notes/ path is a 404.
+[[redirects]]
+  from = "/notes"
+  to = "/insights/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/notes/"
+  to = "/insights/"
+  status = 301
+  force = true
+
+# The three original notes were retired when Insights started from an
+# empty library: 410 Gone, with the recovery page's links back into the
+# site. Both forms of each address are listed so neither falls through.
+[[redirects]]
+  from = "/notes/blanks-are-not-product/"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/blanks-are-not-product"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/costing-a-collection/"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/costing-a-collection"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/what-actually-sells-on-site/"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+[[redirects]]
+  from = "/notes/what-actually-sells-on-site"
+  to = "/insights/gone/"
+  status = 410
+  force = true
+
+# Insights redirects that change with content (page 1 of each listing,
+# earlier article slugs, withdrawn articles as 410, managed downloads) are
+# written to out/_redirects at build time by scripts/insights-postbuild.ts,
+# with the security headers for the preview and search in out/_headers.
 
 # The hero's film. It is fetched only after the page has loaded; a week in
 # the browser's cache saves fetching it again on the next visit. Give a

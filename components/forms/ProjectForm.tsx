@@ -14,6 +14,37 @@ import { track } from "@/lib/analytics";
 import { ENQUIRY_LABELS, UTM_PARAMS } from "@/lib/attribution";
 import { siteConfig } from "@/lib/siteConfig";
 import { Arrow } from "@/components/site/Button";
+import { CTA_ACTIONS, productByCode, type CtaAction } from "@/lib/insights/taxonomy";
+
+/** Published Insights articles by ID, for the enquiry context (built at deploy). */
+export type ArticleTitles = Record<string, { title: string; path: string }>;
+
+/**
+ * Where an enquiry came from, read from the address an Insights call to
+ * action links to (/contact/?article=…&action=…&product=…). Each value is
+ * checked against an allowlist: an unknown article, action or product is
+ * simply ignored, and nothing else in the address is read.
+ */
+type EnquiryContext = {
+  article: { id: string; title: string; path: string } | null;
+  action: CtaAction | null;
+  product: string | null;
+};
+
+const NO_ARTICLES: ArticleTitles = {};
+
+function readContext(articles: ArticleTitles): EnquiryContext {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("article") ?? "";
+  const action = params.get("action") ?? "";
+  const product = productByCode(params.get("product") ?? "")?.label ?? null;
+  const article = Object.prototype.hasOwnProperty.call(articles, id) ? { id, ...articles[id] } : null;
+  return {
+    article,
+    action: Object.prototype.hasOwnProperty.call(CTA_ACTIONS, action) ? (action as CtaAction) : null,
+    product,
+  };
+}
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -107,11 +138,26 @@ function formatBytes(bytes: number) {
 export function ProjectForm({
   accessKey,
   subject = "New project enquiry",
+  articles = NO_ARTICLES,
+  sentUrl,
 }: {
   accessKey: string;
   subject?: string;
+  /** Published Insights articles, so an enquiry from one names it. */
+  articles?: ArticleTitles;
+  /**
+   * Where Web3Forms sends a visitor whose browser posted the form without
+   * JavaScript, once the message is accepted (/contact/sent/).
+   */
+  sentUrl?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  const [context, setContext] = useState<EnquiryContext>({ article: null, action: null, product: null });
+  // Native validation applies until the script runs (a browser without
+  // JavaScript posts the form straight to Web3Forms); then the form's own
+  // messages take over.
+  const [enhanced, setEnhanced] = useState(false);
+  const inFlight = useRef(false);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
   const [files, setFiles] = useState<{ name: string; size: number }[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -119,6 +165,27 @@ export function ProjectForm({
   const fileRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
   const uploadId = useId();
+
+  useEffect(() => {
+    setEnhanced(true);
+    const next = readContext(articles);
+    setContext(next);
+    // A product chosen in an article starts the "what are you making"
+    // answer; the visitor can change it like any other field.
+    const field = formRef.current?.elements.namedItem("product") as HTMLInputElement | null;
+    if (next.product && field && !field.value) field.value = next.product;
+  }, [articles]);
+
+  /** The visitor says the enquiry is not about the article: forget it. */
+  function clearContext() {
+    const field = formRef.current?.elements.namedItem("product") as HTMLInputElement | null;
+    if (field && context.product && field.value === context.product) field.value = "";
+    setContext({ article: null, action: null, product: null });
+    const url = new URL(window.location.href);
+    for (const key of ["article", "action", "product"]) url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", url);
+    formRef.current?.querySelector<HTMLElement>("input[name='name']")?.focus();
+  }
 
   // The form unmounts on success, so move focus to the confirmation; the
   // live region below is always in the DOM, so the change is announced.
@@ -168,6 +235,9 @@ export function ProjectForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // One submission at a time: a double click or a repeated Enter while
+    // the first is on its way sends nothing more.
+    if (inFlight.current) return;
     const form = event.currentTarget;
 
     // Validate every required control and show the messages together.
@@ -197,15 +267,23 @@ export function ProjectForm({
     const enquiry = ENQUIRY_LABELS[params.get("enquiry") ?? ""];
 
     const formData = new FormData(form);
+    // The hidden fields that serve the no-JavaScript post are replaced here.
+    for (const key of ["access_key", "subject", "from_name", "redirect"]) formData.delete(key);
+    const kind = context.action ? CTA_ACTIONS[context.action].subject : enquiry;
     formData.append("access_key", accessKey);
-    formData.append("subject", enquiry ? `${subject} (${enquiry})` : subject);
+    formData.append("subject", kind ? `${subject} (${kind})` : subject);
     formData.append("from_name", "madebyobra website");
     if (enquiry) formData.append("enquiry", enquiry);
+    if (context.action) formData.append("enquiry_type", CTA_ACTIONS[context.action].subject);
+    if (context.article) {
+      formData.append("source_article", `${context.article.title} (${siteConfig.url}${context.article.path})`);
+    }
     for (const key of UTM_PARAMS) {
       const value = params.get(key);
       if (value) formData.append(key, value.slice(0, 100));
     }
 
+    inFlight.current = true;
     setStatus("submitting");
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -215,16 +293,26 @@ export function ProjectForm({
       });
       const data = await response.json();
       if (data.success) {
-        // The event only: nothing typed into the form goes to analytics.
-        track("contact_form_submit", { section: "contact_form" });
+        // The message is accepted: show that first, so nothing after this
+        // (analytics included) can turn a received enquiry into an error.
         setStatus("success");
         form.reset();
         setFiles([]);
+        // Only once Web3Forms has accepted the message. The events only:
+        // nothing typed into the form goes to analytics.
+        track("contact_form_submit", { section: "contact_form" });
+        track("generate_lead", {
+          section: context.article ? "insights_article" : "contact_form",
+          article_id: context.article?.id,
+          action: context.action ?? undefined,
+        });
       } else {
         setStatus("error");
       }
     } catch {
       setStatus("error");
+    } finally {
+      inFlight.current = false;
     }
   }
 
@@ -254,9 +342,41 @@ export function ProjectForm({
       <form
         ref={formRef}
         onSubmit={handleSubmit}
-        noValidate
+        noValidate={enhanced}
+        action="https://api.web3forms.com/submit"
+        method="post"
+        encType="multipart/form-data"
         className="form-card"
       >
+        {/* For a browser without JavaScript: the form posts straight to
+            Web3Forms, which sends the visitor on to /contact/sent/ once it
+            has accepted the message (and shows its own error otherwise). */}
+        <input type="hidden" name="access_key" value={accessKey} />
+        <input type="hidden" name="subject" value={subject} />
+        <input type="hidden" name="from_name" value="madebyobra website" />
+        {sentUrl && <input type="hidden" name="redirect" value={sentUrl} />}
+        {(context.article || context.action || context.product) && (
+          <div className="enquiry-context" role="note" aria-label="About this enquiry">
+            {context.action && (
+              <p className="type-small">
+                <span className="font-semibold">{CTA_ACTIONS[context.action].topic}</span>
+              </p>
+            )}
+            {context.article && (
+              <p className="type-small text-muted">
+                From the article{" "}
+                <a href={context.article.path} className="text-link">
+                  {context.article.title}
+                </a>
+              </p>
+            )}
+            <p className="type-small">
+              <button type="button" className="text-link" onClick={clearContext}>
+                Not about this? Remove
+              </button>
+            </p>
+          </div>
+        )}
         <div className="form-grid">
           {/* Honeypot: Web3Forms rejects the submission if this is filled. */}
           <input
@@ -316,10 +436,12 @@ export function ProjectForm({
           <Field label="What are you looking to make?" error={errors.product}>
             {({ id, describedBy, invalid }) => (
               <input
+                key={context.product ?? "product"}
                 id={id}
                 name="product"
                 type="text"
                 required
+                defaultValue={context.product ?? undefined}
                 placeholder="Caps, tees, a full range..."
                 autoComplete="off"
                 aria-describedby={describedBy}
@@ -354,26 +476,45 @@ export function ProjectForm({
             )}
           </Field>
 
-          <Field label="Target launch / event date" optional>
-            {({ id }) => (
+          <Field
+            label="Target launch / event date"
+            optional
+            hint={
+              context.action === "feasibility"
+                ? "If it’s for an event, the goods need to arrive before it. Give the event date and, if you know it, the date the goods must be delivered."
+                : undefined
+            }
+          >
+            {({ id, describedBy }) => (
               <input
                 id={id}
                 name="date"
                 type="text"
                 placeholder="A date, a month or a season"
                 autoComplete="off"
+                aria-describedby={describedBy}
                 className={control}
               />
             )}
           </Field>
 
-          <Field label="Tell us more about your project" optional wide>
-            {({ id }) => (
+          <Field
+            label="Tell us more about your project"
+            optional
+            wide
+            hint={
+              context.action === "confidential"
+                ? "Keep it general if the project isn’t public yet: no names or artwork needed. A redacted brief is fine."
+                : undefined
+            }
+          >
+            {({ id, describedBy }) => (
               <textarea
                 id={id}
                 name="message"
                 rows={3}
                 placeholder="The idea, audience, where it will be sold or given..."
+                aria-describedby={describedBy}
                 className={control}
               />
             )}

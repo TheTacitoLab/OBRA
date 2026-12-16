@@ -178,13 +178,14 @@ export function AgencyDecision() {
               Enquire now
             </Button>
           </div>
-          {/* Quieter than the pair above: /notes/ until agency notes are
-              published (cluster "agencies" in content/notes.ts). */}
+          {/* Quieter than the pair above: the Insights library, where
+              articles written for agencies also appear in the guide's
+              further reading below. */}
           <div>
             <p className="type-small text-muted">
               Looking for practical production advice?
             </p>
-            <ArrowLink href="/notes/">Browse agency notes</ArrowLink>
+            <ArrowLink href="/insights/">Browse Insights</ArrowLink>
           </div>
         </div>
       </div>

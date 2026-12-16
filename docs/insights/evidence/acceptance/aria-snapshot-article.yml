@@ -1,0 +1,103 @@
+- main:
+  - article:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Home":
+            - /url: /
+        - listitem:
+          - text: /
+          - link "Insights":
+            - /url: /insights/
+        - listitem:
+          - text: /
+          - link "Planning":
+            - /url: /insights/category/planning/
+    - 'heading "Synthetic test package: when do the goods need to arrive?" [level=1]'
+    - text: Planning
+    - time: 14 Dec 2026
+    - paragraph: By Test Author Production lead
+    - paragraph: "Synthetic excerpt for the importer tests: a short line that sits under the title on a card."
+    - figure "Synthetic caption for the hero picture.":
+      - img "Synthetic alt text for the hero picture"
+      - text: Synthetic caption for the hero picture.
+    - paragraph: Synthetic opening paragraph. It stands in for the first lines of an article and says nothing true about anything.
+    - paragraph: A second synthetic paragraph, so the opening has two paragraphs like a real piece.
+    - heading "First synthetic section" [level=2]
+    - paragraph: A synthetic paragraph under the first heading. Then the synthetic paragraph continues with a second sentence.
+    - 'region "Table: First synthetic section"':
+      - 'table "Table: First synthetic section"':
+        - caption: "Table: First synthetic section"
+        - rowgroup:
+          - row "Synthetic column one Synthetic column two Synthetic column three":
+            - columnheader "Synthetic column one"
+            - columnheader "Synthetic column two"
+            - columnheader "Synthetic column three"
+        - rowgroup:
+          - row "Row one, first cell Row one, second cell Row one, third cell":
+            - rowheader "Row one, first cell"
+            - cell "Row one, second cell"
+            - cell "Row one, third cell"
+          - row "Row two, first cell Row two, second cell Row two, third cell":
+            - rowheader "Row two, first cell"
+            - cell "Row two, second cell"
+            - cell "Row two, third cell"
+          - row "Row three, first cell Row three, second cell Row three, third cell":
+            - rowheader "Row three, first cell"
+            - cell "Row three, second cell"
+            - cell "Row three, third cell"
+          - row "Row four, first cell Row four, second cell Row four, third cell":
+            - rowheader "Row four, first cell"
+            - cell "Row four, second cell"
+            - cell "Row four, third cell"
+    - paragraph: A synthetic paragraph after the table.
+    - complementary "Next step":
+      - paragraph: Tell us when the goods need to arrive, not just the event date, and we’ll check what’s achievable.
+      - link "Check my dates":
+        - /url: /contact/?article=11111111-1111-4111-8111-111111111111&action=feasibility&product=gifting
+    - heading "Second synthetic section" [level=2]
+    - paragraph:
+      - text: A synthetic paragraph with
+      - link "a synthetic outside link":
+        - /url: https://example.com/synthetic-reference
+      - text: in it.
+    - heading "Third synthetic section" [level=2]
+    - blockquote:
+      - paragraph: "Synthetic quotation with blanks: ___ units to ___ by ___."
+    - paragraph: A closing synthetic paragraph.
+    - region "Sources":
+      - heading "Sources" [level=2]
+      - list:
+        - listitem:
+          - link "Synthetic reference for the tests":
+            - /url: https://example.com/synthetic-reference
+    - complementary "Related page":
+      - paragraph: Related page
+      - link "Merchandise for events":
+        - /url: /events/
+  - heading "More Insights." [level=2]
+  - list:
+    - listitem:
+      - article:
+        - paragraph:
+          - text: Costs
+          - time: 1 Dec 2026
+        - heading "Synthetic related article two" [level=3]:
+          - link "Synthetic related article two":
+            - /url: /insights/synthetic-related-two/
+        - paragraph: Synthetic excerpt for synthetic-related-two.
+    - listitem:
+      - article:
+        - paragraph:
+          - text: Planning
+          - time: 1 Dec 2026
+        - heading "Synthetic related article one" [level=3]:
+          - link "Synthetic related article one":
+            - /url: /insights/synthetic-related-one/
+        - paragraph: Synthetic excerpt for synthetic-related-one.
+  - heading "Get in touch." [level=2]
+  - paragraph: Whether you’ve got a finished brief or the beginnings of an idea, we’d be happy to hear about it.
+  - link "Get in touch":
+    - /url: /contact/
+  - link "hello@madebyobra.com":
+    - /url: mailto:hello@madebyobra.com

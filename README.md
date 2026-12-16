@@ -22,7 +22,14 @@ npm run lint
 npm run typecheck
 npm run check:links   # after a build: every internal link and #fragment resolves
 npm run check:media   # every homepage and About photograph is publicly reachable
+npm run test:unit     # Insights: parser, checks, file route, (dormant) CMS
+npm run insights -- check        # check every article in content/insights/
 ```
+
+The build reads Insights articles from `content/insights/` and stops if
+any of them fails a check. Publishing is a pull request that the owner
+merges (`docs/insights/PUBLISHING.md`). The Sanity Studio is switched
+off (`docs/insights/CONFIG.md`, Dormant: Sanity Studio).
 
 ## Structure
 
@@ -34,7 +41,11 @@ app/
   festivals/ events/ brands/ artists/   Audience landing pages (one template)
   agencies/              The agency guide: long-form, its own layout
   [slug]/page.tsx        Product landing pages (one template)
-  what-we-make/ who-for/ services/ about/ notes/ contact/ privacy/
+  what-we-make/ who-for/ services/ about/ contact/ privacy/
+  insights/              Insights library: listing, pages, topics, articles,
+                         search, withdrawn page (410), and the Studio
+                         preview (page.sanity.tsx: built only with the
+                         Studio switched on)
   robots.ts sitemap.ts   robots.txt and sitemap.xml, generated at build
 components/
   site/                  Header, Footer, Logo, Container, Section, Editorial,
@@ -52,7 +63,8 @@ components/
   agencies/              The agencies page's own pieces (hero and intro
                          sections, the guide, quantity bands, pricing
                          strip, short version, closing CTA)
-  notes/                 NoteList, article rendering
+  insights/              Library cards, article template and body,
+                         search, the (dormant) Studio preview frame
   (about)                app/about/page.tsx reads content/about.ts
   forms/                 ProjectForm (Web3Forms), on /contact/ only
 content/
@@ -65,15 +77,34 @@ content/
   audiences.ts           Per-audience landing page content (not agencies)
   agencies.ts            Agency guide: metadata, contents, FAQ, links, images
   pricing.ts             Published prices (approved figures only)
-  notes.ts               Notes entries (example content to replace)
+  insights/              Insights articles: articles/<slug>/article.md
+                         with its pictures, people.yml, topics.yml and
+                         routes.json (the address history)
+lib/insights/            Insights: package parser, release checks, public
+                         projection, routes and redirects, search index;
+                         files/ (the file route: build, pictures, address
+                         history, pull request checklist); the dormant
+                         Sanity adapter and export/backup
 lib/                     siteConfig (incl. tracking IDs), metadata helper,
                          schema.org builders, attribution constants,
                          inline-link syntax, titleFit (display-face widths
                          for fitted titles and tile labels), media (image
                          URLs), consent (cookie choice + Consent Mode),
                          analytics (consent-gated events)
-scripts/                 preview-noindex.mjs (runs as npm postbuild),
-                         check-links.mjs, check-media.mjs
+scripts/                 insights-content.ts (prebuild: reads and checks
+                         content/insights/), insights.ts (the sessions'
+                         commands: npm run insights -- new|prepare|check|
+                         pr|stamp|withdraw|restore|clean-image),
+                         insights-postbuild.ts and preview-noindex.mjs
+                         (postbuild), serve-staging.mjs, check-links.mjs,
+                         check-media.mjs; dormant CMS scripts
+                         (insights-pull.ts, insights-export.ts,
+                         insights-backup-verify.ts)
+studio/                  The Insights CMS editor (Sanity Studio): switched off
+netlify/sanity-functions/ The CMS's signed endpoints: not deployed (Netlify
+                         deploys only netlify/functions/)
+docs/insights/           Publishing guide, article format, decision
+                         record, configuration, release, backup, test log
 public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
 ```
 
@@ -353,9 +384,18 @@ off-white alternate; lime and lilac carry the call-outs.
   the direct loaders then switch off so nothing is counted twice.
 - **Events** (`lib/analytics.ts`, sent only with analytics consent):
   `get_in_touch_click`, `who_for_tile_click`, `product_tile_click`,
-  `service_tile_click`, `notes_click`, `contact_form_submit`, plus the
-  agency guide's `agency_*` events, each with `section`, `category`,
-  `destination` and `page_path` only. Nothing typed into a form is sent.
+  `service_tile_click`, `insights_click` (was `notes_click`),
+  `contact_form_submit`, plus the agency guide's `agency_*` events, each
+  with `section`, `category`, `destination` and `page_path` only.
+  Insights adds `commercial_link_click`, `enquiry_click`,
+  `resource_download` and `generate_lead` (once per accepted enquiry)
+  with article and destination IDs: see `docs/insights/CONFIG.md`.
+  Nothing typed into a form is sent, and an analytics failure never
+  blocks an enquiry.
+- **No tracking** on the Insights preview page, on branch and preview
+  deploys (decided at build time from Netlify's `CONTEXT`; the banner
+  still shows), or in a staff browser opted out with
+  `?staff-no-track=on` (undo with `?staff-no-track=off`).
 - **Search Console** is verified by a DNS TXT record on madebyobra.com,
   outside this code.
 
@@ -379,8 +419,7 @@ off-white alternate; lime and lilac carry the call-outs.
   deploys too (it reads Netlify's `CONTEXT` and never touches production).
 - **Structured data**: one Organization and WebSite node, reused by
   `@id`; WebPage + BreadcrumbList per page (structured data only: no page
-  shows breadcrumbs); Article for notes, with a Person author when the note
-  names one. No FAQPage markup (Google shows FAQ rich results only for
+  shows breadcrumbs); Article for each Insights article, with its named Person author. No FAQPage markup (Google shows FAQ rich results only for
   government and health sites) and no Product markup on category pages.
 - **Click events**: links carry `data-track` (plus `data-track-section`
   and `data-track-category`). `Attribution.tsx` reports them through
@@ -398,13 +437,18 @@ off-white alternate; lime and lilac carry the call-outs.
 
 ## Notes / placeholders
 
-- **Notes** entries in `content/notes.ts` are example pieces written to set
-  the structure and tone. Replace before launch. A note can carry a real
-  named `author`, an `updated` date, a lead `image`, `toc: true` for long
-  pieces, `related` slugs and `cluster: "agencies"` (a link to the agency
-  guide at its foot, and a listing on that page); body text takes inline
-  links as `[label](/path/)`. The five planned agency pieces are listed
-  there.
+- **Insights** replaces Notes (`/notes/` redirects to `/insights/`; the
+  three original notes answer 410 Gone). Articles are files in
+  `content/insights/` (article package v1, with their pictures, the
+  people file and the address history), written by sessions from the
+  owner's templates and published when the owner merges the batch's pull
+  request. The build checks every file and fails closed, leaving the
+  previous site live. The routine is in `docs/insights/PUBLISHING.md`
+  (owner) and in `AGENTS.md` under "Publishing Insights" (sessions). The
+  format is in `docs/insights/ARTICLE-PACKAGE-V1.md`, and the reasons and
+  what was dropped are in `docs/insights/02-DECISION-RECORD.md`. The
+  Sanity Studio (`studio/`, `lib/insights/sanity/`,
+  `netlify/sanity-functions/`) is kept but switched off.
 - **Enquiries**: every general "Get in touch" leads to `/contact/` (H1
   "Let's make something great.", on three lines at every width), the only
   page with the full form. `/start-a-project/` and `/brief` 301 there

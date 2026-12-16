@@ -80,6 +80,44 @@ export function consentModeFor(choice: ConsentChoice) {
  *
  * Built from the constants above so the two halves cannot drift apart.
  */
+/**
+ * Pages and browsers that never send analytics or show the banner: the
+ * CMS preview frame (drafts must not be measured), and staff browsers
+ * that opted out by visiting any page with ?staff-no-track=on (undo with
+ * ?staff-no-track=off). The flag is a preference the visitor asked for,
+ * kept in this browser only.
+ */
+export const NO_TRACK_KEY = "mbo-no-track";
+export const NO_TRACK_PATHS = ["/insights/preview/"];
+/** Query parameters that are ours, not the visitor's, kept out of analytics. */
+export const INTERNAL_PARAMS = ["article", "action", "product", "enquiry", "staff-no-track"];
+
+/**
+ * Branch and preview deploys (staging) never load analytics or marketing
+ * tags and never send events, so reviews and synthetic test enquiries stay
+ * out of the live GA4 property. The banner still shows, so the page can be
+ * reviewed as visitors see it. Decided at build time from Netlify's
+ * CONTEXT (next.config.ts); production and local builds are unaffected.
+ */
+export const ANALYTICS_OFF_FOR_DEPLOY = ["branch-deploy", "deploy-preview"].includes(process.env.NEXT_PUBLIC_DEPLOY_CONTEXT ?? "");
+
+export function trackingSuppressed(): boolean {
+  if (typeof window === "undefined") return true;
+  if (NO_TRACK_PATHS.some((path) => window.location.pathname.startsWith(path))) return true;
+  try {
+    return window.localStorage.getItem(NO_TRACK_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The page address for analytics, without our own parameters. */
+export function analyticsLocation(): string {
+  const url = new URL(window.location.href);
+  for (const key of INTERNAL_PARAMS) url.searchParams.delete(key);
+  return url.toString();
+}
+
 export function consentBootstrapScript() {
   const gtmId = siteConfig.analytics.gtmId;
   const gtm = gtmId
@@ -95,6 +133,12 @@ export function consentBootstrapScript() {
     "var m=c.m?'granted':'denied';",
     "gtag('consent','update',{analytics_storage:c.a?'granted':'denied',ad_storage:m,ad_user_data:m,ad_personalization:m});}",
     "}catch(e){}",
-    gtm,
+    // Staff opt-out switch and the no-track pages; GTM stays off there.
+    `var nt=false;try{var q=/[?&]staff-no-track=(on|off)(&|$)/.exec(location.search);`,
+    `if(q){if(q[1]==='on'){localStorage.setItem(${JSON.stringify(NO_TRACK_KEY)},'1');}else{localStorage.removeItem(${JSON.stringify(NO_TRACK_KEY)});}`,
+    "var u=new URL(location.href);u.searchParams.delete('staff-no-track');history.replaceState(history.state,'',u);}",
+    `nt=localStorage.getItem(${JSON.stringify(NO_TRACK_KEY)})==='1'||${JSON.stringify(NO_TRACK_PATHS)}.some(function(p){return location.pathname.indexOf(p)===0;});`,
+    "}catch(e){}",
+    gtm && !ANALYTICS_OFF_FOR_DEPLOY ? `if(!nt){${gtm}}` : "",
   ].join("");
 }

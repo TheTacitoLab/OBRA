@@ -1,0 +1,121 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://madebyobra.com/#organization",
+        "name": "madebyobra",
+        "url": "https://madebyobra.com/",
+        "description": "British bespoke merchandise design and manufacturing studio for agencies, festivals, events, artists and brands. Original apparel, product development and full-service production.",
+        "slogan": "Less bland. More brand.",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://madebyobra.com/brand/madebyobra.png"
+        },
+        "email": "hello@madebyobra.com",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "email": "hello@madebyobra.com",
+          "contactType": "enquiries"
+        },
+        "sameAs": [
+          "https://www.instagram.com/madebyobra/",
+          "https://www.linkedin.com/company/madebyobra/"
+        ],
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "TACITO Group"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "GB"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://madebyobra.com/#website",
+        "url": "https://madebyobra.com/",
+        "name": "madebyobra",
+        "inLanguage": "en-GB",
+        "publisher": {
+          "@id": "https://madebyobra.com/#organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://madebyobra.com/insights/synthetic-test-package/#webpage",
+        "url": "https://madebyobra.com/insights/synthetic-test-package/",
+        "name": "Synthetic test package: when do the goods need to arrive?",
+        "description": "Synthetic description for the importer tests. It is long enough to pass the length check and is never published anywhere.",
+        "inLanguage": "en-GB",
+        "isPartOf": {
+          "@id": "https://madebyobra.com/#website"
+        },
+        "breadcrumb": {
+          "@id": "https://madebyobra.com/insights/synthetic-test-package/#breadcrumb"
+        }
+      },
+      {
+        "@type": "BlogPosting",
+        "@id": "https://madebyobra.com/insights/synthetic-test-package/#article",
+        "headline": "Synthetic test package: when do the goods need to arrive?",
+        "description": "Synthetic description for the importer tests. It is long enough to pass the length check and is never published anywhere.",
+        "articleSection": "Planning",
+        "datePublished": "2026-12-14T09:30:00.000Z",
+        "dateModified": "2026-12-14T09:30:00.000Z",
+        "wordCount": 145,
+        "inLanguage": "en-GB",
+        "image": [
+          "https://madebyobra.com/insights-media/634e00f4c0f20337/1440.webp"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Test Author",
+          "jobTitle": "Production lead",
+          "worksFor": {
+            "@id": "https://madebyobra.com/#organization"
+          }
+        },
+        "publisher": {
+          "@id": "https://madebyobra.com/#organization"
+        },
+        "mainEntityOfPage": {
+          "@id": "https://madebyobra.com/insights/synthetic-test-package/#webpage"
+        },
+        "isPartOf": {
+          "@id": "https://madebyobra.com/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://madebyobra.com/insights/synthetic-test-package/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://madebyobra.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Insights",
+            "item": "https://madebyobra.com/insights/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Planning",
+            "item": "https://madebyobra.com/insights/category/planning/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Synthetic test package: when do the goods need to arrive?"
+          }
+        ]
+      }
+    ]
+  }
+]

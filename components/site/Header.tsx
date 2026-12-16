@@ -73,8 +73,8 @@ export function Header() {
       className,
       "aria-current": currentState(link),
       "data-lit": lit ? "true" : undefined,
-      ...(link.href === "/notes/"
-        ? { "data-track": "notes_click", "data-track-section": section }
+      ...(link.href === "/insights/"
+        ? { "data-track": "insights_click", "data-track-section": section }
         : {}),
     };
     return link.section ? (

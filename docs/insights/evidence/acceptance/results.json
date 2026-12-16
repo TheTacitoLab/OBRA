@@ -1,0 +1,552 @@
+{
+  "ranAt": "2026-12-16T17:04:20.218Z",
+  "elapsedSeconds": 99,
+  "summary": {
+    "pass": 57,
+    "partial": 8,
+    "blocked": 3
+  },
+  "results": [
+    {
+      "id": "01.1",
+      "title": "Route inventory: every baseline route survives except /notes/ (301 to /insights/) and the three retired notes (410)",
+      "status": "pass",
+      "details": "24 baseline routes: all 200 on the branch except /notes/ (301 → /insights/) and the three retired notes (410). Added: /contact/sent/, /insights/, /insights/gone/",
+      "evidence": [
+        "route-diff.txt"
+      ]
+    },
+    {
+      "id": "01.2",
+      "title": "Captures: unchanged pages match the baseline apart from the navigation label",
+      "status": "pass",
+      "details": "/ @390: 0% of pixels differ\n/ @1280: 0.289% of pixels differ (area (361, 13, 919, 63))\n/agencies/ @390: 0% of pixels differ\n/agencies/ @1280: 0.325% of pixels differ (area (361, 13, 919, 63))\n/contact/ @390: 0% of pixels differ\n/contact/ @1280: 0.283% of pixels differ (area (361, 13, 919, 63))\n/about/ @390: 0% of pixels differ\n/about/ @1280: 0.322% of pixels differ (area (361, 13, 919, 63))\n/headwear/ @390: 0% of pixels differ\n/headwear/ @1280: 0.332% of pixels differ (area (361, 13, 919, 63))",
+      "evidence": [
+        "shots/01-home-390-branch.jpg",
+        "shots/01-home-1280-branch.jpg",
+        "shots/01-agencies-390-branch.jpg",
+        "shots/01-agencies-1280-branch.jpg",
+        "shots/01-contact-390-branch.jpg",
+        "shots/01-contact-1280-branch.jpg",
+        "shots/01-about-390-branch.jpg",
+        "shots/01-about-1280-branch.jpg",
+        "shots/01-headwear-390-branch.jpg",
+        "shots/01-headwear-1280-branch.jpg"
+      ]
+    },
+    {
+      "id": "01.3",
+      "title": "Original interactions: mobile menu, cookie banner and settings, contact footer",
+      "status": "pass",
+      "details": "banner shown, reject stored a refusal; menu opens with Insights listed; Escape closes it; footer has the email link and Insights; cookie settings reopen from the footer",
+      "evidence": [
+        "shots/01-cookie-banner-390.jpg",
+        "shots/01-mobile-menu-390.jpg"
+      ]
+    },
+    {
+      "id": "01.4",
+      "title": "Navigation reads Insights, with the active state on Insights, its articles and archives",
+      "status": "pass",
+      "details": "/: not current; /insights/: page; /insights/synthetic-test-package/: page; /insights/category/planning/: page; /insights/page/2/: page",
+      "evidence": []
+    },
+    {
+      "id": "02.1",
+      "title": "Both old index variants: /notes and /notes/ → one 301 to /insights/",
+      "status": "pass",
+      "details": "/notes → 301 /insights/ (200); /notes/ → 301 /insights/ (200)",
+      "evidence": []
+    },
+    {
+      "id": "02.2",
+      "title": "Query variants keep their parameters through the redirect",
+      "status": "pass",
+      "details": "/notes/?utm_source=newsletter&utm_medium=email → /insights/?utm_source=newsletter&utm_medium=email; /notes?ref=x → /insights/?ref=x (local stand-in; confirm on the Netlify staging deploy)",
+      "evidence": []
+    },
+    {
+      "id": "02.3-blanks-are-not-product",
+      "title": "Retired note /notes/blanks-are-not-product/: 410 Gone with the recovery page, both forms of the address",
+      "status": "pass",
+      "details": "/notes/blanks-are-not-product/ 410; /notes/blanks-are-not-product 410; /notes/blanks-are-not-product/?ref=newsletter 410 (baseline 200); the recovery page links to /insights/ and the homepage and is noindex",
+      "evidence": []
+    },
+    {
+      "id": "02.3-costing-a-collection",
+      "title": "Retired note /notes/costing-a-collection/: 410 Gone with the recovery page, both forms of the address",
+      "status": "pass",
+      "details": "/notes/costing-a-collection/ 410; /notes/costing-a-collection 410; /notes/costing-a-collection/?ref=newsletter 410 (baseline 200); the recovery page links to /insights/ and the homepage and is noindex",
+      "evidence": []
+    },
+    {
+      "id": "02.3-what-actually-sells-on-site",
+      "title": "Retired note /notes/what-actually-sells-on-site/: 410 Gone with the recovery page, both forms of the address",
+      "status": "pass",
+      "details": "/notes/what-actually-sells-on-site/ 410; /notes/what-actually-sells-on-site 410; /notes/what-actually-sells-on-site/?ref=newsletter 410 (baseline 200); the recovery page links to /insights/ and the homepage and is noindex",
+      "evidence": []
+    },
+    {
+      "id": "02.4",
+      "title": "Retired notes leave no trace: not in the library, the sitemap or the search index, and no /insights/ copy",
+      "status": "pass",
+      "details": "blanks-are-not-product: absent; /insights/blanks-are-not-product/ 404; costing-a-collection: absent; /insights/costing-a-collection/ 404; what-actually-sells-on-site: absent; /insights/what-actually-sells-on-site/ 404; no search index while the library is empty",
+      "evidence": []
+    },
+    {
+      "id": "02.5",
+      "title": "Unrelated and mistyped paths are not redirected",
+      "status": "pass",
+      "details": "/notes/unknown-note/ 404; /notes/unknown-note 404; /notesfoo/ 404; /notes/blanks-are-not-product/extra/ 404",
+      "evidence": []
+    },
+    {
+      "id": "02.6",
+      "title": "The library starts empty on the branch: a calm empty state, no topics, no search",
+      "status": "pass",
+      "details": "/insights/ 200 with no cards; search, page 2 and topic archives 404 until there are articles",
+      "evidence": []
+    },
+    {
+      "id": "03.1",
+      "title": "Private editorial data absent from every public file (HTML, RSC payloads, JSON, JS, headers, redirects)",
+      "status": "pass",
+      "details": "103 text files scanned for 11 private values (brief, opportunity, intent, query, evidence, checks, uncredited reviewer, rights basis, import fingerprint): none found",
+      "evidence": []
+    },
+    {
+      "id": "03.2",
+      "title": "Search index holds public fields only",
+      "status": "pass",
+      "details": "fields: id, path, title, excerpt, category, date, tags, text (tags = the public product, service and segment labels); X-Robots-Tag: noindex",
+      "evidence": []
+    },
+    {
+      "id": "03.3",
+      "title": "Studio switched off: no preview page, no CMS endpoint, no scheduled CMS job, nothing in the export points at the CMS",
+      "status": "pass",
+      "details": "/insights/preview/ 404 on both builds; the preview page is not compiled (next.config.ts pageExtensions); no preview header rule and no CMS host in any exported file; CMS endpoints parked in netlify/sanity-functions/ (Netlify deploys only netlify/functions/); CMS backup workflow has no schedule (manual only, and inert without its secret); the prebuild reaches the CMS code only with INSIGHTS_SOURCE=sanity; /api/insights/* 404",
+      "evidence": []
+    },
+    {
+      "id": "03.4",
+      "title": "Withdrawn and earlier URLs serve nothing of the old content",
+      "status": "pass",
+      "details": "withdrawn → 410 (recovery page, noindex: meta); no page file in the export",
+      "evidence": []
+    },
+    {
+      "id": "03.5",
+      "title": "Who can approve and publish: only the owner, by merging",
+      "status": "partial",
+      "details": "File route: nothing reaches the live site except through a merge into main, which triggers the one production deploy; AGENTS.md (Publishing Insights) tells every session to merge only when the owner says so, and the owner's GitHub account is the only one with merge rights unless the owner grants more. Not testable here: the repository's collaborator list and branch protection are the owner's GitHub settings. (The dormant Studio's role rules still pass against the emulator: tests/unit/operations.test.ts.)",
+      "evidence": []
+    },
+    {
+      "id": "04",
+      "title": "Import of the synthetic package: one draft, 3 H2s, 3×4 table, quotation, outside link, pending hero, unresolved profiles, open checks, no publish",
+      "status": "pass",
+      "details": "ok: produces exactly one well-formed private draft\nok: has three H2s in order\nok: has a three-column table with four body rows\nok: keeps the quotation\nok: keeps the outside link and the reference\nok: leaves the hero pending, profiles unresolved and checks open\nok: creates exactly one private draft and offers it again on an exact repeat\nok: writes nothing for an invalid file",
+      "evidence": []
+    },
+    {
+      "id": "05",
+      "title": "Rejection: broken YAML, duplicate key, unknown status, invalid path, wrong segment, unsafe media, unsupported content, duplicate slug, repeated import, conflicting edit, permission denial; no partial writes",
+      "status": "pass",
+      "details": "ok: rejects broken YAML\nok: rejects a duplicate key\nok: rejects an unknown status (or any unknown field)\nok: rejects an invalid destination path\nok: rejects an invalid related path\nok: rejects the wrong segment for the sector\nok: rejects unsafe media\nok: rejects unsupported content\nok: rejects a duplicate slug across live, draft and redirected routes\nok: offers the existing draft for an exact repeat\nok: never creates two drafts from concurrent imports of the same file\nok: gives the address to one of two concurrent imports with the same slug\nok: writes nothing for an invalid file\nok: replaces a chosen draft only at the reviewed revision, keeping bound images\nok: lets a writer import and edit drafts but not approve, publish or write live documents\nok: refuses every write from a viewer",
+      "evidence": []
+    },
+    {
+      "id": "06",
+      "title": "Writing: a filled-in template becomes an article package, then pictures, links, related articles, preview, correction",
+      "status": "partial",
+      "details": "Everything after conversion runs here on synthetic files (15.4: new, check, prepare, pull request text, stamp, withdraw; 15.5: every rule). The conversion itself (the owner's template, a PDF or a brief → package v1) is done by a session reading the document and cannot be tested until the owner supplies a filled-in template; the rule is exact conversion, asking the owner for any missing field (AGENTS.md, PUBLISHING.md).",
+      "evidence": []
+    },
+    {
+      "id": "07.4",
+      "title": "Publication rules (file route): every mechanical check passes before the build; human checks go to the owner; production needs dates",
+      "status": "pass",
+      "details": "ok: builds the library from files through the core\nok: lets a preview build show an undated article, but a production build needs the date\nok: lists the checks only a person can give, per article, for the pull request\nok: does not let open editorial checks or missing sign-offs stop the build: they go to the owner",
+      "evidence": []
+    },
+    {
+      "id": "07.1",
+      "title": "Published synthetic package: detail page, grid, dates, category, related links and sitemap",
+      "status": "pass",
+      "details": "detail 200, one H1, date 14 Dec 2026; grid lists 3 cards, newest (the sample) first; Planning archive lists it; sitemap includes it, not its earlier or withdrawn URLs; 17 internal links resolve 200",
+      "evidence": [
+        "shots/07-sample-article-1280.jpg",
+        "shots/07-sample-grid-1280.jpg"
+      ]
+    },
+    {
+      "id": "07.2",
+      "title": "Cache freshness: HTML is never long-cached; search index revalidates",
+      "status": "pass",
+      "details": "no rule in _headers gives HTML or the search index a max-age above 0; Netlify serves HTML with max-age=0, must-revalidate and purges its CDN on every atomic deploy (confirm the response headers on the staging deploy)",
+      "evidence": []
+    },
+    {
+      "id": "07.3",
+      "title": "Publish a batch by merging one pull request: one production deploy, no manual deployment",
+      "status": "blocked",
+      "details": "Needs a real pull request on GitHub with Netlify deploy previews switched on, and the merge into main that triggers Netlify's production build. Tested here instead: a production-context build refuses an undated article (15.3), the session stamps dates before merging (15.4), and the build fails closed on any problem (15.3). Run it with the first real batch.",
+      "evidence": []
+    },
+    {
+      "id": "08.1",
+      "title": "Zero entries: empty state, no pagination, no search",
+      "status": "pass",
+      "details": "empty state: \"Insights . What changes the price of a shirt? When do the boxes need to arrive? Practical answers to the questions that come up when you’re getting merchandise …\"",
+      "evidence": []
+    },
+    {
+      "id": "08.2",
+      "title": "One entry: one card, no pagination",
+      "status": "pass",
+      "details": "1 card, no pagination, no search",
+      "evidence": []
+    },
+    {
+      "id": "08.3",
+      "title": "Thirteen entries: 12 + 1 over two pages; page 1 redirects; invalid pages 404; self-canonical",
+      "status": "pass",
+      "details": "12 + 1 cards, no duplicates; /insights/page/1/ → 301 /insights/; pages 3, 0, 02, abc, -1 → 404; page 2 canonical is itself",
+      "evidence": []
+    },
+    {
+      "id": "08.4",
+      "title": "Several hundred entries (300, same publication time): stable order, no duplicates or gaps across 25 pages",
+      "status": "pass",
+      "details": "300 cards over 25 pages, all unique, page 26 → 404; order matches date-then-ID order",
+      "evidence": []
+    },
+    {
+      "id": "08.5",
+      "title": "Keyboard: topic filters, Back, reset to All",
+      "status": "pass",
+      "details": "Tab reaches \"Planning\" (focus outline solid 2px); Enter opens /insights/category/planning/ with \"Planning\" marked current; Back returns to /insights/; All resets",
+      "evidence": []
+    },
+    {
+      "id": "08.6",
+      "title": "Search: results, empty results, reset and Back (13 entries)",
+      "status": "pass",
+      "details": "\"sampling\": 13 articles match “sampling”. | \"zzqxv\": No articles match “zzqxv”. | Back: 13 articles match “sampling”.",
+      "evidence": [
+        "shots/08-search-empty-1280.jpg"
+      ]
+    },
+    {
+      "id": "08.7",
+      "title": "No JavaScript: listing, pagination, topics and search form all work",
+      "status": "pass",
+      "details": "cards, pagination and topics navigate; search submits to /insights/search/?q=delivery and shows: \"Home Insights SEARCH. Search every Insights article by title, topic, product or the words in it. Search Insights Search Clear Search needs JavaScript. You can s…\"",
+      "evidence": [
+        "shots/08-nojs-search-1280.jpg"
+      ]
+    },
+    {
+      "id": "09.1",
+      "title": "Raw response carries the article without JavaScript",
+      "status": "pass",
+      "details": "content-type text/html; charset=utf-8; title, H2s, table (caption, scope=\"col\") and body present in the HTML",
+      "evidence": []
+    },
+    {
+      "id": "09.2",
+      "title": "Title, description, canonical, robots and social cards",
+      "status": "pass",
+      "details": "title \"Synthetic test package for the importer | madebyobra.\"; og:type article, og:image https://madebyobra.com/insights-media/634e00f4c0f20337/1440.webp; twitter:card summary_large_image; sparse topic archive noindex",
+      "evidence": []
+    },
+    {
+      "id": "09.3",
+      "title": "HTTP headers for special pages",
+      "status": "pass",
+      "details": "/insights/gone/ x-robots-tag: noindex; /insights/search/ x-robots-tag: noindex (the local stand-in applies both the exact and the /* rule, so values repeat; harmless either way). The Studio preview page is not built while the Studio is off (03.3).",
+      "evidence": []
+    },
+    {
+      "id": "09.4",
+      "title": "Sitemap inclusion and exclusion",
+      "status": "pass",
+      "details": "23 URLs; includes /insights/ and the articles; excludes /notes/, the retired notes, preview, search, gone, contact/sent, page 1, earlier and withdrawn URLs and the noindex topic archive",
+      "evidence": []
+    },
+    {
+      "id": "09.5",
+      "title": "JSON-LD matches the visible facts",
+      "status": "partial",
+      "details": "Article: headline = H1, datePublished 2026-12-14, author Test Author (visible), no uncredited reviewer; BreadcrumbList matches the visible trail. External validators (Rich Results Test, validator.schema.org) are not reachable from this environment: run them on the staging URL.",
+      "evidence": [
+        "jsonld-sample.json"
+      ]
+    },
+    {
+      "id": "09.6",
+      "title": "No public test fixtures: the real build contains no fixture content",
+      "status": "pass",
+      "details": "48 files of the real build scanned: no synthetic articles, fixture images or fixture sources; fixture snapshots are refused in a Netlify production build (lib/insights/source.ts)",
+      "evidence": []
+    },
+    {
+      "id": "10.1",
+      "title": "One CTA; its link carries only the article ID, the action and the product code",
+      "status": "pass",
+      "details": "one CTA: /contact/?article=11111111-1111-4111-8111-111111111111&action=feasibility&product=gifting",
+      "evidence": []
+    },
+    {
+      "id": "10.2",
+      "title": "From the article (product decision): click-through, visible and changeable context, direct form",
+      "status": "pass",
+      "details": "URL params: article, action, product; context \"Check a delivery date From the article Synthetic test package: when do the goods need to arrive? Not about this? Remove\"; product prefilled \"Gifting\"; Remove clears context, URL and prefill; enquiry_click {article_id, action: feasibility}; 2 analytics request(s) blocked",
+      "evidence": [
+        "shots/10-contact-with-context-1280.jpg"
+      ]
+    },
+    {
+      "id": "10.3",
+      "title": "From a confidential agency guide: confidential context; unknown values are ignored",
+      "status": "pass",
+      "details": "confidential: \"A confidential project From the article Synthetic test package: when do the goods need to arrive? Not about this? Remove\"; unknown article/action/product and personal fields in the URL are ignored",
+      "evidence": [
+        "shots/10-contact-confidential-390.jpg"
+      ]
+    },
+    {
+      "id": "10.4",
+      "title": "Missing inputs: messages beside the fields, focus on the first, nothing sent",
+      "status": "pass",
+      "details": "Add your name so we know who to reply to. | Add an email address so we can reply. | Tell us what you are looking to make. | Choose a rough quantity, or 'Not sure yet'.; focus on \"name\"; no request",
+      "evidence": [
+        "shots/10-missing-inputs-1280.jpg"
+      ]
+    },
+    {
+      "id": "10.5",
+      "title": "Accepted enquiry (sandboxed): one request, permitted context only, confirmation focused, one generate_lead without personal data",
+      "status": "pass",
+      "details": "1 request despite a double click and a repeat; fields include source_article, enquiry_type, utm_source and no budget; confirmation focused (\"Message received.Tha\"); events: contact_form_submit, generate_lead; generate_lead {\"page_path\":\"/contact/\",\"section\":\"insights_article\",\"article_id\":\"11111111-1111-4111-8111-111111111111\",\"action\":\"feasibility\"}; no name, email, organisation or message in any event",
+      "evidence": [
+        "shots/10-accepted-1280.jpg"
+      ]
+    },
+    {
+      "id": "10.6",
+      "title": "Rejected upload: over 10 MB in total is refused before sending",
+      "status": "pass",
+      "details": "\"Please keep attachments under 10MB in total.\"; selection cleared; nothing sent",
+      "evidence": [
+        "shots/10-upload-rejected-1280.jpg"
+      ]
+    },
+    {
+      "id": "10.7",
+      "title": "Service error: the visitor is told, no lead is recorded",
+      "status": "pass",
+      "details": "\"Something went wrong sending your message. Please email us at hello@madebyobra.c…\"; no generate_lead",
+      "evidence": []
+    },
+    {
+      "id": "10.8",
+      "title": "Analytics offline: enquiry still accepted",
+      "status": "pass",
+      "details": "analytics hosts blocked (1 request(s) refused) and gtag throwing: confirmation shown, 1 request",
+      "evidence": []
+    },
+    {
+      "id": "10.9",
+      "title": "Opt-out: with analytics refused (and the staff switch) no event is recorded",
+      "status": "pass",
+      "details": "refused: enquiry sent, 0 events, 0 analytics requests; staff switch: enquiry sent, 0 events, 0 analytics requests",
+      "evidence": []
+    },
+    {
+      "id": "10.10",
+      "title": "No-JavaScript route: the form posts straight to the form service, which returns the visitor to /contact/sent/",
+      "status": "partial",
+      "details": "form action https://api.web3forms.com/submit (POST, multipart) with redirect https://madebyobra.com/contact/sent/; /contact/sent/ is 200 and noindex; no budget field. Not submitted to Web3Forms from here (no real enquiries).",
+      "evidence": []
+    },
+    {
+      "id": "11.1",
+      "title": "An earlier URL redirects in one hop to the current one, keeping the query",
+      "status": "pass",
+      "details": "/insights/synthetic-package-renamed/ → 301 /insights/synthetic-test-package/?utm_source=x → 200",
+      "evidence": []
+    },
+    {
+      "id": "11.2",
+      "title": "Unpublished article: 410 with recovery links, gone from listing, archive, sitemap and search",
+      "status": "pass",
+      "details": "410 with links back into the library; absent from the listing and the sitemap; no page file (stale page removed by the rebuild)",
+      "evidence": []
+    },
+    {
+      "id": "11.3",
+      "title": "Rename twice (all prior paths straight to the final), rename back without a loop, collisions refused, unpublish to 410 with incoming-link warnings, restore",
+      "status": "pass",
+      "details": "ok: keeps a changed address as a permanent redirect, straight to the newest\nok: never gives an address to a second article\nok: withdraws an article: every address it had answers 410 Gone\nok: brings a withdrawn article back only by an explicit restore, at its own address\nok: refuses an article folder deleted without a withdrawal\nok: checks that the history only moves forward from the base branch\nok: collapses two renames into direct one-hop rules\nok: allows renaming back to an earlier slug without a loop\nok: refuses a rename onto another article's path\nok: answers 410 for withdrawn articles and reports collisions\nok: redirects every earlier address straight to the latest after two renames\nok: refuses an address another article holds, or a reserved one\nok: unpublishes to a 410, keeps the words as a draft and warns about incoming links",
+      "evidence": []
+    },
+    {
+      "id": "11.4",
+      "title": "Cancellation, and scheduling",
+      "status": "partial",
+      "details": "Scheduling is not offered: a future publication date fails the build (files.test.ts: refuses a future date). Dates are stored in UTC and shown in Europe/London; a date the owner gives is stored at 12:00 UTC, the same calendar day in London all year. Cancelling is closing the pull request without merging: nothing reaches main, so nothing is published. That is GitHub's behaviour and was not exercised here.",
+      "evidence": []
+    },
+    {
+      "id": "12.1",
+      "title": "Reliability: a failing file stops the build with nothing written; the same files build the same site; history and dates only move forward; (dormant CMS) backup round trips",
+      "status": "pass",
+      "details": "ok: restores every document into an empty store and rebuilds the same public site\nok: reads the CMS's own dataset export format, with image references as file pointers\nok: exports every article as Markdown with a private manifest and checksums\nok: rejects malformed backup lines and skips the CMS's own system records\nok: builds the same snapshot and pictures twice from the same files\nok: stops on a format error, naming the file and line\nok: keeps the first publication date fixed\nok: records a signed notification as a publishJob with bounded fields",
+      "evidence": []
+    },
+    {
+      "id": "12.2",
+      "title": "Redeploy, backup and restore, rollback",
+      "status": "partial",
+      "details": "File route: the articles, pictures, people and URL history are files in Git, so every version is kept and any earlier state can be rebuilt (git revert, or Netlify's Publish deploy on an earlier production deploy; RELEASE.md). A full rebuild from the repository is what every build does (15.1). Not demonstrated on Netlify here: no staging site is connected to this environment.",
+      "evidence": []
+    },
+    {
+      "id": "13.1",
+      "title": "Views at 320, 390, 768, 1280 and 1920: no horizontal overflow; wide table scrolls in its own region",
+      "status": "pass",
+      "details": "7 pages × 5 widths, no horizontal overflow. table @320 scrolls inside its region: true",
+      "evidence": [
+        "shots/13-insights-320.jpg",
+        "shots/13-article-320.jpg",
+        "shots/13-long-titles-320.jpg",
+        "shots/13-contact-context-320.jpg",
+        "shots/13-insights-390.jpg",
+        "shots/13-article-390.jpg",
+        "shots/13-topic-390.jpg",
+        "shots/13-long-titles-390.jpg",
+        "shots/13-retired-note-390.jpg",
+        "shots/13-contact-context-390.jpg",
+        "shots/13-gone-390.jpg",
+        "shots/13-insights-768.jpg",
+        "shots/13-article-768.jpg",
+        "shots/13-long-titles-768.jpg",
+        "shots/13-contact-context-768.jpg",
+        "shots/13-insights-1280.jpg",
+        "shots/13-article-1280.jpg",
+        "shots/13-long-titles-1280.jpg",
+        "shots/13-contact-context-1280.jpg",
+        "shots/13-insights-1920.jpg",
+        "shots/13-article-1920.jpg",
+        "shots/13-long-titles-1920.jpg",
+        "shots/13-contact-context-1920.jpg"
+      ]
+    },
+    {
+      "id": "13.2",
+      "title": "Image fallback: an article with no picture gets the drawn panel on its card",
+      "status": "pass",
+      "details": "card without a hero renders the decorative panel (aria-hidden)",
+      "evidence": []
+    },
+    {
+      "id": "13.3",
+      "title": "Zoom (reflow): 1280px at 400% (= 320 CSS px) and 200% (= 640 CSS px)",
+      "status": "pass",
+      "details": "320 CSS px: no two-dimensional scrolling; 640 CSS px: no two-dimensional scrolling",
+      "evidence": []
+    },
+    {
+      "id": "13.4",
+      "title": "Keyboard: skip link, focus order and visible focus on the article",
+      "status": "pass",
+      "details": "skip link first; 59 stops checked; table region reachable; every stop shows a focus indicator",
+      "evidence": []
+    },
+    {
+      "id": "13.5",
+      "title": "Screen reader structure: landmarks, one H1, heading order, named regions, alt text, table headers",
+      "status": "partial",
+      "details": "insights: ok; article: ok; topic: ok; long-titles: ok; retired-note: ok (lang=\"en-GB\" checked via axe). Accessibility tree saved. Automated structure only: a person using VoiceOver/NVDA should read the article and submit the form before release.",
+      "evidence": [
+        "aria-snapshot-article.yml"
+      ]
+    },
+    {
+      "id": "13.6",
+      "title": "axe-core (WCAG 2.2 A/AA rules) on the Insights pages and the contact form",
+      "status": "pass",
+      "details": "insights: no violations\narticle: no violations\ntopic: no violations\nlong-titles: color-contrast: 1× inactive control, exempt under WCAG 1.4.3 (span[data-disabled=\"true\"])\nretired-note: no violations\ncontact-context: no violations\ngone: no violations\nsearch: no violations\npage-2: no violations",
+      "evidence": []
+    },
+    {
+      "id": "13.7",
+      "title": "Reduced motion and the cookie overlay",
+      "status": "pass",
+      "details": "0 running animation(s) after load and scroll under reduced motion; cookie banner covers 39% of a 390×844 screen and is not modal (the page stays usable); first Tab stop with the banner open: \"Skip to content\"",
+      "evidence": [
+        "shots/13-cookie-overlay-article-390.jpg"
+      ]
+    },
+    {
+      "id": "14",
+      "title": "Handover: the owner runs a batch (template → pull request → preview → merge) without a developer",
+      "status": "blocked",
+      "details": "Needs the owner's first real batch: a filled-in template, the people in people.yml, Netlify deploy previews switched on, and a merge. The one-page guide (PUBLISHING.md) and AGENTS.md (Publishing Insights) give the routine; 15.4 runs every session step on synthetic files.",
+      "evidence": []
+    },
+    {
+      "id": "15.1",
+      "title": "Published from files: the build reads content files through the core; every picture size is served, without metadata",
+      "status": "pass",
+      "details": "snapshot source fixture:files; 3 cards; article picture served at 480, 768, 1024, 1440, 1600 px (WebP, no metadata); 4:3 card crop 960×720",
+      "evidence": []
+    },
+    {
+      "id": "15.2",
+      "title": "Dates: \"Updated\" shows only for a material revision",
+      "status": "pass",
+      "details": "revised article: \"Updated 10 Dec 2026\"; unrevised article: no Updated label",
+      "evidence": []
+    },
+    {
+      "id": "15.3",
+      "title": "A failing file fails the build and writes nothing; a production build refuses an undated article",
+      "status": "pass",
+      "details": "missing alt text: prebuild exits 1 naming the rule, snapshot untouched; undated article: preview check passes, production prebuild exits 1 (\"no publication date. Stamp the batch before merging\"), snapshot untouched",
+      "evidence": []
+    },
+    {
+      "id": "15.4",
+      "title": "The session routine on synthetic files: new, prepare, check, pull request text, stamp, change of URL, withdraw, no reuse, restore",
+      "status": "pass",
+      "details": "new → check of the empty skeleton refused → check before prepare refused → prepare → check → production check before stamp refused → pr → stamp → production check after stamp → unrecorded change of URL refused → prepare (change of URL) → check after the change of URL → withdraw → check after withdrawal → reusing the withdrawn address refused → the folder back without a restore refused → restore (the owner's decision) → check after restore. Pull request text saved as pr-body-sample.md.",
+      "evidence": [
+        "pr-body-sample.md"
+      ]
+    },
+    {
+      "id": "15.5",
+      "title": "File route rules: format, taxonomy, slugs, links, related articles, unique SEO titles and descriptions, body rules, pictures (alt, rights, metadata, size, type, stray files), people, dates",
+      "status": "pass",
+      "details": "ok: accepts the repository fields only in repository mode (plain v1 imports refuse them)\nok: builds an empty library from an empty content folder\nok: stops on a format error, naming the file and line\nok: stops on a taxonomy error\nok: stops when the slug and the folder disagree, or the slug is reserved\nok: stops on a link to a page that does not exist, and accepts links between articles\nok: stops on a related article that does not exist, or the article itself\nok: stops on a duplicate SEO title or description\nok: stops on a body rule (heading order)\nok: stops when the author is not in people.yml\nok: stops without alt text or without the rights holder and basis\nok: stops on a picture that still carries metadata\nok: stops on a picture too small for its role, of the wrong type, missing or unused\nok: accepts a text-only article\nok: refuses a future date and a revision before publication\nok: shows Updated only for a material revision\nok: stamps only inside the details block\nok: refuses a new article whose address is not recorded, until prepare records it",
+      "evidence": []
+    },
+    {
+      "id": "15.6",
+      "title": "Pull request check: history and dates against main, unit tests, type check and lint on every pull request",
+      "status": "partial",
+      "details": "Workflow present (.github/workflows/insights-checks.yml); its Insights step run here against origin/main passes, and the unit tests, type check and lint pass locally. It has not run on GitHub yet: it runs on the first pull request.",
+      "evidence": []
+    },
+    {
+      "id": "15.7",
+      "title": "A preview link on every pull request",
+      "status": "blocked",
+      "details": "Netlify posts a Deploy Preview link on each pull request when deploy previews are on for the site. That is a Netlify setting this environment cannot see or change; PUBLISHING.md says exactly what to switch on. Previews are noindex, send no analytics, and send enquiries to the form sandbox when WEB3FORMS_SANDBOX_KEY is set.",
+      "evidence": []
+    }
+  ]
+}
