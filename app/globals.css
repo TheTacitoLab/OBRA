@@ -207,12 +207,12 @@
   --text-page: calc(var(--text-base) * 0.9);
   --text-section: calc(var(--text-base) * 0.8);
   /* The homepage headline from 1024px: its longer line is 70% of the
-     screen wide. Less only on a screen too short for its two lines with
-     the eyebrow, the line and the arrow around them (22rem), and held
-     between 52px and 192px. */
+     screen wide. Less only on a screen too short for its two lines and
+     the gap under them (2.2 of its size) with the eyebrow, the line and
+     the arrow around them (22rem), and held between 52px and 192px. */
   --text-hero: clamp(
     3.25rem,
-    min(calc(70vw / var(--hero-fit)), calc((100vh - 22rem) / 1.9)),
+    min(calc(70vw / var(--hero-fit)), calc((100vh - 22rem) / 2.2)),
     12rem
   );
 
@@ -489,7 +489,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   /* Below 1024px the headline is the base size, in three lines. Less only
      on a screen too short for the group (16.5rem is everything in the
      hero that does not scale with the headline; its three lines and the
-     gap under them are 3.15 of its size), and never wider than the
+     gap under them are 3.3 of its size), and never wider than the
      column whatever else. */
   @media (max-width: 1023.98px) {
     .hero-title {
@@ -498,7 +498,7 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
         calc(99cqw / var(--hero-fit-narrow)),
         max(
           1.125rem,
-          min(var(--text-base), calc((var(--hero-vh) - 16.5rem) / 3.15))
+          min(var(--text-base), calc((var(--hero-vh) - 16.5rem) / 3.3))
         )
       );
     }
@@ -581,13 +581,15 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   /* Below 1024px the line is sized from the headline (its longer line
      comes to about 95% of the headline's width on phones), between 13
-     and 17px, and never wider than the column. The gap above it grows
-     with the headline too, so tablets meet the desktop's. */
+     and 17px, and never wider than the column. The gap above it is room
+     to breathe, not a line space: it opens with the height of the screen
+     on phones and with the headline on tablets, where it meets the
+     desktop's. */
   @media (max-width: 1023.98px) {
     .hero-sub {
       --sub-gap: max(
-        clamp(1rem, 0.6rem + 1.1vh, 1.5rem),
-        calc(var(--hero-size) * 0.42)
+        clamp(1rem, 0.6rem + 2.2vh, 2.25rem),
+        calc(var(--hero-size) * 0.58)
       );
       --sub-size: min(
         calc(99cqw / var(--hero-sub-fit)),
@@ -595,9 +597,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       );
     }
   }
+  /* From 1024px the gap is a share of the headline, so the two stay as
+     far apart on a wide screen as on a laptop. */
   @media (min-width: 1024px) {
     .hero-sub {
-      --sub-gap: clamp(1.625rem, 1.2rem + 1vh, 1.875rem);
+      --sub-gap: clamp(2.375rem, calc(var(--hero-size) * 0.44), 3.75rem);
       --sub-size: clamp(1rem, 0.58rem + 0.42vw + 0.36vh, 1.5rem);
     }
   }
