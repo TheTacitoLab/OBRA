@@ -71,7 +71,28 @@ export async function publishHandler(
   return json(202, { queued: true });
 }
 
-export type DeployStatusEnv = { NETLIFY_DEPLOY_WEBHOOK_SECRET?: string };
+export type DeployStatusEnv = {
+  NETLIFY_DEPLOY_WEBHOOK_SECRET?: string;
+  /** The dataset this function writes status into. */
+  SANITY_DATASET?: string;
+  INSIGHTS_PRODUCTION_DATASET?: string;
+  /** Optional: the one branch whose deploys the staging dataset follows (others are ignored). */
+  INSIGHTS_STAGING_BRANCH?: string;
+};
+
+/**
+ * Netlify sends every deploy's notifications (production, branch, preview)
+ * to each configured URL. Each dataset records only its own: production
+ * deploys into the production dataset, other deploys (optionally one
+ * branch) into staging, so neither Publishing screen shows the other's
+ * builds.
+ */
+export function deployBelongsHere(deploy: { context?: unknown; branch?: unknown }, env: DeployStatusEnv): boolean {
+  const production = env.INSIGHTS_PRODUCTION_DATASET || "production";
+  if (env.SANITY_DATASET === production) return deploy.context === "production";
+  if (deploy.context === "production") return false;
+  return !env.INSIGHTS_STAGING_BRANCH || deploy.branch === env.INSIGHTS_STAGING_BRANCH;
+}
 
 type Deploy = {
   id?: unknown;
@@ -90,7 +111,7 @@ const text = (value: unknown, max: number) => (typeof value === "string" ? value
 
 export async function deployStatusHandler(request: Request, env: DeployStatusEnv, store: ContentStore | null): Promise<Response> {
   if (request.method !== "POST") return json(405, { error: "method not allowed" });
-  if (!env.NETLIFY_DEPLOY_WEBHOOK_SECRET || !store) return json(503, { error: "not configured" });
+  if (!env.NETLIFY_DEPLOY_WEBHOOK_SECRET || !env.SANITY_DATASET || !store) return json(503, { error: "not configured" });
   const body = await readBody(request);
   if (body === null) return json(413, { error: "too large" });
   const verdict = verifyNetlifySignature(body, request.headers.get("x-webhook-signature"), env.NETLIFY_DEPLOY_WEBHOOK_SECRET);
@@ -103,6 +124,7 @@ export async function deployStatusHandler(request: Request, env: DeployStatusEnv
     return json(400, { error: "bad request" });
   }
   if (typeof deploy.id !== "string" || !/^[a-f0-9]{24}$/.test(deploy.id)) return json(400, { error: "bad request" });
+  if (!deployBelongsHere(deploy, env)) return json(202, { ignored: true });
   const state = text(deploy.state, 20);
   await store.commit([
     {

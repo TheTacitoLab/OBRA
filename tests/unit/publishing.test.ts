@@ -69,16 +69,47 @@ describe("deploy notifications", () => {
     const store = lake.storeFor(actors.publisher);
     const secret = "test-jws-secret";
     const body = JSON.stringify({ id: "0123456789abcdef01234567", state: "error", context: "branch-deploy", branch: "staging", title: "Insights: update insight", error_message: "Build failed: x".padEnd(900, "!"), created_at: "2026-12-16T10:00:00Z" });
-    const ok = await deployStatusHandler(new Request("https://example.test/", { method: "POST", body, headers: { "x-webhook-signature": signNetlify(body, secret) } }), { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret }, store);
+    const ok = await deployStatusHandler(new Request("https://example.test/", { method: "POST", body, headers: { "x-webhook-signature": signNetlify(body, secret) } }), { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret, SANITY_DATASET: "staging" }, store);
     assert.equal(ok.status, 200);
     const job = lake.all().find((doc) => doc._type === "publishJob")!;
     assert.equal(job._id, "publishJob.0123456789abcdef01234567");
     assert.equal(job.state, "error");
     assert.equal((job.error as string).length, 500);
 
-    const forged = await deployStatusHandler(new Request("https://example.test/", { method: "POST", body, headers: { "x-webhook-signature": signNetlify(body, "other") } }), { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret }, store);
+    const forged = await deployStatusHandler(new Request("https://example.test/", { method: "POST", body, headers: { "x-webhook-signature": signNetlify(body, "other") } }), { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret, SANITY_DATASET: "staging" }, store);
     assert.equal(forged.status, 401);
-    const tampered = await deployStatusHandler(new Request("https://example.test/", { method: "POST", body: body.replace("error", "ready"), headers: { "x-webhook-signature": signNetlify(body, secret) } }), { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret }, store);
+    const tampered = await deployStatusHandler(new Request("https://example.test/", { method: "POST", body: body.replace("error", "ready"), headers: { "x-webhook-signature": signNetlify(body, secret) } }), { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret, SANITY_DATASET: "staging" }, store);
     assert.equal(tampered.status, 401);
+  });
+
+  it("records each deploy only in its own dataset", async () => {
+    const lake = new ContentLake();
+    const store = lake.storeFor(actors.publisher);
+    const secret = "test-jws-secret";
+    const send = (deploy: Record<string, string>, env: Record<string, string>) => {
+      const body = JSON.stringify({ id: deploy.id, state: "ready", context: deploy.context, branch: deploy.branch });
+      return deployStatusHandler(
+        new Request("https://example.test/", { method: "POST", body, headers: { "x-webhook-signature": signNetlify(body, secret) } }),
+        { NETLIFY_DEPLOY_WEBHOOK_SECRET: secret, ...env },
+        store,
+      );
+    };
+    const live = { id: "a".repeat(24), context: "production", branch: "main" };
+    const staging = { id: "b".repeat(24), context: "branch-deploy", branch: "staging" };
+    const preview = { id: "c".repeat(24), context: "deploy-preview", branch: "feature" };
+    const production = { SANITY_DATASET: "production" };
+    const stagingOnly = { SANITY_DATASET: "staging", INSIGHTS_STAGING_BRANCH: "staging" };
+
+    assert.equal((await send(live, production)).status, 200);
+    assert.equal((await send(staging, production)).status, 202);
+    assert.equal((await send(preview, production)).status, 202);
+    assert.equal((await send(live, stagingOnly)).status, 202);
+    assert.equal((await send(staging, stagingOnly)).status, 200);
+    assert.equal((await send(preview, stagingOnly)).status, 202);
+    assert.equal((await send(preview, { SANITY_DATASET: "staging" })).status, 200);
+    assert.equal((await send(live, { SANITY_DATASET: "live", INSIGHTS_PRODUCTION_DATASET: "live" })).status, 200);
+    assert.equal((await send(live, {})).status, 503);
+    const recorded = lake.all().filter((doc) => doc._type === "publishJob").map((doc) => doc.deployId).sort();
+    assert.deepEqual(recorded, [live.id, staging.id, preview.id].sort());
   });
 });
