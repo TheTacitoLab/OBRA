@@ -47,8 +47,9 @@ export type InsightDoc = {
   cta?: { label?: string; action?: string; after?: string | null };
   related?: string[];
   unresolvedRelated?: string[];
-  references?: { _key: string; label?: string; url?: string }[];
+  references?: { _type?: "source"; _key: string; label?: string; url?: string }[];
   media?: {
+    _type?: "mediaEntry";
     _key: string;
     key?: string;
     role?: string;
@@ -65,6 +66,7 @@ export type InsightDoc = {
     query?: string;
     evidence?: string[];
     checks?: {
+      _type?: "check";
       _key: string;
       text?: string;
       closedBy?: string | null;
@@ -257,8 +259,9 @@ export function recordToFields(record: ArticleRecord, key: () => string): Omit<I
     cta: { label: record.cta.label, action: record.cta.action, after: record.cta.after },
     related: [...record.related],
     unresolvedRelated: [...(record.unresolvedRelated ?? [])],
-    references: record.references.map((reference) => ({ _key: key(), label: reference.label, url: reference.url })),
+    references: record.references.map((reference) => ({ _type: "source", _key: key(), label: reference.label, url: reference.url })),
     media: record.media.map((entry) => ({
+      _type: "mediaEntry",
       _key: key(),
       key: entry.key,
       role: entry.role,
@@ -273,6 +276,7 @@ export function recordToFields(record: ArticleRecord, key: () => string): Omit<I
       query: record.editorial.query,
       evidence: [...record.editorial.evidence],
       checks: record.editorial.checks.map((check) => ({
+        _type: "check",
         _key: key(),
         text: check.text,
         closedBy: null,

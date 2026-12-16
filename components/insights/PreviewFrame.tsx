@@ -6,9 +6,7 @@ import type { PublicArticle } from "@/lib/insights/types";
 import { Section } from "@/components/site/Section";
 import { InsightArticle } from "./InsightArticle";
 import { InsightGrid } from "./InsightCard";
-
-export const PREVIEW_MESSAGE = "mbo-insights-preview";
-export const PREVIEW_READY = "mbo-insights-preview-ready";
+import { PREVIEW_MESSAGE, PREVIEW_READY } from "./previewProtocol";
 
 type Incoming = { type: typeof PREVIEW_MESSAGE; version: 1; article: unknown; related?: unknown };
 

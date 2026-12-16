@@ -600,8 +600,8 @@ export async function closeCheck(
   const hashes = articleHashes(docToRecord(doc, env.cdn).record);
   const checks = (doc.editorial?.checks ?? []).map((check) => {
     if (check._key !== input.checkKey) return check;
-    if (input.reopen) return { _key: check._key, text: check.text, closedBy: null, closedAt: null, scope: check.scope ?? "all" };
-    return { ...check, closedBy: env.actor.name, closedAt: nowIso(env), scope: input.scope ?? check.scope ?? "all", hashes };
+    if (input.reopen) return { _type: "check" as const, _key: check._key, text: check.text, closedBy: null, closedAt: null, scope: check.scope ?? "all" };
+    return { ...check, _type: "check" as const, closedBy: env.actor.name, closedAt: nowIso(env), scope: input.scope ?? check.scope ?? "all", hashes };
   });
   if (!checks.some((check) => check._key === input.checkKey)) throw new OperationError("That check no longer exists.");
   const mutation: Mutation = state.draft
@@ -951,7 +951,7 @@ export async function duplicateAsDraft(env: Env, input: { articleId: string }): 
   copy.previousPaths = [];
   copy.editorial = {
     ...(copy.editorial ?? {}),
-    checks: (copy.editorial?.checks ?? []).map((check) => ({ _key: check._key, text: check.text, closedBy: null, closedAt: null, scope: check.scope ?? "all" })),
+    checks: (copy.editorial?.checks ?? []).map((check) => ({ _type: "check" as const, _key: check._key, text: check.text, closedBy: null, closedAt: null, scope: check.scope ?? "all" })),
   };
   copy.media = (copy.media ?? []).map((entry) => ({
     ...entry,

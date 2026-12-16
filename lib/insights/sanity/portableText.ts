@@ -22,7 +22,7 @@ export type PtTextBlock = {
   children: (PtSpan | { _type: string; _key: string })[];
 };
 export type PtMediaToken = { _type: "mediaToken"; _key: string; key: string };
-export type PtTable = { _type: "dataTable"; _key: string; header: string[]; rows: { _key: string; cells: string[] }[] };
+export type PtTable = { _type: "dataTable"; _key: string; header: string[]; rows: { _type?: "row"; _key: string; cells: string[] }[] };
 export type PtBlock = PtTextBlock | PtMediaToken | PtTable | { _type: string; _key: string };
 
 const DECORATORS: Mark[] = ["strong", "em"];
@@ -199,7 +199,7 @@ export function bodyToPt(body: BodyBlock[], key: () => string): PtBlock[] {
           _type: "dataTable",
           _key: key(),
           header: [...block.header],
-          rows: block.rows.map((cells) => ({ _key: key(), cells: [...cells] })),
+          rows: block.rows.map((cells) => ({ _type: "row", _key: key(), cells: [...cells] })),
         });
         break;
       case "media":
