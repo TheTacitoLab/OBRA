@@ -87,8 +87,14 @@ accounts. **To be confirmed by the owner** (nothing here was guessed):
 ## Missing access (reported, not guessed)
 
 - **Live site**: madebyobra.com was blocked by this session's network
-  policy at the start; access was requested at the end of the build
-  (see the manifest's "live" column).
+  policy at the start, so the audit used a build of `origin/main`
+  (d56a62a). Access was granted at the end, and the live site was
+  checked on 16 Dec 2026 (GET requests only): every manifest URL's live
+  status is in the manifest's `live_check` column; the visible text of
+  `/`, `/notes/`, the three notes, `/contact/`, `/agencies/`,
+  `/headwear/` and `/privacy/`, and the whole of `sitemap.xml` and
+  `robots.txt`, are identical to that build. So the baseline used
+  throughout matches production.
 - **Netlify**: no account access, so the plan, build minutes/credits,
   environment variables, deploy notifications and staging deploys could
   not be inspected or configured.

@@ -126,6 +126,26 @@ going through this site's release checks at the moment of release (spec:
 "optional scheduling if reliable"). Times are shown in Europe/London and
 stored in UTC.
 
+## Live site before release (16 Dec 2026)
+
+Read-only checks against production (GET requests only), once
+madebyobra.com was reachable from this session:
+
+- `public-checks.mjs https://madebyobra.com`: **9/15**, exactly the
+  baseline build's result. The six failures are the Insights changes not
+  yet released (`/notes/` still answers 200, `/insights/` and its pages
+  404, the sitemap has no `/insights/`, there is no preview page). The
+  three notes are 200 and self-canonical, unknown `/notes/` paths 404,
+  production is indexable, no test fixtures. Output:
+  [`evidence/live-public-checks.txt`](evidence/live-public-checks.txt).
+- Every URL in the route manifest probed without following redirects:
+  statuses in its `live_check` column, all as the manifest's "before"
+  column says (`/404.html` itself answers 200 when asked for by name).
+- Live versus the baseline build (`origin/main`, d56a62a): identical
+  visible text on 9 pages, identical `sitemap.xml` (23 URLs, lastmod
+  included) and `robots.txt`. The baseline every comparison used is
+  production.
+
 ## After an authorised release
 
 Run the read-only checks against production (GET requests only):
