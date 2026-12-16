@@ -406,11 +406,28 @@ off-white alternate; lime and lilac carry the call-outs.
   links as `[label](/path/)`. The five planned agency pieces are listed
   there.
 - **Enquiries**: every general "Get in touch" leads to `/contact/` (H1
-  "Tell us about your project."), the only page with the full form.
-  `/start-a-project/` and `/brief` 301 there directly (`netlify.toml`).
-- **Form** posts to Web3Forms from the client. File attachments are sent as
-  multipart data; whether they are delivered depends on the Web3Forms plan
-  attached to the access key.
+  "Let's make something great.", on three lines at every width), the only
+  page with the full form. `/start-a-project/` and `/brief` 301 there
+  directly (`netlify.toml`).
+- **Contact page** (`.contact` in `globals.css`): from 1024px two equal
+  halves with a generous gap, the headline, copy and email link on the
+  left and the form on the right, both centred on the screen under the
+  header (the section is at least a screen tall; where the form is taller
+  than the screen the words stay centred in view while it scrolls). Below
+  1024px the words sit above the form. The headline is the page title
+  size, fitted to its half when that is narrower (`--fit-em`).
+- **Form** (`ProjectForm.tsx`) sits in a card (`.form-card`: the page's
+  own colour, a 1px hairline, 20px corners, a soft wide shadow, 24px of
+  padding on phones up to 40px on desktop). Name, email, what they want
+  to make and an estimated quantity (which includes "Not sure yet") are
+  required; organisation, date, the message and the files are optional.
+  The fields are in two columns where the card has about 450px inside it
+  and in one where it has not (a container query, so a narrow desktop
+  half behaves like a phone); in two columns each field's label, control
+  and message sit on shared rows (subgrid), so a wrapped label or an
+  error never puts a row out of line. It posts to Web3Forms from the
+  client. File attachments are sent as multipart data; whether they are
+  delivered depends on the Web3Forms plan attached to the access key.
 - **Contact** - `hello@madebyobra.com` in `lib/siteConfig.ts` is a placeholder;
   confirm the exact mailbox.
 - **Redirects** for retired URLs live in `netlify.toml`.

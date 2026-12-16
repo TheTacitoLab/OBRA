@@ -2294,8 +2294,183 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
 
   /* -------------------------------------------------------------------
+     Contact (/contact/): the words and the form.
+
+     Below 1024px they stack: the headline and its copy, then the form in
+     its card. From 1024px they are two equal halves with a generous gap,
+     both centred on the screen under the header: the section is at least
+     a screen tall, and where the card is taller than the screen the
+     words stay centred in view while the form scrolls past.
+
+     The headline is the page title size like every other, and only ever
+     smaller: the size at which its longest line still fits its half
+     (--fit-em, from lib/titleFit.ts).
+     ------------------------------------------------------------------- */
+  .contact__wrap {
+    padding-top: calc(var(--spacing-header) + var(--spacing-section));
+    padding-bottom: var(--spacing-section);
+  }
+  .contact__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+  }
+  .contact__intro {
+    container-type: inline-size;
+  }
+  .contact__title {
+    font-size: min(
+      var(--text-page),
+      calc(100cqi * 0.97 / var(--fit-em))
+    );
+  }
+  .contact__lede {
+    margin-top: var(--spacing-head);
+    max-width: 38ch;
+  }
+  @media (min-width: 1024px) {
+    .contact__wrap {
+      /* The header's bar, then the same room above the content as below
+         it, so the two halves sit in the middle of what is left. */
+      --contact-top: calc(4.75rem + clamp(2rem, 5vh, 4rem));
+      --contact-foot: clamp(2rem, 5vh, 4rem);
+      --contact-view: calc(100vh - var(--contact-top) - var(--contact-foot));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+      padding-top: var(--contact-top);
+      padding-bottom: var(--contact-foot);
+    }
+    @supports (height: 100svh) {
+      .contact__wrap {
+        --contact-view: calc(
+          100svh - var(--contact-top) - var(--contact-foot)
+        );
+        min-height: 100svh;
+      }
+    }
+    .contact__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(3rem, 6vw, 8rem);
+    }
+    /* The card is a little narrower than its half, against the page's
+       right-hand margin. */
+    .contact__form {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .contact__form .form-card {
+      width: min(100% - clamp(0.75rem, 1.2vw, 1.75rem), 50rem);
+    }
+  }
+  /* Screens tall enough to hold the words (the taller the wider, as the
+     headline grows with the width): they sit in the middle of the screen,
+     level with the middle of the card, and keep to it for as long as the
+     form is beside them. On a shorter window they start at the top of
+     their half and scroll with the page. */
+  @media (min-width: 1024px) and (max-width: 1535.98px) and (min-height: 600px),
+    (min-width: 1536px) and (max-width: 1919.98px) and (min-height: 650px),
+    (min-width: 1920px) and (min-height: 740px) {
+    .contact__intro-in {
+      position: sticky;
+      top: var(--contact-top);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: var(--contact-view);
+    }
+  }
+
+  /* -------------------------------------------------------------------
      Form: quiet controls on a single baseline, no boxes.
      ------------------------------------------------------------------- */
+  /* The card the form sits in: the page's own colour, a hairline and a
+     soft, wide shadow, so it lifts a little without becoming a panel. */
+  .form-card {
+    container: form-card / inline-size;
+    padding: clamp(1.5rem, 0.9rem + 2.4vw, 2.5rem);
+    background-color: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--color-navy) 11%, transparent);
+    border-radius: 1.25rem;
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--color-navy) 3%, transparent),
+      0 24px 56px -28px color-mix(in srgb, var(--color-navy) 22%, transparent);
+  }
+  /* One column of fields by default. */
+  .form-grid {
+    --form-gap: clamp(1.5rem, 1.3rem + 0.5vw, 1.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--form-gap);
+  }
+  .form-grid__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding-top: 0.25rem;
+  }
+  .form-grid__actions > p {
+    max-width: 30ch;
+  }
+  .form-card textarea.field__control {
+    min-height: 6rem;
+  }
+  /* On the narrowest phones the controls step down a little (never below
+     16px: no zoom on focus in iOS), so no placeholder is cut short; one
+     that ever were would end in an ellipsis. */
+  .form-grid .field__control {
+    font-size: clamp(1rem, 7cqi, 1.125rem);
+    text-overflow: ellipsis;
+  }
+  /* Two columns where the card has the room (about 450px inside it).
+     Each field is a label, a control and a message on the grid's own
+     rows (subgrid), so in a row of two the labels end on one line and
+     the controls share another, whether or not a label has wrapped or a
+     message is showing. */
+  @container form-card (min-width: 28.25rem) {
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(1.25rem, 5cqi, 2.5rem);
+    }
+    /* In a narrower card the labels and the controls step down a little
+       (to 14px and 16px at most), so the labels keep to one line where
+       they can and no placeholder is cut short. */
+    .form-grid .field__label {
+      font-size: clamp(0.875rem, 2.6cqi, 0.9375rem);
+    }
+    .form-grid .field__control {
+      font-size: clamp(1rem, 3.4cqi, 1.125rem);
+    }
+    .form-grid > .field--wide,
+    .form-grid__actions,
+    .form-grid__alert {
+      grid-column: 1 / -1;
+    }
+    @supports (grid-template-rows: subgrid) {
+      .form-grid {
+        row-gap: 0;
+      }
+      .form-grid > .field {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 3;
+        gap: 0;
+        padding-bottom: var(--form-gap);
+      }
+      .form-grid > .field > .field__label {
+        align-self: end;
+        padding-bottom: 0.4rem;
+      }
+      .form-grid > .field > .field__hint,
+      .form-grid > .field > .field__error {
+        margin-top: 0.4rem;
+      }
+    }
+  }
   .field {
     display: flex;
     flex-direction: column;

@@ -1,11 +1,16 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import { Container } from "@/components/site/Container";
 import { MarkedTitle } from "@/components/site/MarkedTitle";
-import { Section } from "@/components/site/Section";
 import { ProjectForm } from "@/components/forms/ProjectForm";
 import { JsonLd } from "@/components/site/JsonLd";
 import { pageMetadata } from "@/lib/metadata";
 import { buildPageSchema } from "@/lib/schema/organization";
 import { contactHref, siteConfig } from "@/lib/siteConfig";
+import { longestLineEm } from "@/lib/titleFit";
+
+/** The headline's three lines, on every screen. */
+const titleLines = ["Let’s make", "something", "great."];
 
 const page = {
   path: contactHref,
@@ -29,39 +34,48 @@ export default function ContactPage() {
           crumbs: [{ name: "Home", path: "/" }, { name: page.title }],
         })}
       />
-      <Section tone="paper" size="default" hero>
-        {/* Two lines at every width: the long tier keeps "Tell us about"
-            on one line down to a 320px phone. */}
-        <h1 className="type-page">
-          <MarkedTitle title={"Tell us about\nyour project."} mark="project." />
-        </h1>
-        <div className="mt-body grid gap-y-10 lg:grid-cols-12 lg:gap-x-12">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <p className="type-lede text-muted">
-                Tell us what you&rsquo;re making, roughly how many you need
-                and when you need it. We&rsquo;ll come back with the best way
-                to approach it.
-              </p>
-              <p className="type-small mt-6 text-muted">
-                Prefer email?{" "}
-                <a
-                  href={`mailto:${siteConfig.email}`}
-                  className="-my-3 inline-flex min-h-11 items-center text-fg"
+      {/* Two halves from 1024px: the words on the left, the form in its
+          card on the right, both centred on the screen. Stacked below
+          that. See .contact in globals.css. */}
+      <section data-tone="paper" className="contact bg-bg text-fg">
+        <Container className="contact__wrap">
+          <div className="contact__grid">
+            <div className="contact__intro">
+              <div className="contact__intro-in">
+                <h1
+                  className="type-page contact__title"
+                  style={
+                    { "--fit-em": longestLineEm(titleLines) } as CSSProperties
+                  }
                 >
-                  <span className="u-wipe u-static">{siteConfig.email}</span>
-                </a>
-              </p>
+                  <MarkedTitle title={titleLines.join("\n")} />
+                </h1>
+                <p className="type-lede contact__lede text-muted">
+                  Whether you have a fully formed brief or just an idea,
+                  we&rsquo;d love to hear about it. Tell us a little about
+                  your project and we&rsquo;ll work out the best way to make
+                  it happen.
+                </p>
+                <p className="type-small mt-6 text-muted">
+                  Prefer email?{" "}
+                  <a
+                    href={`mailto:${siteConfig.email}`}
+                    className="-my-3 inline-flex min-h-11 items-center text-fg"
+                  >
+                    <span className="u-wipe u-static">{siteConfig.email}</span>
+                  </a>
+                </p>
+              </div>
+            </div>
+            <div className="contact__form">
+              <ProjectForm
+                accessKey={siteConfig.web3formsKey}
+                subject="New project enquiry"
+              />
             </div>
           </div>
-          <div className="lg:col-span-7 lg:col-start-6">
-            <ProjectForm
-              accessKey={siteConfig.web3formsKey}
-              subject="New project enquiry"
-            />
-          </div>
-        </div>
-      </Section>
+        </Container>
+      </section>
     </>
   );
 }

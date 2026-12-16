@@ -336,14 +336,6 @@ export const quantityOptions = [
   "500–999",
   "1,000–4,999",
   "5,000+",
-];
-
-export const budgetOptions = [
-  "Under £5k",
-  "£5k–£10k",
-  "£10k–£25k",
-  "£25k–£50k",
-  "£50k+",
   "Not sure yet",
 ];
 
