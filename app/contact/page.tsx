@@ -39,6 +39,17 @@ function sentUrl() {
   return `${base.replace(/\/$/, "")}${contactHref}sent/`;
 }
 
+/**
+ * The Web3Forms access key (a public, form-only key). A branch or preview
+ * deploy can point at a sandbox form with WEB3FORMS_SANDBOX_KEY, so test
+ * enquiries never reach the real inbox; production always uses the live
+ * key in siteConfig.
+ */
+function formKey() {
+  const sandbox = process.env.WEB3FORMS_SANDBOX_KEY;
+  return process.env.CONTEXT !== "production" && sandbox && /^[0-9a-f-]{36}$/i.test(sandbox) ? sandbox : siteConfig.web3formsKey;
+}
+
 /** Published Insights articles by ID, so an enquiry from one names it. */
 function articleTitles(): ArticleTitles {
   return Object.fromEntries(
@@ -90,7 +101,7 @@ export default function ContactPage() {
             </div>
             <div className="contact__form">
               <ProjectForm
-                accessKey={siteConfig.web3formsKey}
+                accessKey={formKey()}
                 subject="New project enquiry"
                 articles={articleTitles()}
                 sentUrl={sentUrl()}

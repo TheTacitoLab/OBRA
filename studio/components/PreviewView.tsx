@@ -10,7 +10,7 @@ import { docToRecord, type InsightDoc } from "@/lib/insights/sanity/mapping";
 import { loadWorkingSet, publishedPath, type WorkingSet } from "@/lib/insights/sanity/operations";
 import type { PublicArticle } from "@/lib/insights/types";
 import { siteConfig } from "@/lib/siteConfig";
-import { studioEnv } from "../lib/env";
+import { useStudioEnv } from "../lib/env";
 import { useInsightsEnv } from "../lib/useInsights";
 
 const WIDTHS = [320, 390, 768, 1280];
@@ -23,6 +23,7 @@ const WIDTHS = [320, 390, 768, 1280];
  */
 export const PreviewView: UserViewComponent = (props) => {
   const env = useInsightsEnv();
+  const studioEnv = useStudioEnv();
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [width, setWidth] = useState(1280);
@@ -70,7 +71,7 @@ export const PreviewView: UserViewComponent = (props) => {
     } catch (error) {
       return { error: (error as Error).message };
     }
-  }, [doc, ws]);
+  }, [doc, ws, studioEnv]);
 
   useEffect(() => {
     if (!ready || !message || "error" in message) return;

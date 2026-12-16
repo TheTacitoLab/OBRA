@@ -12,7 +12,7 @@ import { docToRecord, type InsightDoc } from "@/lib/insights/sanity/mapping";
 import { loadWorkingSet, releaseContext, type WorkingSet } from "@/lib/insights/sanity/operations";
 import { SIGNOFFS, SIGNOFF_KEYS, productByLabel, type HashGroup } from "@/lib/insights/taxonomy";
 import { IssueList } from "./IssueList";
-import { studioEnv } from "../lib/env";
+import { useStudioEnv } from "../lib/env";
 import { londonTime, useInsightsEnv } from "../lib/useInsights";
 
 /**
@@ -22,6 +22,7 @@ import { londonTime, useInsightsEnv } from "../lib/useInsights";
  */
 export const ChecksView: UserViewComponent = (props) => {
   const env = useInsightsEnv();
+  const studioEnv = useStudioEnv();
   const doc = (props.document.draft ?? props.document.published) as (InsightDoc & { _rev?: string }) | null;
   const articleId = publishedId(props.documentId);
   const [ws, setWs] = useState<WorkingSet | null>(null);

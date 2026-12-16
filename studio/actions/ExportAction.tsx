@@ -4,7 +4,7 @@ import { exportArticle } from "@/lib/insights/exporter";
 import { publishedId } from "@/lib/insights/sanity/ids";
 import { docToRecord, type InsightDoc } from "@/lib/insights/sanity/mapping";
 import { loadWorkingSet, publishedPath } from "@/lib/insights/sanity/operations";
-import { studioEnv } from "../lib/env";
+import { useStudioEnv } from "../lib/env";
 import { useInsightsEnv } from "../lib/useInsights";
 import { useOperationErrors } from "./shared";
 
@@ -15,6 +15,7 @@ import { useOperationErrors } from "./shared";
  */
 export const ExportAction: DocumentActionComponent = (props) => {
   const env = useInsightsEnv();
+  const studioEnv = useStudioEnv();
   const fail = useOperationErrors();
   const doc = (props.draft ?? props.published) as InsightDoc | null;
   return {

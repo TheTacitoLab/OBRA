@@ -5,7 +5,7 @@ import { articleHashes } from "@/lib/insights/hash";
 import { newKey } from "@/lib/insights/sanity/ids";
 import { docToRecord, type InsightDoc } from "@/lib/insights/sanity/mapping";
 import { HASH_GROUPS, type HashGroup } from "@/lib/insights/taxonomy";
-import { studioEnv } from "../lib/env";
+import { useStudioEnv } from "../lib/env";
 import { londonTime } from "../lib/useInsights";
 
 type Check = { _key: string; text?: string; closedBy?: string | null; closedAt?: string | null; scope?: HashGroup[] | "all"; hashes?: Partial<Record<HashGroup, string>> };
@@ -16,10 +16,11 @@ type Check = { _key: string; text?: string; closedBy?: string | null; closedAt?:
  * re-check, and publication stays blocked until it is closed again.
  */
 export function ChecksInput(props: ArrayOfObjectsInputProps) {
+  const studioEnv = useStudioEnv();
   const user = useCurrentUser();
   const doc = useFormValue([]) as InsightDoc | undefined;
   const [draft, setDraft] = useState("");
-  const hashes = useMemo(() => (doc ? articleHashes(docToRecord(doc, studioEnv).record) : null), [doc]);
+  const hashes = useMemo(() => (doc ? articleHashes(docToRecord(doc, studioEnv).record) : null), [doc, studioEnv]);
   const checks = (props.value ?? []) as Check[];
 
   const stale = (check: Check) => {

@@ -4,7 +4,7 @@ import { legacyArticles } from "@/lib/insights/legacy";
 import type { Env } from "@/lib/insights/sanity/operations";
 import type { Actor, Role } from "@/lib/insights/sanity/store";
 import { clientStore } from "./clientStore";
-import { API_VERSION, studioEnv } from "./env";
+import { API_VERSION, useStudioEnv } from "./env";
 
 const ROLE_ORDER: Role[] = ["administrator", "editor", "contributor", "viewer"];
 
@@ -20,16 +20,17 @@ const LEGACY = legacyArticles();
 export function useInsightsEnv(): Env | null {
   const client = useClient({ apiVersion: API_VERSION });
   const user = useCurrentUser();
+  const { projectId, dataset } = useStudioEnv();
   return useMemo(() => {
     if (!user) return null;
     const actor: Actor = { id: user.id, name: user.name || user.email || user.id, role: roleOf(user.roles) };
     return {
       store: clientStore(client),
       actor,
-      cdn: { projectId: studioEnv.projectId, dataset: studioEnv.dataset },
+      cdn: { projectId, dataset },
       legacy: LEGACY,
     };
-  }, [client, user]);
+  }, [client, user, projectId, dataset]);
 }
 
 export const canPublish = (env: Env | null) => env?.actor.role === "editor" || env?.actor.role === "administrator";

@@ -8,7 +8,7 @@ import { approvalId, publishedId } from "@/lib/insights/sanity/ids";
 import { docToRecord, type ApprovalDoc, type InsightDoc } from "@/lib/insights/sanity/mapping";
 import { approve } from "@/lib/insights/sanity/operations";
 import { SIGNOFFS, SIGNOFF_KEYS, type HashGroup, type SignoffKey } from "@/lib/insights/taxonomy";
-import { API_VERSION, studioEnv } from "../lib/env";
+import { API_VERSION, useStudioEnv } from "../lib/env";
 import { canPublish, londonTime, useInsightsEnv } from "../lib/useInsights";
 import { useOperationErrors } from "./shared";
 
@@ -19,6 +19,7 @@ import { useOperationErrors } from "./shared";
  */
 export const ApproveAction: DocumentActionComponent = (props) => {
   const env = useInsightsEnv();
+  const studioEnv = useStudioEnv();
   const client = useClient({ apiVersion: API_VERSION });
   const toast = useToast();
   const fail = useOperationErrors();
@@ -40,7 +41,7 @@ export const ApproveAction: DocumentActionComponent = (props) => {
       const valid = approval.signoffs.filter((entry) => (SIGNOFFS[entry.key].covers as readonly HashGroup[]).every((group) => approval.hashes[group] === now[group]));
       setChosen(new Set(valid.map((entry) => entry.key)));
     }, fail);
-  }, [open, client, articleId, doc, fail]);
+  }, [open, client, articleId, doc, fail, studioEnv]);
 
   const allowed = canPublish(env);
   return {
