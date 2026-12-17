@@ -7,4 +7,16 @@
 #     name: Jane Doe          as it appears in the byline
 #     role: Production lead   shown under the name
 #     url: null               optional public https:// profile link
-people: []
+people:
+  - id: rob
+    name: "Rob"
+    role: "Co-founder / Managing Director"
+    url: null
+  - id: kam
+    name: "Kam"
+    role: "Co-founder / Operations Director"
+    url: null
+  - id: brad
+    name: "Brad"
+    role: "Creative Director"
+    url: null
