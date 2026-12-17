@@ -3,32 +3,31 @@ import type { GuideImage } from "@/components/guide/Figures";
 import type { Crumb } from "@/lib/schema/organization";
 import { contactHref } from "@/lib/siteConfig";
 import { footballShirtPricing, formatQuantity } from "./pricing";
-import { findAudience } from "./site";
 
 /**
- * /agencies/: the primary organic page for agency buyers, a long-form
- * guide. The prose itself is in app/agencies/page.tsx; this file holds what
- * the page, its metadata, the contents and the sitemap share.
+ * /agencies/: the primary organic page for agency buyers. The landing page
+ * at the top is in content/agencyLanding.ts; this file holds the page's
+ * metadata, its click events and links, and the legacy full guide that
+ * still follows the landing page (its contents, FAQ and images). The
+ * guide's prose is in components/agencies/AgencyGuide.tsx.
  *
  * Only facts supplied for the page or already published on the site belong
  * here. Unconfirmed commercial detail stays out rather than being hedged in.
  */
 
-const entry = findAudience("agencies");
-if (!entry) throw new Error('No audience entry for "agencies"');
-
 export const agencyPage = {
   path: "/agencies/",
   /** The full <title>, not run through the "%s | madebyobra" template. */
   title: "Custom Merchandise for Agencies | White-Label Production | madebyobra",
-  description: entry.description,
-  ogTitle: "Custom merchandise production for agencies",
+  description:
+    "Custom merchandise design and manufacturing for agency pitches, campaigns and events. White-label support from early costing and samples through to delivery.",
+  ogTitle: "Custom merchandise for agencies",
   /**
    * The date this page's content last changed, set by hand. The sitemap's
    * lastmod and the WebPage dateModified read it, so it moves only when the
    * page genuinely changes, never on every deploy.
    */
-  modified: "2026-09-30",
+  modified: "2026-12-17",
   crumbs: [{ name: "Home", path: "/" }, { name: "Agencies" }] as Crumb[],
 };
 
@@ -40,7 +39,17 @@ export const agencyEvents = {
   pricing: "agency_pricing_click",
   howWeWork: "agency_how_we_work_click",
   product: "agency_product_click",
+  /** A resource opened: the guide or an Insights article (category: its position). */
+  resource: "agency_resource_click",
 } as const;
+
+/** The legacy full guide's own heading, shared by the guide and its resource card. */
+export const agencyGuide = {
+  id: "agency-guide",
+  title: "The full agency guide",
+  standfirst:
+    "Everything you might want to know before putting merchandise into a client brief.",
+};
 
 /**
  * Where the page's links go. Three destinations the page wants do not
@@ -78,7 +87,9 @@ export const agencySections = [
   { id: "how-agencies-use-madebyobra", label: "How agencies use madebyobra", short: "Overview" },
   { id: "quantity", label: "What your quantity lets you make", short: "Quantity" },
   { id: "direct-to-factory", label: "Why direct-to-factory matters", short: "Factory direct" },
-  { id: "what-we-make", label: "What we can make", short: "Products" },
+  // Was #what-we-make: that address now belongs to the landing page's What
+  // we make, which answers the same question.
+  { id: "what-we-can-make", label: "What we can make", short: "Products" },
   { id: "white-label", label: "White-label agency production", short: "White label" },
   { id: "concept-to-production", label: "From concept to something manufacturable", short: "Brief to product" },
   { id: "pricing", label: "Pricing and trade margins", short: "Pricing" },

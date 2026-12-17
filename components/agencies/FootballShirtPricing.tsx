@@ -1,8 +1,9 @@
 import { footballShirtPricing, formatQuantity } from "@/content/pricing";
 
 /**
- * The published football-shirt prices as a four-up strip. Only the
- * approved points are shown; nothing between them is implied.
+ * The published football-shirt prices as four figures on one soft lilac
+ * panel. Only the approved points are shown; nothing between them is
+ * implied.
  */
 export function FootballShirtPricing() {
   const { minimum, first, last, projectPricedFrom } = footballShirtPricing;
@@ -13,7 +14,11 @@ export function FootballShirtPricing() {
     { term: `${formatQuantity(projectPricedFrom)}+ units`, value: "Priced to the project" },
   ];
   return (
-    <dl className="price-list guide-wide" aria-label="Standard custom football shirt pricing">
+    <dl
+      data-tone="lilac-soft"
+      className="price-list guide-wide bg-bg text-fg"
+      aria-label="Standard custom football shirt pricing"
+    >
       {rows.map((row) => (
         <div key={row.term}>
           <dt>{row.term}</dt>

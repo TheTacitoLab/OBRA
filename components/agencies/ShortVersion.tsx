@@ -1,7 +1,8 @@
 /**
  * The body of the short version (its opening line is the chapter intro):
- * the quantity rules echoing the bands, the principles as short lines
- * rather than a checklist, and the closing line.
+ * the quantity rules as three panels echoing the bands (the middle one on
+ * lime, as the sweet spot is), the principles as short lines rather than a
+ * checklist, and the closing line.
  */
 const rules = [
   {
@@ -29,8 +30,8 @@ export function ShortVersion() {
   return (
     <>
       <ol className="rules guide-wide" aria-label="By quantity">
-        {rules.map((rule) => (
-          <li key={rule.qty}>
+        {rules.map((rule, index) => (
+          <li key={rule.qty} data-tone={index === 1 ? "lime" : "paper"} className="bg-bg text-fg">
             <p className="type-title">{rule.qty}</p>
             <p className="type-body mt-2 text-muted">{rule.text}</p>
           </li>

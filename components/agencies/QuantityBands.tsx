@@ -1,8 +1,8 @@
 /**
  * The three quantity bands: what each order size lets a project change.
- * An ordered list, smallest to largest; three open columns with the sweet
- * spot marked by a lime rule and its lime label, and named in words too, so
- * its emphasis never rests on colour alone.
+ * An ordered list, smallest to largest, as three rounded colour panels: the
+ * sweet spot on lime, the others on soft lilac. The sweet spot is named in
+ * words too, so its emphasis never rests on colour alone.
  */
 const bands = [
   {
@@ -33,9 +33,9 @@ export function QuantityBands() {
       aria-label="Planning bands by order quantity"
     >
       {bands.map((band) => (
-        <li key={band.qty} className={`band ${band.sweet ? "band--sweet" : ""}`}>
+        <li key={band.qty} data-tone={band.sweet ? "lime" : "lilac-soft"} className="band bg-bg text-fg">
           <p className="band__qty">
-            {band.qty}
+            <span className="band__num">{band.qty}</span>
             <small>units</small>
           </p>
           <p className="band__tag">{band.tag}</p>

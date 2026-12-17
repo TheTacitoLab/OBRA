@@ -39,7 +39,8 @@ app/
   globals.css            Design system: palette, tones, type scale, rhythm
   page.tsx               Homepage (order and stacks: see "Homepage" below)
   festivals/ events/ brands/ artists/   Audience landing pages (one template)
-  agencies/              The agency guide: long-form, its own layout
+  agencies/              The agency landing page, then the legacy full
+                         guide on the same URL (see "Agencies page")
   [slug]/page.tsx        Product landing pages (one template)
   what-we-make/ who-for/ services/ about/ contact/ privacy/
   insights/              Insights library: listing, pages, topics, articles,
@@ -60,9 +61,10 @@ components/
   guide/                 Long-form primitives: GuideChapter, Callout,
                          GuideRail/GuideStrip + GuideSpy, Faq, Figures,
                          OnThisPage (long notes)
-  agencies/              The agencies page's own pieces (hero and intro
-                         sections, the guide, quantity bands, pricing
-                         strip, short version, closing CTA)
+  agencies/              The agencies page's own pieces (AgencyLanding:
+                         the landing page's sections; the legacy guide,
+                         quantity bands, pricing strip, short version,
+                         closing CTA)
   insights/              Library cards, article template and body,
                          search, the (dormant) Studio preview frame
   (about)                app/about/page.tsx reads content/about.ts
@@ -75,7 +77,13 @@ content/
   homeMedia.ts           Homepage photography: files, labels, links, alt
                          text, crops and collage slots
   audiences.ts           Per-audience landing page content (not agencies)
-  agencies.ts            Agency guide: metadata, contents, FAQ, links, images
+  agencyLanding.ts       Agency landing page: copy in page order, the
+                         photography and case-study slots (empty until
+                         cleared images exist), the six resource
+                         positions, the legacy-guide switch, the FAQ for
+                         after the guide moves
+  agencies.ts            /agencies/ metadata, click events and links; the
+                         legacy guide's contents, FAQ and images
   pricing.ts             Published prices (approved figures only)
   insights/              Insights articles: articles/<slug>/article.md
                          with its pictures, people.yml, topics.yml and
@@ -85,7 +93,9 @@ lib/insights/            Insights: package parser, release checks, public
                          files/ (the file route: build, pictures, address
                          history, pull request checklist); the dormant
                          Sanity adapter and export/backup
-lib/                     siteConfig (incl. tracking IDs), metadata helper,
+lib/                     agencyLanding (the agency page's rules: which
+                         photographs and proof may show, how the resource
+                         positions resolve), siteConfig (incl. tracking IDs), metadata helper,
                          schema.org builders, attribution constants,
                          inline-link syntax, titleFit (display-face widths
                          for fitted titles and tile labels), media (image
@@ -228,18 +238,48 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   ("TRAININGWEAR") cannot overflow. From lg for a short title and from xl
   for the rest, the copy sits beside the title rather than at the far
   edge.
-- **Agencies page**: two halves. First a commercial landing page in the
-  homepage's voice (fitted hero with the scroll cue, three alternating
-  sections, one choice: read the guide or enquire). Then the full guide on
-  the same URL (`#agency-guide`, `components/agencies/AgencyGuide.tsx`):
+- **Agencies page**: two halves. First the agency landing page
+  (`components/agencies/AgencyLanding.tsx`, copy in
+  `content/agencyLanding.ts`): the fitted hero with Discuss a project,
+  Explore what we make (`#what-we-make`) and the guide link; three
+  banners (one title left, one paragraph right); Agencies we work with
+  (five colour cards, named in the collage labels' lower case, that
+  stack as the page scrolls from tablet width and leave together); What
+  we make (the five ranges as the same stacking cards on navy, each with
+  its line and pill links to its product pages, then a lilac
+  invitation); Made for the occasion (a centred lime statement); From
+  idea to delivery in three toned parts (the three routes, then the six
+  steps of a brief, as colour tiles three to a row from desktop, each
+  row arriving tile by tile as it scrolls in; the short answers on navy
+  with each question opposite its answer); What are you working
+  on?; Agency Resources (`#agency-resources`, up to six curated Insights
+  articles as colour tiles, resolved at build time: none hides the row,
+  one is a single wide tile, two sit side by side, three to six a
+  collage led by the first). The landing page uses no divider lines and no
+  index numbers. It is complete without a single
+  photograph: the photography band, range photographs and Selected work
+  appear only once `content/agencyLanding.ts` holds genuine, cleared
+  images (ranges only when all five have one), and the build stops on a
+  photograph without alt text or recorded rights, one used twice, or
+  commissioned work without its outcome and evidence. Then the legacy
+  full guide on the same URL (`#agency-guide`,
+  `components/agencies/AgencyGuide.tsx`) until the standalone guide is
+  published: `keepLegacyGuideOnPage` in `content/agencyLanding.ts` lets it
+  go, and it stays regardless while the standalone guide is not
+  published. Once it has gone, Questions agencies ask (`#faqs`) takes its
+  place and the guide's useful addresses (#quantity, #pricing,
+  #white-label, ...) move onto the matching parts of the landing page.
+  The guide itself:
   contents on the left from lg (a sticky rail), a sticky strip under the
   header on phones and tablets (both inside the guide, so they appear
   with it and leave before the closing CTA; `GuideSpy` marks the current
-  section), and sixteen numbered chapters on the right, each number,
-  title, introduction, body and at most one callout. One spacing system
-  (`--g-section`, `--g-open`, `--g-p`, `--g-block`), one lime callout
-  style, reading measure about 760px. The guide does not animate. FAQ rows
-  are native disclosures with the answers in the HTML.
+  section on a lime pill), and sixteen chapters on the right, each title,
+  introduction, body and at most one callout. No chapter numbers and no
+  divider lines: the quantity bands, the prices, the FAQ rows and the
+  short version's rules are rounded colour panels separated by space. One
+  spacing system (`--g-section`, `--g-open`, `--g-p`, `--g-block`), one
+  lime callout style, reading measure about 760px. The guide does not
+  animate. FAQ rows are native disclosures with the answers in the HTML.
 - **Motion**: two systems, both off under `prefers-reduced-motion`.
   `Reveal` (mounted on the homepage and the top of the agencies page)
   sets `html[data-reveal]` and marks elements `.is-in` as they enter the
@@ -419,7 +459,8 @@ off-white alternate; lime and lilac carry the call-outs.
   deploys too (it reads Netlify's `CONTEXT` and never touches production).
 - **Structured data**: one Organization and WebSite node, reused by
   `@id`; WebPage + BreadcrumbList per page (structured data only: no page
-  shows breadcrumbs); Article for each Insights article, with its named Person author. No FAQPage markup (Google shows FAQ rich results only for
+  shows breadcrumbs), plus a Service node (no offers or prices) as the
+  agencies page's main entity; Article for each Insights article, with its named Person author. No FAQPage markup (Google shows FAQ rich results only for
   government and health sites) and no Product markup on category pages.
 - **Click events**: links carry `data-track` (plus `data-track-section`
   and `data-track-category`). `Attribution.tsx` reports them through
