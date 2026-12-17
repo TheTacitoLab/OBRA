@@ -245,12 +245,13 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   banners (one title left, one paragraph right); Agencies we work with
   (five colour cards, named in the collage labels' lower case, that
   stack as the page scrolls from tablet width and leave together); What
-  we make (five ranges as large lime labels stepping from side to side
-  on navy, each with pill links to its product pages, then a lilac
+  we make (the five ranges as the same stacking cards on navy, each with
+  its line and pill links to its product pages, then a lilac
   invitation); Made for the occasion (a centred lime statement); From
-  idea to delivery in three toned parts (the routes as a scale of three
-  pills, how a brief progresses as a staircase, the short answers on
-  navy with each question opposite its answer); What are you working
+  idea to delivery in three toned parts (the three routes, then the six
+  steps of a brief, as colour tiles three to a row from desktop, each
+  row arriving tile by tile as it scrolls in; the short answers on navy
+  with each question opposite its answer); What are you working
   on?; Agency Resources (`#agency-resources`, up to six curated Insights
   articles as colour tiles, resolved at build time: none hides the row,
   one is a single wide tile, two sit side by side, three to six a

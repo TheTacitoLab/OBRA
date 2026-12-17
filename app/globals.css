@@ -362,10 +362,9 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .type-headline,
   .type-display-sm,
-  .agency-card__name,
-  .range-run__name,
+  .stack-card__name,
+  .row-tile__name,
   .work__title,
-  .stairs__title,
   .answer__q,
   .resource-tile__title,
   .type-statement,
@@ -3182,50 +3181,82 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     font-size: 0.8125rem;
   }
 
-  /* 06 Agencies we work with: five colour cards that stack as the page
-     scrolls. The name sits alone at the top of each card and the line
-     about it at the foot. From tablet width each card pins a strip lower
-     than the one before (--peek: the padding, one line of the name and a
-     gap), so the names pile up like the homepage's sheets, and each card
-     is short enough to be read whole before the next one covers it. On a
+  /* 06-07 Agencies we work with, What we make: colour cards that stack as
+     the page scrolls. The name sits alone at the top of each card and the
+     rest at the foot. From tablet width each card pins a strip lower than
+     the one before (--peek: the padding, one line of the name and a gap),
+     so the names pile up like the homepage's sheets, and each card is
+     short enough to be read whole before the next one covers it. On a
      phone, where the names wrap, they are simply a column of cards.
-     Plain CSS. */
-  .agency-stack {
+     Plain CSS; --i (the card's place) and --n (the count) come from the
+     markup. */
+  .card-stack {
     display: flex;
     flex-direction: column;
     gap: clamp(0.75rem, 1.5vw, 1.25rem);
   }
-  .agency-card {
+  .stack-card {
     --card-pad: clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem);
     --card-name: clamp(1.75rem, 0.9rem + 2.6vw, 3.75rem);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.5rem;
-    /* Tall enough that the cards are usually one height, which keeps the
-       stack square as it leaves. */
-    min-height: clamp(14.5rem, 30vh, 18rem);
+    gap: 2rem;
+    min-height: 11rem;
     padding: var(--card-pad);
     border-radius: var(--radius-section);
     background-color: var(--bg);
     color: var(--fg);
   }
-  .agency-card__name {
+  .stack-card__name {
     font-weight: var(--weight-card);
     font-size: var(--card-name);
     line-height: 1.05;
     text-transform: lowercase;
     text-wrap: balance;
   }
-  .agency-card__name::after,
-  .range-run__name::after {
+  .stack-card__name::after,
+  .row-tile__name::after {
     content: ".";
   }
-  .agency-card__copy {
+  .stack-card__copy {
     max-width: 34ch;
   }
+  .stack-card__foot {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 36rem;
+  }
+  .stack-card .landing-figure {
+    width: 100%;
+  }
+  .stack-card .landing-figure__img {
+    aspect-ratio: 16 / 9;
+    max-height: 28svh;
+    object-fit: cover;
+  }
+  /* On a lime card the chips' lime hover would vanish: navy instead. */
+  @media (hover: hover) {
+    .stack-card[data-tone="lime"] .chip:hover {
+      background-color: var(--color-navy);
+      color: var(--color-lime);
+    }
+  }
+  @media (min-width: 768px) {
+    /* Tall enough that the cards are usually one height, which keeps the
+       stack square as it leaves. The ranges carry a line and their
+       product links as well. */
+    .stack-card {
+      gap: 1.5rem;
+      min-height: clamp(14.5rem, 30vh, 18rem);
+    }
+    .card-stack--ranges > .stack-card {
+      min-height: clamp(16.5rem, 40vh, 21rem);
+    }
+  }
   @media (min-width: 768px) and (min-height: 600px) {
-    .agency-card {
+    .stack-card {
       --peek: calc(var(--card-pad) + var(--card-name) * 1.05 + clamp(0.75rem, 1.5vw, 1.25rem));
       position: sticky;
       top: calc(var(--spacing-header) + 0.75rem + var(--i, 0) * var(--peek));
@@ -3236,57 +3267,26 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
          one does: the stack leaves as one rather than folding up. */
       margin-bottom: calc((var(--n, 1) - 1 - var(--i, 0)) * var(--peek));
     }
-    .agency-card + .agency-card {
+    .stack-card + .stack-card {
       margin-top: calc((var(--i, 0) - var(--n, 1)) * var(--peek));
     }
-    .agency-card__name {
+    /* A card holding keyboard focus comes to the front, so a focused link
+       is never hidden under the cards that stack over it. */
+    .stack-card:focus-within {
+      z-index: 1;
+    }
+    .stack-card__name {
       white-space: nowrap;
     }
   }
   @media (min-width: 1024px) {
-    .agency-card__copy {
+    .stack-card__copy,
+    .stack-card__foot {
       align-self: flex-end;
     }
   }
 
-  /* 07 What we make: the ranges as the homepage collage's labels, lime,
-     lower case with a full stop, set large and alone, stepping from one
-     side of the page to the other. The invitation closes it on lilac. */
-  .range-run {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(3rem, 2rem + 4vw, 6.5rem);
-  }
-  .range-run__item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
-  }
-  .range-run__item .landing-figure {
-    width: 100%;
-  }
-  .range-run__name {
-    font-weight: var(--weight-card);
-    font-size: clamp(2.25rem, 1rem + 3.6vw, 5.5rem);
-    line-height: 0.98;
-    text-transform: lowercase;
-    text-wrap: balance;
-    color: var(--color-lime);
-  }
-  @media (min-width: 768px) {
-    .range-run__item {
-      width: min(100%, 40rem);
-    }
-    .range-run__item:nth-child(even) {
-      margin-left: auto;
-    }
-  }
-  @media (min-width: 1024px) {
-    .range-run__item {
-      width: 58%;
-    }
-  }
+  /* 07 What we make closes with an invitation on lilac. */
   .range-invite {
     display: grid;
     gap: 1.5rem;
@@ -3375,96 +3375,82 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     color: var(--fg);
   }
 
-  /* 09A From idea to delivery, in three toned parts. The routes: a scale
-     of three pills, quiet to bright as the product moves from an
-     established one to a new one, each route's detail beneath its pill. */
-  .route-scale {
+  /* 09A From idea to delivery, in three toned parts. The three ways to
+     make it and the six steps of a brief are colour tiles, three to a row
+     from desktop, named in the cards' voice (lower case, a full stop).
+     Each tile settles in as it scrolls into view (Reveal.tsx), a beat
+     after the one before it in its row, so a row arrives one by one; the
+     reading order carries the sequence, with no numbers. */
+  .tile-row {
     display: grid;
-    gap: 2.5rem 0.5rem;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+  @media (min-width: 768px) {
+    .tile-row--steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (min-width: 1024px) {
-    .route-scale {
+    .tile-row {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  .route {
+  .row-tile {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-  }
-  .route__name {
-    display: flex;
-    align-items: center;
-    min-height: clamp(3.5rem, 2.5rem + 2vw, 5rem);
-    padding: 0.5rem clamp(1.25rem, 2vw, 2rem);
-    border-radius: var(--radius-btn);
+    min-height: 11rem;
+    padding: clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem);
+    border-radius: var(--radius-section);
     background-color: var(--bg);
     color: var(--fg);
-    font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
-    font-weight: var(--display-weight);
-    font-size: clamp(1.125rem, 0.8rem + 1vw, 1.75rem);
-    line-height: 1;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
   }
-  .route__body {
-    display: grid;
-    gap: 0.85rem;
-    padding-right: clamp(0rem, 2vw, 2rem);
-  }
-  @media (min-width: 1024px) {
-    .route__body {
-      padding-left: clamp(1.25rem, 2vw, 2rem);
+  @media (min-width: 768px) {
+    .row-tile {
+      min-height: clamp(13rem, 10rem + 8vw, 18rem);
     }
   }
-  .route__body .type-body {
-    max-width: 40ch;
+  .row-tile__name {
+    font-weight: var(--weight-card);
+    font-size: clamp(1.625rem, 1rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
+    text-transform: lowercase;
+    text-wrap: balance;
   }
-  .route__label {
+  .row-tile__foot {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: auto;
+  }
+  .row-tile__label {
     display: block;
     font-weight: 600;
     color: var(--fg);
   }
-
-  /* How a brief progresses: a staircase. Each step sits a tread further
-     across, so the order reads from position alone, from the idea at the
-     top left to delivery at the bottom right. */
-  .stairs {
-    --tread: 0.875rem;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.75rem, 1rem + 2vw, 3rem);
-  }
   @media (min-width: 768px) {
-    .stairs {
-      --tread: 6.5vw;
+    html[data-reveal] .tile-row--steps > :nth-child(2n) {
+      transition-delay: 200ms;
     }
   }
   @media (min-width: 1024px) {
-    .stairs {
-      --tread: 9%;
+    html[data-reveal] .tile-row > :nth-child(3n + 1) {
+      transition-delay: 0ms;
+    }
+    html[data-reveal] .tile-row > :nth-child(3n + 2) {
+      transition-delay: 200ms;
+    }
+    html[data-reveal] .tile-row > :nth-child(3n) {
+      transition-delay: 400ms;
     }
   }
-  .stairs__step {
-    display: grid;
-    gap: 0.5rem;
-    max-width: 32rem;
-    margin-left: calc(var(--i, 0) * var(--tread));
-  }
-  .stairs__title {
-    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-  .stairs__links {
+  .tile-row-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 2rem;
     margin-top: var(--spacing-head);
   }
   @media (min-width: 1024px) {
-    .stairs__links {
+    .tile-row-links {
       justify-content: flex-end;
     }
   }

@@ -267,18 +267,18 @@ export function AgencyTypes() {
         aside={<p className="type-lede">{agencyTypes.copy}</p>}
       />
       <ul
-        className="agency-stack mt-section-sm"
+        className="card-stack mt-section-sm"
         style={{ "--n": agencyTypes.items.length } as CSSProperties}
       >
         {agencyTypes.items.map((item, index) => (
           <li
             key={item.key}
             data-tone={CARD_TONES[index % CARD_TONES.length]}
-            className="agency-card"
+            className="stack-card"
             style={{ "--i": index } as CSSProperties}
           >
-            <h3 className="agency-card__name">{item.name}</h3>
-            <p className="type-lede agency-card__copy">{item.copy}</p>
+            <h3 className="stack-card__name">{item.name}</h3>
+            <p className="type-lede stack-card__copy">{item.copy}</p>
           </li>
         ))}
       </ul>
@@ -310,11 +310,15 @@ function Chip({
   );
 }
 
+/** The range cards' colours, in order, all light against the navy section. */
+const RANGE_TONES = ["lime", "paper", "lilac", "lime-soft", "lilac-soft"] as const;
+
 /**
- * The ranges in the homepage collage's voice: lime labels, lower case with
- * a full stop, set large and stepping from one side of the page to the
- * other, each with its line and its product pages. Photographs join them
- * only once every range has one.
+ * The ranges as the same stacking colour cards as Agencies we work with:
+ * the name in the collage labels' voice at the top, its line and its
+ * product pages at the foot. A card holding keyboard focus comes to the
+ * front (globals.css), so a focused link is never covered. Photographs
+ * join the cards only once every range has one.
  */
 export function WhatWeMake() {
   const { ranges, invitation } = whatWeMake;
@@ -325,32 +329,39 @@ export function WhatWeMake() {
         heading={<h2 className="type-display">{whatWeMake.title}</h2>}
         aside={<p className="type-lede">{whatWeMake.copy}</p>}
       />
-      <ul className="range-run mt-section-sm">
-        {ranges.map((range) => (
-          <li key={range.key} className="range-run__item">
+      <ul
+        className="card-stack card-stack--ranges mt-section-sm"
+        style={{ "--n": ranges.length } as CSSProperties}
+      >
+        {ranges.map((range, index) => (
+          <li
+            key={range.key}
+            data-tone={RANGE_TONES[index % RANGE_TONES.length]}
+            className="stack-card"
+            style={{ "--i": index } as CSSProperties}
+          >
+            <h3 className="stack-card__name">{range.title}</h3>
             {showImages && range.image && (
-              <LandingFigure
-                image={range.image}
-                sizes="(min-width: 768px) 60vw, 90vw"
-              />
+              <LandingFigure image={range.image} sizes="(min-width: 1440px) 1344px, 92vw" />
             )}
-            <h3 className="range-run__name">{range.title}</h3>
-            <p className="type-lede text-muted">{range.caption}</p>
-            {range.links.length > 0 && (
-              <div className="chips">
-                {range.links.map((link) => (
-                  <Chip
-                    key={link.href + link.label}
-                    href={link.href}
-                    track={agencyEvents.product}
-                    trackSection="what_we_make"
-                    trackCategory={link.product}
-                  >
-                    {link.label}
-                  </Chip>
-                ))}
-              </div>
-            )}
+            <div className="stack-card__foot">
+              <p className="type-lede">{range.caption}</p>
+              {range.links.length > 0 && (
+                <div className="chips">
+                  {range.links.map((link) => (
+                    <Chip
+                      key={link.href + link.label}
+                      href={link.href}
+                      track={agencyEvents.product}
+                      trackSection="what_we_make"
+                      trackCategory={link.product}
+                    >
+                      {link.label}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+            </div>
           </li>
         ))}
       </ul>
@@ -476,14 +487,17 @@ export function SelectedWork() {
 
 /* 09A ----------------------------------------------------------------- */
 
-/** The routes' pills, quiet to bright as the product moves from an established one to a new one. */
-const ROUTE_TONES = ["navy-soft", "lilac", "lime"] as const;
+/** The three ways to make it, on navy, lilac and lime: from an established product to a new one. */
+const ROUTE_TONES = ["navy", "lilac", "lime"] as const;
+/** The six steps of a brief, against the soft lilac section. */
+const STEP_TONES = ["paper", "lilac", "navy", "lime", "paper", "lilac"] as const;
 
 /**
  * Three toned parts, each with the rounded edge that laps the one before:
- * the production routes as a scale of three pills (off-white), how a brief
- * progresses as a staircase that steps across the page (lilac), and the
- * short answers on navy, each question opposite its answer.
+ * the three ways to make it and the six steps of a brief as colour tiles,
+ * three to a row from desktop, each settling in one by one as it scrolls
+ * into view; then the short answers on navy, each question opposite its
+ * answer.
  */
 export function IdeaToDelivery({ guide }: { guide: GuideLocation }) {
   const d = ideaToDelivery;
@@ -500,19 +514,22 @@ export function IdeaToDelivery({ guide }: { guide: GuideLocation }) {
           <h3 id="routes-title" className="type-headline">
             {d.routesTitle}
           </h3>
-          <ol className="route-scale mt-head">
+          <ol className="tile-row mt-head">
             {d.routes.map((route, index) => (
-              <li key={route.key} className="route">
-                <h4 data-tone={ROUTE_TONES[index % ROUTE_TONES.length]} className="route__name">
-                  {route.name}
-                </h4>
-                <div className="route__body">
-                  <p className="type-lede">{route.what}</p>
+              <li
+                key={route.key}
+                data-reveal=""
+                data-tone={ROUTE_TONES[index % ROUTE_TONES.length]}
+                className="row-tile"
+              >
+                <h4 className="row-tile__name">{route.name}</h4>
+                <p className="type-lede">{route.what}</p>
+                <div className="row-tile__foot">
                   <p className="type-body text-muted">
-                    <strong className="route__label">Makes sense when</strong> {route.when}
+                    <strong className="row-tile__label">Makes sense when</strong> {route.when}
                   </p>
                   <p className="type-body text-muted">
-                    <strong className="route__label">Limited by</strong> {route.limit}
+                    <strong className="row-tile__label">Limited by</strong> {route.limit}
                   </p>
                 </div>
               </li>
@@ -526,15 +543,20 @@ export function IdeaToDelivery({ guide }: { guide: GuideLocation }) {
           <h3 id={processId} className="type-display scroll-mt-28">
             {d.processTitle}
           </h3>
-          <ol className="stairs mt-section-sm">
+          <ol className="tile-row tile-row--steps mt-section-sm">
             {d.process.map((step, index) => (
-              <li key={step.title} className="stairs__step" style={{ "--i": index } as CSSProperties}>
-                <h4 className="stairs__title">{step.title}</h4>
-                <p className="type-body text-muted">{step.text}</p>
+              <li
+                key={step.title}
+                data-reveal=""
+                data-tone={STEP_TONES[index % STEP_TONES.length]}
+                className="row-tile"
+              >
+                <h4 className="row-tile__name">{step.title}</h4>
+                <p className="type-body row-tile__foot text-muted">{step.text}</p>
               </li>
             ))}
           </ol>
-          <ul className="stairs__links">
+          <ul className="tile-row-links">
             <li>
               <ArrowLink href={d.servicesLink.href}>{d.servicesLink.label}</ArrowLink>
             </li>
