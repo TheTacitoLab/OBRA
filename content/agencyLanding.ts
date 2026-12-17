@@ -244,7 +244,7 @@ export const ideaToDelivery = {
     { title: "Sample and approval", text: "The sample type, cost and sign-off agreed with you first." },
     { title: "Manufacturing", text: "Made with our manufacturing partners to the approved sample." },
     { title: "Quality control", text: "Checked against the approved sample before it ships." },
-    { title: "Packing and delivery", text: "Packed and labelled for where it’s going. Fulfilment and logistics beyond that depend on the agreed scope." },
+    { title: "Packing and delivery", text: "Packed, labelled and delivered to where it’s going. Fulfilment, shipping and warehousing can be added to the agreed scope." },
   ],
   servicesLink: { label: "Our services", href: "/services/" },
   whiteLabelLink: { label: "White-label production", href: "/services/#white-label-production" },
