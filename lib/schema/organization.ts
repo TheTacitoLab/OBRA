@@ -84,12 +84,15 @@ export function buildPageSchema({
   description,
   crumbs,
   modified,
+  mainEntity,
 }: {
   path: string;
   title: string;
   description: string;
   crumbs: Crumb[];
   modified?: string;
+  /** A node the page is about (the agencies page's Service), with its own @id. */
+  mainEntity?: { "@id": string } & Record<string, unknown>;
 }) {
   const page = `${SITE}${path}`;
   return {
@@ -107,8 +110,41 @@ export function buildPageSchema({
         isPartOf: { "@id": `${SITE}/#website` },
         breadcrumb: { "@id": `${page}#breadcrumb` },
         ...(modified ? { dateModified: modified } : {}),
+        ...(mainEntity ? { mainEntity: { "@id": mainEntity["@id"] } } : {}),
       },
       breadcrumbNode(page, crumbs),
+      ...(mainEntity ? [mainEntity] : []),
     ],
+  };
+}
+
+/**
+ * A Service node for a page that sells one service, provided by the one
+ * Organization. Only what the page itself says: no offers, prices,
+ * ratings or service area.
+ */
+export function serviceNode({
+  path,
+  name,
+  serviceType,
+  description,
+  audience,
+}: {
+  path: string;
+  name: string;
+  serviceType: string;
+  description: string;
+  audience: string;
+}) {
+  const page = `${SITE}${path}`;
+  return {
+    "@type": "Service",
+    "@id": `${page}#service`,
+    name,
+    serviceType,
+    description,
+    url: page,
+    provider: { "@id": `${SITE}/#organization` },
+    audience: { "@type": "BusinessAudience", audienceType: audience },
   };
 }

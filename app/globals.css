@@ -362,6 +362,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .type-headline,
   .type-display-sm,
+  .agency-types__name,
+  .range__title,
   .type-statement,
   .type-pitch,
   .overview-title,
@@ -369,7 +371,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   .guide-title,
   .chapter__title,
   .callout__text,
-  .intro-callout,
   .about-statement,
   .about-team-line,
   .about-close__line,
@@ -386,6 +387,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .type-title,
   .faq-q,
+  .decide__title,
+  .process__title,
   .chapter__sub,
   .principles > li,
   .short-close,
@@ -3059,13 +3062,327 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       );
     }
   }
-  /* The one lime line in the navy intro section (lime on navy, 13:1). */
-  .intro-callout {
-    margin-top: 0.5rem;
-    max-width: 16ch;
-    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
+  /* The hero's copy: the approved paragraph, then the line saying who we
+     are with the two actions and the guide link. Side by side from lg, so
+     the first screen holds the whole proposition and the main action. */
+  .agency-hero__body {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .agency-hero__lede {
+    max-width: 44ch;
+  }
+  .agency-hero__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 34rem;
+  }
+  .agency-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  @media (min-width: 1024px) {
+    .agency-hero__body {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2.5rem, 5vw, 6rem);
+      align-items: start;
+    }
+    /* Clear of the scroll cue in the frame's corner. */
+    .agency-hero__aside {
+      max-width: 36rem;
+      padding-right: 3rem;
+    }
+  }
+
+  /* -------------------------------------------------------------------
+     The agency landing page (components/agencies/AgencyLanding.tsx).
+     Text first: every section is complete without a photograph, and the
+     photograph slots (.landing-figure) only appear once real, cleared
+     images are supplied. One title on the left and one paragraph on the
+     right in every banner (Editorial); the lists beneath share the
+     hairline rhythm of the index rows.
+     ------------------------------------------------------------------- */
+  .agency-banner__copy {
+    max-width: 36ch;
+  }
+
+  /* A genuine photograph: its own aspect ratio reserved by width and
+     height, a quiet tone behind it while it loads. */
+  .landing-figure__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+    background-color: var(--color-lilac-soft);
+  }
+  .landing-figure__label {
+    margin-right: 0.5rem;
+    font-weight: 600;
     text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg);
+  }
+
+  /* 06 Agencies we work with: five rows, name and one line. */
+  .agency-types {
+    border-top: 1px solid var(--line-strong);
+  }
+  .agency-types__row {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: clamp(1.25rem, 1.5vw + 0.5rem, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .agency-types__name {
+    font-size: clamp(1.375rem, 1rem + 1.1vw, 2.25rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) {
+    .agency-types__row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: 2.5rem;
+      align-items: baseline;
+    }
+    .agency-types__copy {
+      grid-column: 2;
+    }
+  }
+
+  /* 07 What we make: five ranges of equal weight and the invitation,
+     in a grid of up to three. Text-only until every range has a
+     photograph (data-images), then each card opens with its own. */
+  .ranges {
+    display: grid;
+    gap: clamp(2rem, 3vw, 3rem) clamp(1.5rem, 2.5vw, 3rem);
+  }
+  @media (min-width: 768px) {
+    .ranges {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .ranges {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .range__figure {
+    margin-bottom: 0.75rem;
+  }
+  .range__figure .landing-figure__img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .range__num,
+  .process__num {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  /* The small lime marker, on navy only (never lime type on a light surface). */
+  [data-tone="navy"] .range__num {
     color: var(--color-lime);
+  }
+  .range__title {
+    font-size: clamp(1.375rem, 1rem + 1vw, 2rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .range__caption {
+    max-width: 34ch;
+  }
+  .range__links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+  /* The invitation: the same frame, quieter, no number. */
+  .range--invite {
+    border-top-style: dashed;
+  }
+
+  /* 09 Selected work. */
+  .work-grid {
+    display: grid;
+    gap: clamp(2rem, 3vw, 3rem);
+  }
+  @media (min-width: 768px) {
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .work-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .work__facts,
+  .route__facts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .work__facts dt,
+  .route__facts dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .work__facts dd,
+  .route__facts dd {
+    max-width: 58ch;
+    margin-top: 0.2rem;
+    font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem);
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .work-studio {
+    padding-top: var(--spacing-head);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  /* 09A From idea to delivery: routes, the brief's progress, answers. */
+  .decide {
+    display: grid;
+    gap: var(--spacing-section-sm);
+  }
+  .decide__title {
+    font-size: clamp(1.25rem, 0.7vw + 1rem, 1.625rem);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .routes,
+  .answers {
+    display: grid;
+    gap: clamp(1.75rem, 2.5vw, 2.5rem) clamp(1.5rem, 2.5vw, 3rem);
+    margin-top: clamp(1.5rem, 2vw, 2.25rem);
+  }
+  @media (min-width: 768px) {
+    .answers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .routes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .route {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .route .type-body,
+  .answer .type-body {
+    max-width: 46ch;
+  }
+  .process {
+    display: grid;
+    margin-top: clamp(1.5rem, 2vw, 2.25rem);
+  }
+  @media (min-width: 768px) {
+    .process {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 2.5vw, 3rem);
+    }
+  }
+  @media (min-width: 1024px) {
+    .process {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .process__step {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.35rem;
+    padding-block: 1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .process__num {
+    grid-row: span 2;
+    padding-top: 0.15rem;
+  }
+  .process__title {
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .process__step .type-body {
+    grid-column: 2;
+  }
+  .answer .process__title {
+    margin-bottom: 0.5rem;
+  }
+  .decide__links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+    margin-top: 1.25rem;
+  }
+
+  /* 11 Agency Resources: one editorial link, two columns, or up to three. */
+  .resources--pair,
+  .resources--grid {
+    display: grid;
+    gap: clamp(1.5rem, 2.5vw, 3rem);
+  }
+  @media (min-width: 768px) {
+    .resources--pair,
+    .resources--grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .resources--grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .resource {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+    color: inherit;
+    text-decoration: none;
+  }
+  .resource__action {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+  .resource:hover .btn__arrow,
+  .resource:focus-visible .btn__arrow {
+    transform: translateX(3px);
+  }
+  .resource:hover .btn__arrow--down,
+  .resource:focus-visible .btn__arrow--down {
+    transform: translateY(3px);
+  }
+  .resource:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 4px;
+  }
+  @media (min-width: 1024px) {
+    .resources--single {
+      max-width: 66%;
+    }
   }
 
   /* -------------------------------------------------------------------

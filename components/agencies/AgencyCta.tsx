@@ -1,11 +1,14 @@
 import { Section } from "../site/Section";
 import { Editorial } from "../site/Editorial";
 import { ArrowLink, Button } from "../site/Button";
-import { MarkedTitle } from "../site/MarkedTitle";
 import { BriefTemplateLink } from "./BriefTemplateLink";
 import { agencyEvents, agencyLinks } from "@/content/agencies";
 
-/** The dark closing section of the agencies page, in place of ClosingCta. */
+/**
+ * The dark closing section of the agencies page, in place of ClosingCta:
+ * the page's one closing invitation, with the same primary action as the
+ * hero and What are you working on? ("Discuss a project").
+ */
 export function AgencyCta() {
   return (
     <Section id="send-a-brief" tone="navy" size="large" className="cta-dark">
@@ -13,7 +16,9 @@ export function AgencyCta() {
         stackMd
         heading={
           <h2 className="type-display">
-            <MarkedTitle title="Got something live?" mark="live?" />
+            {/* A space before the break keeps the words apart in the text. */}
+            Got something <br />
+            live?
           </h2>
         }
         aside={
@@ -30,10 +35,10 @@ export function AgencyCta() {
               </p>
             </div>
             <div className="flex flex-col items-start gap-3">
-              <Button href={agencyLinks.start} track={agencyEvents.sendBrief}>
-                Send a confidential brief
+              <Button href={agencyLinks.start} track={agencyEvents.sendBrief} trackSection="closing_cta">
+                Discuss a project
               </Button>
-              <ArrowLink href={agencyLinks.start} track={agencyEvents.tradePricing}>
+              <ArrowLink href={agencyLinks.start} track={agencyEvents.tradePricing} trackSection="closing_cta">
                 Request agency trade pricing
               </ArrowLink>
               <BriefTemplateLink />

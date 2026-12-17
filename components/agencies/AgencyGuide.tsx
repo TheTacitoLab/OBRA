@@ -15,6 +15,7 @@ import { Container } from "../site/Container";
 import {
   agencyEvents,
   agencyFaqs,
+  agencyGuide,
   agencyImages,
   agencyLinkAttributes,
   agencyLinks,
@@ -60,17 +61,20 @@ function InlineLink({
  * number and title, introduction, body, and at most one lime callout.
  * Every word is in the HTML. Nothing here animates.
  */
-export function AgencyGuide() {
-  // Insights articles whose commercial destination is this page.
+export function AgencyGuide({ exclude = [] }: { exclude?: string[] }) {
+  // Insights articles whose commercial destination is this page, less any
+  // already shown as an Agency Resource above.
   const further = library()
-    .articles.filter((article) => article.destination?.id === "audience.agencies")
+    .articles.filter(
+      (article) => article.destination?.id === "audience.agencies" && !exclude.includes(article.path),
+    )
     .slice(0, 6);
   const product = agencyEvents.product;
   const entries = agencySections.map((entry) => ({ ...entry }));
 
   return (
     <section
-      id="agency-guide"
+      id={agencyGuide.id}
       aria-labelledby="agency-guide-title"
       data-tone="paper"
       className="guide section-round bg-bg text-fg"
@@ -88,12 +92,9 @@ export function AgencyGuide() {
           <div className="guide-article">
             <header className="guide-head">
               <h2 id="agency-guide-title" className="guide-title">
-                The full agency guide
+                {agencyGuide.title}
               </h2>
-              <p className="guide-standfirst">
-                Everything you might want to know before putting merchandise
-                into a client brief.
-              </p>
+              <p className="guide-standfirst">{agencyGuide.standfirst}</p>
             </header>
             <div className="guide-lead">
               <p>
@@ -213,7 +214,7 @@ export function AgencyGuide() {
             </GuideChapter>
 
             <GuideChapter
-              {...chapter("what-we-make")}
+              {...chapter("what-we-can-make")}
               title="What can we make?"
               intro={
                 <>

@@ -102,8 +102,8 @@ export const audiences: PageEntry[] = [
     slug: "agencies",
     label: "Agencies",
     title: "Custom merchandise for agencies",
-    // The /agencies/ meta description; its full <title> is in
-    // content/agencies.ts, which holds the rest of that page.
+    // Where the audiences are listed. The /agencies/ page's own title and
+    // meta description are in content/agencies.ts.
     description:
       "Custom merchandise production for creative, experiential and activation agencies. Product development, sampling, manufacturing, packaging and delivery, with white-label support when you need it.",
     intro:
