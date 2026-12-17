@@ -362,8 +362,12 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .type-headline,
   .type-display-sm,
-  .agency-types__name,
-  .range__title,
+  .agency-card__name,
+  .range-run__name,
+  .work__title,
+  .stairs__title,
+  .answer__q,
+  .resource-tile__title,
   .type-statement,
   .type-pitch,
   .overview-title,
@@ -387,8 +391,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .type-title,
   .faq-q,
-  .decide__title,
-  .process__title,
   .chapter__sub,
   .principles > li,
   .short-close,
@@ -3101,9 +3103,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      The agency landing page (components/agencies/AgencyLanding.tsx).
      Text first: every section is complete without a photograph, and the
      photograph slots (.landing-figure) only appear once real, cleared
-     images are supplied. One title on the left and one paragraph on the
-     right in every banner (Editorial); the lists beneath share the
-     hairline rhythm of the index rows.
+     images are supplied. Built from the site's own pieces: toned
+     surfaces with the rounded edge, colour cards, the collage labels'
+     voice (lower case with a full stop), a centred statement and
+     round-ended pills. No hairlines and no index numbers: order shows in
+     position and colour, never in a rule or a counter.
      ------------------------------------------------------------------- */
   .agency-banner__copy {
     max-width: 36ch;
@@ -3115,274 +3119,473 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 2px;
+    border-radius: calc(var(--radius-section) / 2);
     background-color: var(--color-lilac-soft);
   }
-  .landing-figure__label {
-    margin-right: 0.5rem;
+  .landing-figure__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  /* A round-ended pill, filled rather than outlined: a range's product
+     pages, and the label on a piece of selected work. */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem 0.5rem 1.25rem;
+    border-radius: var(--radius-btn);
+    background-color: color-mix(in srgb, var(--fg) 11%, transparent);
+    color: var(--fg);
+    font-size: 0.9375rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .chip .btn__arrow {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+  @media (hover: hover) {
+    .chip:hover {
+      background-color: var(--color-lime);
+      color: var(--color-navy);
+    }
+    .chip:hover .btn__arrow {
+      transform: translateX(3px);
+    }
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+  }
+  .chip:active {
+    opacity: 0.85;
+  }
+  .chip--label {
+    min-height: 0;
+    padding: 0.3rem 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  /* 06 Agencies we work with: five colour cards that stack as the page
+     scrolls. The name sits alone at the top of each card and the line
+     about it at the foot. From tablet width each card pins a strip lower
+     than the one before (--peek: the padding, one line of the name and a
+     gap), so the names pile up like the homepage's sheets, and each card
+     is short enough to be read whole before the next one covers it. On a
+     phone, where the names wrap, they are simply a column of cards.
+     Plain CSS. */
+  .agency-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+  .agency-card {
+    --card-pad: clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem);
+    --card-name: clamp(1.75rem, 0.9rem + 2.6vw, 3.75rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    /* Tall enough that the cards are usually one height, which keeps the
+       stack square as it leaves. */
+    min-height: clamp(14.5rem, 30vh, 18rem);
+    padding: var(--card-pad);
+    border-radius: var(--radius-section);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  .agency-card__name {
+    font-weight: var(--weight-card);
+    font-size: var(--card-name);
+    line-height: 1.05;
+    text-transform: lowercase;
+    text-wrap: balance;
+  }
+  .agency-card__name::after,
+  .range-run__name::after {
+    content: ".";
+  }
+  .agency-card__copy {
+    max-width: 34ch;
+  }
+  @media (min-width: 768px) and (min-height: 600px) {
+    .agency-card {
+      --peek: calc(var(--card-pad) + var(--card-name) * 1.05 + clamp(0.75rem, 1.5vw, 1.25rem));
+      position: sticky;
+      top: calc(var(--spacing-header) + 0.75rem + var(--i, 0) * var(--peek));
+      /* A sticky card stops pinning when its margin box meets the end of
+         the list. Each card's bottom margin is the strips still to come
+         below it, cancelled by the next card's negative top margin, so the
+         layout is unchanged but every card lets go at the moment the last
+         one does: the stack leaves as one rather than folding up. */
+      margin-bottom: calc((var(--n, 1) - 1 - var(--i, 0)) * var(--peek));
+    }
+    .agency-card + .agency-card {
+      margin-top: calc((var(--i, 0) - var(--n, 1)) * var(--peek));
+    }
+    .agency-card__name {
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 1024px) {
+    .agency-card__copy {
+      align-self: flex-end;
+    }
+  }
+
+  /* 07 What we make: the ranges as the homepage collage's labels, lime,
+     lower case with a full stop, set large and alone, stepping from one
+     side of the page to the other. The invitation closes it on lilac. */
+  .range-run {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 2rem + 4vw, 6.5rem);
+  }
+  .range-run__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+  }
+  .range-run__item .landing-figure {
+    width: 100%;
+  }
+  .range-run__name {
+    font-weight: var(--weight-card);
+    font-size: clamp(2.25rem, 1rem + 3.6vw, 5.5rem);
+    line-height: 0.98;
+    text-transform: lowercase;
+    text-wrap: balance;
+    color: var(--color-lime);
+  }
+  @media (min-width: 768px) {
+    .range-run__item {
+      width: min(100%, 40rem);
+    }
+    .range-run__item:nth-child(even) {
+      margin-left: auto;
+    }
+  }
+  @media (min-width: 1024px) {
+    .range-run__item {
+      width: 58%;
+    }
+  }
+  .range-invite {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(3.5rem, 2rem + 5vw, 7.5rem);
+    padding: clamp(1.5rem, 1rem + 2.4vw, 3.5rem);
+    border-radius: var(--radius-section);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  .range-invite__body {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  @media (min-width: 1024px) {
+    .range-invite {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2.5rem, 5vw, 6rem);
+      align-items: end;
+    }
+  }
+
+  /* 08 Made for the occasion: a statement on lime, centred like the
+     homepage's, the two pages that own the searches as links beneath. */
+  .occasion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-body);
+    text-align: center;
+  }
+  .occasion > .type-lede {
+    max-width: 40ch;
+  }
+  .occasion__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 2.5rem;
+  }
+
+  /* 09 Selected work: one piece at a time, the photograph on one side and
+     its title and three short facts on the other, changing sides down the
+     page like the About page. */
+  .work-run {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3.5rem, 2rem + 5vw, 7rem);
+  }
+  .work {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .work {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: 3.5rem;
+    }
+    .work:nth-child(even) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .work:nth-child(even) > .landing-figure {
+      order: 2;
+    }
+  }
+  .work__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 34rem;
+  }
+  .work__title {
+    font-size: clamp(1.5rem, 1rem + 1.2vw, 2.25rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .work__facts {
+    display: grid;
+    gap: 0.75rem;
+    color: var(--muted);
+  }
+  .work__facts strong {
+    display: block;
+    font-weight: 600;
     color: var(--fg);
   }
 
-  /* 06 Agencies we work with: five rows, name and one line. */
-  .agency-types {
-    border-top: 1px solid var(--line-strong);
-  }
-  .agency-types__row {
+  /* 09A From idea to delivery, in three toned parts. The routes: a scale
+     of three pills, quiet to bright as the product moves from an
+     established one to a new one, each route's detail beneath its pill. */
+  .route-scale {
     display: grid;
-    gap: 0.5rem;
-    padding-block: clamp(1.25rem, 1.5vw + 0.5rem, 2rem);
-    border-bottom: 1px solid var(--line);
-  }
-  .agency-types__name {
-    font-size: clamp(1.375rem, 1rem + 1.1vw, 2.25rem);
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-  @media (min-width: 768px) {
-    .agency-types__row {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      column-gap: 2.5rem;
-      align-items: baseline;
-    }
-    .agency-types__copy {
-      grid-column: 2;
-    }
-  }
-
-  /* 07 What we make: five ranges of equal weight and the invitation,
-     in a grid of up to three. Text-only until every range has a
-     photograph (data-images), then each card opens with its own. */
-  .ranges {
-    display: grid;
-    gap: clamp(2rem, 3vw, 3rem) clamp(1.5rem, 2.5vw, 3rem);
-  }
-  @media (min-width: 768px) {
-    .ranges {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    gap: 2.5rem 0.5rem;
   }
   @media (min-width: 1024px) {
-    .ranges {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .range {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line-strong);
-  }
-  .range__figure {
-    margin-bottom: 0.75rem;
-  }
-  .range__figure .landing-figure__img {
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  .range__num,
-  .process__num {
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-  }
-  /* The small lime marker, on navy only (never lime type on a light surface). */
-  [data-tone="navy"] .range__num {
-    color: var(--color-lime);
-  }
-  .range__title {
-    font-size: clamp(1.375rem, 1rem + 1vw, 2rem);
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-  .range__caption {
-    max-width: 34ch;
-  }
-  .range__links {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.5rem;
-    margin-top: auto;
-    padding-top: 0.25rem;
-  }
-  /* The invitation: the same frame, quieter, no number. */
-  .range--invite {
-    border-top-style: dashed;
-  }
-
-  /* 09 Selected work. */
-  .work-grid {
-    display: grid;
-    gap: clamp(2rem, 3vw, 3rem);
-  }
-  @media (min-width: 768px) {
-    .work-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1024px) {
-    .work-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .work__facts,
-  .route__facts {
-    display: grid;
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-  .work__facts dt,
-  .route__facts dt {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .work__facts dd,
-  .route__facts dd {
-    max-width: 58ch;
-    margin-top: 0.2rem;
-    font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.0625rem);
-    line-height: 1.5;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
-  .work-studio {
-    padding-top: var(--spacing-head);
-    border-top: 1px solid var(--line-strong);
-  }
-
-  /* 09A From idea to delivery: routes, the brief's progress, answers. */
-  .decide {
-    display: grid;
-    gap: var(--spacing-section-sm);
-  }
-  .decide__title {
-    font-size: clamp(1.25rem, 0.7vw + 1rem, 1.625rem);
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line-strong);
-  }
-  .routes,
-  .answers {
-    display: grid;
-    gap: clamp(1.75rem, 2.5vw, 2.5rem) clamp(1.5rem, 2.5vw, 3rem);
-    margin-top: clamp(1.5rem, 2vw, 2.25rem);
-  }
-  @media (min-width: 768px) {
-    .answers {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1024px) {
-    .routes {
+    .route-scale {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .route {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 1.25rem;
   }
-  .route .type-body,
-  .answer .type-body {
-    max-width: 46ch;
+  .route__name {
+    display: flex;
+    align-items: center;
+    min-height: clamp(3.5rem, 2.5rem + 2vw, 5rem);
+    padding: 0.5rem clamp(1.25rem, 2vw, 2rem);
+    border-radius: var(--radius-btn);
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight);
+    font-size: clamp(1.125rem, 0.8rem + 1vw, 1.75rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
   }
-  .process {
+  .route__body {
     display: grid;
-    margin-top: clamp(1.5rem, 2vw, 2.25rem);
+    gap: 0.85rem;
+    padding-right: clamp(0rem, 2vw, 2rem);
+  }
+  @media (min-width: 1024px) {
+    .route__body {
+      padding-left: clamp(1.25rem, 2vw, 2rem);
+    }
+  }
+  .route__body .type-body {
+    max-width: 40ch;
+  }
+  .route__label {
+    display: block;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  /* How a brief progresses: a staircase. Each step sits a tread further
+     across, so the order reads from position alone, from the idea at the
+     top left to delivery at the bottom right. */
+  .stairs {
+    --tread: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 1rem + 2vw, 3rem);
   }
   @media (min-width: 768px) {
-    .process {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(1.5rem, 2.5vw, 3rem);
+    .stairs {
+      --tread: 6.5vw;
     }
   }
   @media (min-width: 1024px) {
-    .process {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .stairs {
+      --tread: 9%;
     }
   }
-  .process__step {
+  .stairs__step {
     display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-    row-gap: 0.35rem;
-    padding-block: 1rem 1.25rem;
-    border-bottom: 1px solid var(--line);
+    gap: 0.5rem;
+    max-width: 32rem;
+    margin-left: calc(var(--i, 0) * var(--tread));
   }
-  .process__num {
-    grid-row: span 2;
-    padding-top: 0.15rem;
-  }
-  .process__title {
-    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
-    line-height: 1.25;
+  .stairs__title {
+    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    line-height: 1.05;
     text-wrap: balance;
   }
-  .process__step .type-body {
-    grid-column: 2;
-  }
-  .answer .process__title {
-    margin-bottom: 0.5rem;
-  }
-  .decide__links {
+  .stairs__links {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 2rem;
-    margin-top: 1.25rem;
+    gap: 0.5rem 2rem;
+    margin-top: var(--spacing-head);
+  }
+  @media (min-width: 1024px) {
+    .stairs__links {
+      justify-content: flex-end;
+    }
   }
 
-  /* 11 Agency Resources: one editorial link, two columns, or up to three. */
-  .resources--pair,
-  .resources--grid {
+  /* What usually decides it: on navy, each question in lime opposite its
+     answer, the rows held apart by space alone. */
+  .answers {
     display: grid;
-    gap: clamp(1.5rem, 2.5vw, 3rem);
+    gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  }
+  .answer {
+    display: grid;
+    gap: 1rem;
+  }
+  .answer__q {
+    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    line-height: 1.05;
+    text-wrap: balance;
+    color: var(--color-lime);
+  }
+  .answer__a {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .answer__a .type-lede {
+    max-width: 40ch;
+  }
+  @media (min-width: 1024px) {
+    .answer {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: clamp(2.5rem, 6vw, 8rem);
+    }
+  }
+
+  /* 11 Agency Resources: toned tiles with no frame. One wide tile for a
+     single resource, two side by side for two. Three to six are laid out
+     like the homepage collage: the first resource a large tile beside the
+     next two, the rest sharing the row beneath (one runs the full width,
+     two take half each, three a third each). */
+  .resources {
+    display: grid;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
   }
   @media (min-width: 768px) {
     .resources--pair,
     .resources--grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .resources--grid > li:first-child,
+    .resources--grid > li:last-child:nth-child(even) {
+      grid-column: span 2;
+    }
   }
   @media (min-width: 1024px) {
     .resources--grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .resources--grid > li {
+      grid-column: span 6;
+    }
+    .resources--grid > li:first-child {
+      grid-column: span 7;
+      grid-row: span 2;
+    }
+    .resources--grid > li:nth-child(2),
+    .resources--grid > li:nth-child(3) {
+      grid-column: span 5;
+    }
+    .resources--grid > li:nth-child(4):last-child {
+      grid-column: span 12;
+    }
+    .resources--grid > li:nth-child(4):nth-last-child(3),
+    .resources--grid > li:nth-child(4):nth-last-child(3) ~ li {
+      grid-column: span 4;
     }
   }
-  .resource {
+  .resource-tile {
     display: flex;
     flex-direction: column;
+    gap: 1rem;
     height: 100%;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line-strong);
-    color: inherit;
+    min-height: clamp(13rem, 10rem + 8vw, 19rem);
+    padding: clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem);
+    border-radius: var(--radius-section);
+    background-color: var(--bg);
+    color: var(--fg);
     text-decoration: none;
+    transition: background-color 0.35s var(--ease-out-quart);
   }
-  .resource__action {
+  .resource-tile__title {
+    max-width: 22ch;
+    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.5rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .resources--single .resource-tile__title,
+  .resources--grid > li:first-child .resource-tile__title {
+    font-size: clamp(1.75rem, 1rem + 2.6vw, 3.75rem);
+  }
+  .resource-tile__action {
     margin-top: auto;
-    padding-top: 1rem;
+    padding-top: 0.5rem;
   }
-  .resource:hover .btn__arrow,
-  .resource:focus-visible .btn__arrow {
-    transform: translateX(3px);
-  }
-  .resource:hover .btn__arrow--down,
-  .resource:focus-visible .btn__arrow--down {
-    transform: translateY(3px);
-  }
-  .resource:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 4px;
-  }
-  @media (min-width: 1024px) {
-    .resources--single {
-      max-width: 66%;
+  @media (hover: hover) {
+    .resource-tile:hover {
+      background-color: color-mix(in srgb, var(--bg) 88%, var(--color-navy));
     }
+    .resource-tile:hover .btn__arrow {
+      transform: translateX(3px);
+    }
+    .resource-tile:hover .btn__arrow--down {
+      transform: translateY(3px);
+    }
+  }
+  .resource-tile:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+  }
+  .resource-tile:active {
+    opacity: 0.9;
   }
 
   /* -------------------------------------------------------------------

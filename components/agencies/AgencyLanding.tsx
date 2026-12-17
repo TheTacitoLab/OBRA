@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Faq } from "../guide/Faq";
 import { ScrollCue } from "../home/ScrollCue";
-import { Arrow, ArrowLink, Button } from "../site/Button";
+import { Arrow, ArrowLink, Button, trackingAttributes } from "../site/Button";
 import { Container } from "../site/Container";
 import { Editorial } from "../site/Editorial";
 import { Section } from "../site/Section";
@@ -48,8 +48,6 @@ import { longestLineEm, longestWordEm } from "@/lib/titleFit";
  * it has moved, the useful ones are given to the matching parts here.
  */
 export type GuideLocation = { onPage: true; href: string } | { onPage: false; href: string | null };
-
-const two = (index: number) => String(index + 1).padStart(2, "0");
 
 /** A legacy guide address, given to an element here only once the guide has left the page. */
 const legacy = (guide: GuideLocation, id: string) => (guide.onPage ? undefined : id);
@@ -107,8 +105,8 @@ export function LandingFigure({
         className="landing-figure__img"
       />
       {(label || image.caption) && (
-        <figcaption className="type-meta mt-3 text-muted">
-          {label && <span className="landing-figure__label">{label}</span>}
+        <figcaption className="landing-figure__caption type-meta text-muted">
+          {label && <span className="chip chip--label">{label}</span>}
           {image.caption}
         </figcaption>
       )}
@@ -249,19 +247,38 @@ export function AgencyBanners({ guide }: { guide: GuideLocation }) {
 
 /* 06 ------------------------------------------------------------------ */
 
+/** The cards' colours, in order: the brand's surfaces, light and dark in turn. */
+const CARD_TONES = ["navy", "lime", "paper", "lilac", "lime-soft"] as const;
+
+/**
+ * Five colour cards that stack as the page scrolls, each pinning a strip
+ * lower than the one before, the way the homepage's sheets slide over each
+ * other, and that leave together once the last has landed (`--i` and `--n`
+ * drive both in globals.css). The names take the collage labels' voice.
+ * Nothing in a card is a link, so a covered card never hides anything to
+ * focus.
+ */
 export function AgencyTypes() {
   return (
-    <Section tone="navy-soft" size="large" rounded>
+    <Section tone="lilac-soft" size="large" rounded>
       <Editorial
         stackMd
         heading={<h2 className="type-display">{agencyTypes.title}</h2>}
         aside={<p className="type-lede">{agencyTypes.copy}</p>}
       />
-      <ul className="agency-types mt-section-sm" data-reveal-group="up">
-        {agencyTypes.items.map((item) => (
-          <li key={item.key} className="agency-types__row">
-            <h3 className="agency-types__name">{item.name}</h3>
-            <p className="type-body agency-types__copy text-muted">{item.copy}</p>
+      <ul
+        className="agency-stack mt-section-sm"
+        style={{ "--n": agencyTypes.items.length } as CSSProperties}
+      >
+        {agencyTypes.items.map((item, index) => (
+          <li
+            key={item.key}
+            data-tone={CARD_TONES[index % CARD_TONES.length]}
+            className="agency-card"
+            style={{ "--i": index } as CSSProperties}
+          >
+            <h3 className="agency-card__name">{item.name}</h3>
+            <p className="type-lede agency-card__copy">{item.copy}</p>
           </li>
         ))}
       </ul>
@@ -271,6 +288,34 @@ export function AgencyTypes() {
 
 /* 07 ------------------------------------------------------------------ */
 
+/** A round-ended link: a range's product pages. */
+function Chip({
+  href,
+  children,
+  track,
+  trackSection,
+  trackCategory,
+}: {
+  href: string;
+  children: ReactNode;
+  track?: string;
+  trackSection?: string;
+  trackCategory?: string;
+}) {
+  return (
+    <a href={href} className="chip" {...trackingAttributes({ track, trackSection, trackCategory })}>
+      <span>{children}</span>
+      <Arrow />
+    </a>
+  );
+}
+
+/**
+ * The ranges in the homepage collage's voice: lime labels, lower case with
+ * a full stop, set large and stepping from one side of the page to the
+ * other, each with its line and its product pages. Photographs join them
+ * only once every range has one.
+ */
 export function WhatWeMake() {
   const { ranges, invitation } = whatWeMake;
   const showImages = rangesShowImages(ranges);
@@ -280,82 +325,71 @@ export function WhatWeMake() {
         heading={<h2 className="type-display">{whatWeMake.title}</h2>}
         aside={<p className="type-lede">{whatWeMake.copy}</p>}
       />
-      <ul className="ranges mt-section-sm" data-images={showImages ? "" : undefined}>
-        {ranges.map((range, index) => (
-          <li key={range.key} className="range">
+      <ul className="range-run mt-section-sm">
+        {ranges.map((range) => (
+          <li key={range.key} className="range-run__item">
             {showImages && range.image && (
               <LandingFigure
                 image={range.image}
-                className="range__figure"
-                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
+                sizes="(min-width: 768px) 60vw, 90vw"
               />
             )}
-            <p className="range__num" aria-hidden="true">
-              {two(index)}
-            </p>
-            <h3 className="range__title">{range.title}</h3>
-            <p className="type-body range__caption text-muted">{range.caption}</p>
+            <h3 className="range-run__name">{range.title}</h3>
+            <p className="type-lede text-muted">{range.caption}</p>
             {range.links.length > 0 && (
-              <ul className="range__links">
+              <div className="chips">
                 {range.links.map((link) => (
-                  <li key={link.href + link.label}>
-                    <ArrowLink
-                      href={link.href}
-                      track={agencyEvents.product}
-                      trackSection="what_we_make"
-                      trackCategory={link.product}
-                    >
-                      {link.label}
-                    </ArrowLink>
-                  </li>
+                  <Chip
+                    key={link.href + link.label}
+                    href={link.href}
+                    track={agencyEvents.product}
+                    trackSection="what_we_make"
+                    trackCategory={link.product}
+                  >
+                    {link.label}
+                  </Chip>
                 ))}
-              </ul>
+              </div>
             )}
           </li>
         ))}
-        <li className="range range--invite">
-          <h3 className="range__title">{invitation.title}</h3>
-          <p className="type-body range__caption text-muted">{invitation.copy}</p>
-          <ul className="range__links">
-            <li>
-              <ArrowLink
-                href={agencyLinks.start}
-                track={agencyEvents.sendBrief}
-                trackSection="what_we_make"
-              >
-                {invitation.action}
-              </ArrowLink>
-            </li>
-          </ul>
-        </li>
       </ul>
+      <div data-tone="lilac" className="range-invite">
+        <h3 className="type-headline">{invitation.title}</h3>
+        <div className="range-invite__body">
+          <p className="type-lede">{invitation.copy}</p>
+          <div>
+            <ArrowLink href={agencyLinks.start} strong track={agencyEvents.sendBrief} trackSection="what_we_make">
+              {invitation.action}
+            </ArrowLink>
+          </div>
+        </div>
+      </div>
     </Section>
   );
 }
 
 /* 08 ------------------------------------------------------------------ */
 
+/** A statement on lime, centred like the homepage's, the two pages that own the searches beneath. */
 export function MadeForTheOccasion() {
   return (
-    <Section tone="paper" size="large" rounded>
-      <Editorial
-        stackMd
-        heading={<h2 className="type-display">{occasion.title}</h2>}
-        aside={
-          <div className="flex flex-col gap-body" data-reveal-group="right">
-            <p className="type-lede">{occasion.copy}</p>
-            {occasion.links.length > 0 && (
-              <ul className="flex flex-col gap-3">
-                {occasion.links.map((link) => (
-                  <li key={link.href}>
-                    <ArrowLink href={link.href}>{link.label}</ArrowLink>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        }
-      />
+    <Section tone="lime" size="large" rounded>
+      <div className="occasion" data-reveal="up">
+        <h2 className="type-display">{occasion.title}</h2>
+        <p className="type-lede">{occasion.copy}</p>
+        {occasion.links.length > 0 && (
+          <ul className="occasion__links">
+            {occasion.links.map((link) => (
+              <li key={link.href}>
+                <ArrowLink href={link.href} strong>
+                  {link.label}
+                </ArrowLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {occasion.image && (
         <LandingFigure
           image={occasion.image}
@@ -375,43 +409,43 @@ function WorkCard({ item, heading: Heading }: { item: WorkItem; heading: "h3" | 
       <LandingFigure
         image={item.image}
         label={WORK_LABELS[item.kind]}
-        sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
+        sizes="(min-width: 1024px) 55vw, 90vw"
       />
-      <Heading className="range__title mt-5">{item.title}</Heading>
-      <dl className="work__facts">
-        <div>
-          <dt>The brief</dt>
-          <dd>{item.brief}</dd>
+      <div className="work__text">
+        <Heading className="work__title">{item.title}</Heading>
+        <div className="work__facts">
+          <p>
+            <strong>The brief</strong> {item.brief}
+          </p>
+          <p>
+            <strong>The production decision</strong> {item.decision}
+          </p>
+          {item.outcome && (
+            <p>
+              <strong>The outcome</strong> {item.outcome}
+            </p>
+          )}
         </div>
-        <div>
-          <dt>The production decision</dt>
-          <dd>{item.decision}</dd>
-        </div>
-        {item.outcome && (
-          <div>
-            <dt>The outcome</dt>
-            <dd>{item.outcome}</dd>
-          </div>
-        )}
-      </dl>
+      </div>
     </li>
   );
 }
 
 /**
  * Up to three commissioned examples, then studio concepts and development
- * work, labelled and kept apart. Hidden entirely while there is nothing
- * approved to show.
+ * work, labelled and kept apart. One piece at a time, the photograph on
+ * one side and the brief on the other, changing sides down the page like
+ * the About page. Hidden entirely while there is nothing approved to show.
  */
 export function SelectedWork() {
   const { commissioned, studio } = splitWork(selectedWork.items);
   if (commissioned.length === 0 && studio.length === 0) return null;
   const title = commissioned.length > 0 ? selectedWork.title : selectedWork.studioTitle;
   return (
-    <Section id="selected-work" tone="navy-soft" size="large" rounded>
+    <Section id="selected-work" tone="paper" size="large" rounded>
       <h2 className="type-display">{title}</h2>
       {commissioned.length > 0 && (
-        <ul className="work-grid mt-section-sm" aria-label={WORK_LABELS.commissioned}>
+        <ul className="work-run mt-section-sm" aria-label={WORK_LABELS.commissioned}>
           {commissioned.map((item) => (
             <WorkCard key={item.id} item={item} heading="h3" />
           ))}
@@ -419,18 +453,18 @@ export function SelectedWork() {
       )}
       {studio.length > 0 &&
         (commissioned.length > 0 ? (
-          <section aria-labelledby="studio-work-title" className="work-studio mt-section-sm">
-            <h3 id="studio-work-title" className="type-title">
+          <section aria-labelledby="studio-work-title" className="mt-section-sm">
+            <h3 id="studio-work-title" className="type-headline">
               {selectedWork.studioTitle}
             </h3>
-            <ul className="work-grid mt-head">
+            <ul className="work-run mt-head">
               {studio.map((item) => (
                 <WorkCard key={item.id} item={item} heading="h4" />
               ))}
             </ul>
           </section>
         ) : (
-          <ul className="work-grid mt-section-sm">
+          <ul className="work-run mt-section-sm">
             {studio.map((item) => (
               <WorkCard key={item.id} item={item} heading="h3" />
             ))}
@@ -442,60 +476,65 @@ export function SelectedWork() {
 
 /* 09A ----------------------------------------------------------------- */
 
+/** The routes' pills, quiet to bright as the product moves from an established one to a new one. */
+const ROUTE_TONES = ["navy-soft", "lilac", "lime"] as const;
+
+/**
+ * Three toned parts, each with the rounded edge that laps the one before:
+ * the production routes as a scale of three pills (off-white), how a brief
+ * progresses as a staircase that steps across the page (lilac), and the
+ * short answers on navy, each question opposite its answer.
+ */
 export function IdeaToDelivery({ guide }: { guide: GuideLocation }) {
   const d = ideaToDelivery;
+  const processId = legacy(guide, legacyAnchors.process) ?? "process-title";
   return (
-    <Section id={d.id} tone="lilac-soft" size="large" rounded className="scroll-mt-12">
-      <Editorial
-        stackMd
-        heading={<h2 className="type-display">{d.title}</h2>}
-        aside={<p className="type-lede">{d.copy}</p>}
-      />
-
-      <div className="decide mt-section-sm">
-        <section aria-labelledby="routes-title" className="decide__block">
-          <h3 id="routes-title" className="decide__title">
+    <div id={d.id} className="scroll-mt-12">
+      <Section tone="paper" size="large" rounded>
+        <Editorial
+          stackMd
+          heading={<h2 className="type-display">{d.title}</h2>}
+          aside={<p className="type-lede">{d.copy}</p>}
+        />
+        <section aria-labelledby="routes-title" className="mt-section-sm">
+          <h3 id="routes-title" className="type-headline">
             {d.routesTitle}
           </h3>
-          <ol className="routes">
+          <ol className="route-scale mt-head">
             {d.routes.map((route, index) => (
               <li key={route.key} className="route">
-                <p className="range__num" aria-hidden="true">
-                  {two(index)}
-                </p>
-                <h4 className="range__title">{route.name}</h4>
-                <p className="type-body">{route.what}</p>
-                <dl className="route__facts">
-                  <div>
-                    <dt>Makes sense when</dt>
-                    <dd>{route.when}</dd>
-                  </div>
-                  <div>
-                    <dt>Limited by</dt>
-                    <dd>{route.limit}</dd>
-                  </div>
-                </dl>
+                <h4 data-tone={ROUTE_TONES[index % ROUTE_TONES.length]} className="route__name">
+                  {route.name}
+                </h4>
+                <div className="route__body">
+                  <p className="type-lede">{route.what}</p>
+                  <p className="type-body text-muted">
+                    <strong className="route__label">Makes sense when</strong> {route.when}
+                  </p>
+                  <p className="type-body text-muted">
+                    <strong className="route__label">Limited by</strong> {route.limit}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
         </section>
+      </Section>
 
-        <section aria-labelledby={legacy(guide, legacyAnchors.process) ?? "process-title"} className="decide__block">
-          <h3 id={legacy(guide, legacyAnchors.process) ?? "process-title"} className="decide__title scroll-mt-28">
+      <Section tone="lilac-soft" size="large" rounded>
+        <section aria-labelledby={processId}>
+          <h3 id={processId} className="type-display scroll-mt-28">
             {d.processTitle}
           </h3>
-          <ol className="process">
+          <ol className="stairs mt-section-sm">
             {d.process.map((step, index) => (
-              <li key={step.title} className="process__step">
-                <span className="process__num" aria-hidden="true">
-                  {two(index)}
-                </span>
-                <h4 className="process__title">{step.title}</h4>
+              <li key={step.title} className="stairs__step" style={{ "--i": index } as CSSProperties}>
+                <h4 className="stairs__title">{step.title}</h4>
                 <p className="type-body text-muted">{step.text}</p>
               </li>
             ))}
           </ol>
-          <ul className="decide__links">
+          <ul className="stairs__links">
             <li>
               <ArrowLink href={d.servicesLink.href}>{d.servicesLink.label}</ArrowLink>
             </li>
@@ -504,22 +543,24 @@ export function IdeaToDelivery({ guide }: { guide: GuideLocation }) {
             </li>
           </ul>
         </section>
+      </Section>
 
-        <section aria-labelledby="answers-title" className="decide__block">
-          <h3 id="answers-title" className="decide__title">
+      <Section tone="navy" size="large" rounded>
+        <section aria-labelledby="answers-title">
+          <h3 id="answers-title" className="type-display">
             {d.answersTitle}
           </h3>
-          <ul className="answers">
+          <ul className="answers mt-section-sm">
             {d.answers.map((item) => {
               const more = guide.onPage ? `#${item.guideChapter}` : guide.href;
               return (
                 <li key={item.key} className="answer">
-                  <h4 id={legacy(guide, item.legacyId)} className="process__title scroll-mt-28">
+                  <h4 id={legacy(guide, item.legacyId)} className="answer__q scroll-mt-28">
                     {item.question}
                   </h4>
-                  <p className="type-body text-muted">{item.answer}</p>
-                  {more && (
-                    <p className="type-small mt-3">
+                  <div className="answer__a">
+                    <p className="type-lede">{item.answer}</p>
+                    {more && (
                       <ArrowLink
                         href={more}
                         track={agencyEvents.resource}
@@ -528,15 +569,15 @@ export function IdeaToDelivery({ guide }: { guide: GuideLocation }) {
                       >
                         More in the agency guide
                       </ArrowLink>
-                    </p>
-                  )}
+                    )}
+                  </div>
                 </li>
               );
             })}
           </ul>
         </section>
-      </div>
-    </Section>
+      </Section>
+    </div>
   );
 }
 
@@ -578,20 +619,22 @@ export function ProjectCta({ guide }: { guide: GuideLocation }) {
 
 /* 11 ------------------------------------------------------------------ */
 
-function ResourceLink({ card, featured = false }: { card: ResourceCard; featured?: boolean }) {
+/** The tiles' colours on the navy-soft surface, in order. */
+const TILE_TONES = ["lime", "lilac", "paper", "lime-soft", "navy", "lilac-soft"] as const;
+
+function ResourceTile({ card, index }: { card: ResourceCard; index: number }) {
   return (
     <a
       href={card.href}
-      className={`resource group ${featured ? "resource--single" : ""}`}
+      data-tone={TILE_TONES[index % TILE_TONES.length]}
+      className="resource-tile"
       data-track={agencyEvents.resource}
       data-track-section="agency_resources"
       data-track-category={card.key}
     >
-      <h3 className={featured ? "type-headline" : "type-title"}>
-        <span className="u-wipe u-lime">{card.title}</span>
-      </h3>
-      {card.description && <p className="type-body mt-3 max-w-[52ch] text-muted">{card.description}</p>}
-      <span className="link-arrow resource__action">
+      <h3 className="resource-tile__title">{card.title}</h3>
+      {card.description && <p className="type-body text-muted max-w-[46ch]">{card.description}</p>}
+      <span className="link-arrow resource-tile__action">
         <span className="u-wipe u-accent">{card.action}</span>
         <Arrow direction={card.onPage ? "down" : "right"} />
       </span>
@@ -600,9 +643,10 @@ function ResourceLink({ card, featured = false }: { card: ResourceCard; featured
 }
 
 /**
- * Up to six curated resources, resolved at build time. None: the row is
- * not there. One: a single editorial link. Two: two columns. Three to six:
- * up to three columns. Stacked on phones.
+ * Up to six curated resources, resolved at build time, as toned tiles.
+ * None: the row is not there. One: a single wide tile. Two: side by side.
+ * Three to six: a collage, the first resource large beside the next two
+ * and the rest beneath. Stacked on phones.
  */
 export function AgencyResources({ cards, guide }: { cards: ResourceCard[]; guide: GuideLocation }) {
   const layout = resourceLayout(cards.length);
@@ -616,19 +660,13 @@ export function AgencyResources({ cards, guide }: { cards: ResourceCard[]; guide
         heading={<h2 className="type-display">{resources.title}</h2>}
         aside={<p className="type-lede">{resources.hasDownloads ? resources.copyWithDownloads : resources.copy}</p>}
       />
-      {layout === "single" ? (
-        <div className="resources resources--single mt-head scroll-mt-28" id={guideCard ? legacyAnchors.guide : undefined}>
-          <ResourceLink card={cards[0]} featured />
-        </div>
-      ) : (
-        <ul className={`resources resources--${layout} mt-head`}>
-          {cards.map((card) => (
-            <li key={card.key} id={card === guideCard ? legacyAnchors.guide : undefined} className="scroll-mt-28">
-              <ResourceLink card={card} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className={`resources resources--${layout} mt-section-sm`}>
+        {cards.map((card, index) => (
+          <li key={card.key} id={card === guideCard ? legacyAnchors.guide : undefined} className="scroll-mt-28">
+            <ResourceTile card={card} index={index} />
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

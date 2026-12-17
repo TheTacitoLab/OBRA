@@ -231,7 +231,7 @@ export function resolveResources(
   return cards;
 }
 
-/** The resource row's layout by count: hidden, one editorial link, two columns, or a grid of up to three. */
+/** The resource row's layout by count: hidden, one wide tile, two side by side, or a collage led by the first. */
 export function resourceLayout(count: number): "none" | "single" | "pair" | "grid" {
   if (count <= 0) return "none";
   if (count === 1) return "single";

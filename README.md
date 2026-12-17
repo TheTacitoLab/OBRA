@@ -242,13 +242,20 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   (`components/agencies/AgencyLanding.tsx`, copy in
   `content/agencyLanding.ts`): the fitted hero with Discuss a project,
   Explore what we make (`#what-we-make`) and the guide link; three
-  banners (one title left, one paragraph right); Agencies we work with;
-  What we make (five ranges of equal weight and an invitation); Made for
-  the occasion; From idea to delivery (routes, how a brief progresses,
-  short answers); What are you working on?; Agency Resources
-  (`#agency-resources`, up to six curated Insights articles resolved at
-  build time: none hides the row, one is a single link, two are two
-  columns, three to six a grid). It is complete without a single
+  banners (one title left, one paragraph right); Agencies we work with
+  (five colour cards, named in the collage labels' lower case, that
+  stack as the page scrolls from tablet width and leave together); What
+  we make (five ranges as large lime labels stepping from side to side
+  on navy, each with pill links to its product pages, then a lilac
+  invitation); Made for the occasion (a centred lime statement); From
+  idea to delivery in three toned parts (the routes as a scale of three
+  pills, how a brief progresses as a staircase, the short answers on
+  navy with each question opposite its answer); What are you working
+  on?; Agency Resources (`#agency-resources`, up to six curated Insights
+  articles as colour tiles, resolved at build time: none hides the row,
+  one is a single wide tile, two sit side by side, three to six a
+  collage led by the first). The landing page uses no divider lines and no
+  index numbers. It is complete without a single
   photograph: the photography band, range photographs and Selected work
   appear only once `content/agencyLanding.ts` holds genuine, cleared
   images (ranges only when all five have one), and the build stops on a

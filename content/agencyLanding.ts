@@ -237,7 +237,7 @@ export const ideaToDelivery = {
       limit: "Minimums for fabrics, trims and components, and the time sampling takes.",
     },
   ],
-  processTitle: "How a brief progresses",
+  processTitle: "How a brief progresses.",
   process: [
     { title: "Feasibility and indicative costing", text: "What’s possible at your quantity and deadline, and roughly what it will cost." },
     { title: "Agreed specification", text: "Product, quantities, artwork, packing and delivery agreed before anything is made." },
@@ -248,7 +248,7 @@ export const ideaToDelivery = {
   ],
   servicesLink: { label: "Our services", href: "/services/" },
   whiteLabelLink: { label: "White-label production", href: "/services/#white-label-production" },
-  answersTitle: "What usually decides it",
+  answersTitle: "What usually decides it.",
   /**
    * Cross-product guidance only, with no figures: product prices and
    * minimums belong on the product pages, and the guide's planning bands,
@@ -452,7 +452,7 @@ export const legacyAnchors = {
   madeForAgencies: "how-agencies-use-madebyobra",
   budget: "direct-to-factory",
   clientRelationship: "white-label",
-  /** On "How a brief progresses". */
+  /** On the "How a brief progresses." heading. */
   process: "concept-to-production",
   /** On What are you working on?'s heading. */
   brief: "brief",
