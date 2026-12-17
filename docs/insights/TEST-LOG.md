@@ -141,3 +141,35 @@ Run the read-only checks against production (GET requests only):
 ```bash
 node tests/e2e/public-checks.mjs https://madebyobra.com
 ```
+
+### Released 16 Dec 2026
+
+The owner asked for the release. Pull request
+[TheTacitoLab/OBRA#1](https://github.com/TheTacitoLab/OBRA/pull/1) was
+squash-merged into `main` as `df3bb19`, after its checks passed: GitHub's
+**Insights and site checks**, and Netlify's Deploy Preview, redirect rules
+and header rules.
+
+The Deploy Preview itself could not be opened from this session, because
+its host is not on the network allowlist.
+
+Netlify's production deploy was live about a minute after the merge.
+
+| When | Result |
+| --- | --- |
+| 16 Dec 2026, 18:53 UTC | `public-checks.mjs https://madebyobra.com`: **15/15** |
+| 17 Dec 2026, 06:51 UTC | **15/15** again ([`evidence/live-public-checks-after-release.txt`](evidence/live-public-checks-after-release.txt)) |
+
+The checks covered:
+
+- `/notes` and `/notes/` give one 301 to `/insights/`, keeping the query
+- the three retired notes answer 410 Gone
+- `/insights/` is 200
+- the sitemap lists `/insights/` and not the notes
+- no preview page or CMS endpoint is published
+- no test fixtures appear
+- production is indexable
+
+Home, contact, the audience and product pages, about, privacy,
+`robots.txt` and `sitemap.xml` all answered 200 straight after the
+release.

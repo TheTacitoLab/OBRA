@@ -1,0 +1,18 @@
+# public-checks.mjs https://madebyobra.com, 17 Dec 2026 06:51 UTC (GET only), after the release of TheTacitoLab/OBRA#1 (df3bb19)
+PASS  /notes and /notes/ → one 301 to /insights/  (both 301 → /insights/)
+PASS  query string kept through the /notes/ redirect  (/insights/?utm_source=check)
+PASS  /insights/ is 200 and the navigation reads Insights  (200)
+PASS  retired note /notes/blanks-are-not-product/ is 410 Gone, both forms  (410)
+PASS  no mirror at /insights/blanks-are-not-product/  (404)
+PASS  retired note /notes/costing-a-collection/ is 410 Gone, both forms  (410)
+PASS  no mirror at /insights/costing-a-collection/  (404)
+PASS  retired note /notes/what-actually-sells-on-site/ is 410 Gone, both forms  (410)
+PASS  no mirror at /insights/what-actually-sells-on-site/  (404)
+PASS  unknown /notes/ path is a 404, not a redirect  (404)
+PASS  page 1 of the listing redirects to the listing; invalid pages 404  (301 / 404)
+PASS  Studio switched off: no preview page and no CMS endpoint  (/insights/preview/ 404, /api/insights/publish 404, /api/insights/deploy-status 404)
+PASS  sitemap lists /insights/, not the retired notes, and nothing private  (20 URLs)
+PASS  no test fixtures in public pages  (none)
+PASS  production is indexable  (no X-Robots-Tag)
+
+15/15 passed against https://madebyobra.com
