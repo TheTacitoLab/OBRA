@@ -7,7 +7,7 @@ import { ShortVersion } from "./ShortVersion";
 import { Faq } from "../guide/Faq";
 import { Figures } from "../guide/Figures";
 import { GuideRail, GuideStrip } from "../guide/GuideNav";
-import { Callout, GuideChapter, sectionNumber } from "../guide/GuideSection";
+import { Callout, GuideChapter } from "../guide/GuideSection";
 import { GuideSpy } from "../guide/GuideSpy";
 import { InsightRows } from "../insights/InsightRows";
 import { ArrowLink, Button } from "../site/Button";
@@ -24,10 +24,9 @@ import {
 } from "@/content/agencies";
 import { library } from "@/lib/insights/source";
 
-/** Anchor and number for a chapter, from the one contents list. */
+/** A chapter's anchor, typed against the one contents list. */
 function chapter(id: AgencySectionId) {
-  const index = agencySections.findIndex((entry) => entry.id === id);
-  return { id, number: sectionNumber(index) };
+  return { id };
 }
 
 /** An inline link in running copy; tracked links are plain anchors. */
@@ -57,8 +56,9 @@ function InlineLink({
 /**
  * The full agency guide (#agency-guide): the calm, editorial half of the
  * page. Contents on the left from lg (a sticky strip under the header on
- * phones and tablets), sixteen numbered chapters on the right, each one
- * number and title, introduction, body, and at most one lime callout.
+ * phones and tablets), sixteen chapters on the right, each one title,
+ * introduction, body, and at most one lime callout. No chapter numbers
+ * and no divider lines: space, type and colour panels do that work.
  * Every word is in the HTML. Nothing here animates.
  */
 export function AgencyGuide({ exclude = [] }: { exclude?: string[] }) {

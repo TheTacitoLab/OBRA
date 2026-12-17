@@ -3593,12 +3593,14 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
      Calm and editorial: contents on the left from lg (a sticky strip
      under the header below that), the article on the right. One spacing
      system for the whole article:
-       --g-section   96-120px between numbered chapters
+       --g-section   96-120px between chapters
        --g-open      24-32px from a chapter's opening to its body
        --g-p         20px between paragraphs
        --g-block     36px around callouts and the few structured blocks
-     Every chapter: number (lime), title, introduction, body, and at most
-     one lime callout. Nothing here animates.
+     Every chapter: title, introduction, body, and at most one lime
+     callout. No chapter numbers and no divider lines: the structured
+     blocks (bands, prices, FAQ rows, the short version) are rounded
+     colour panels separated by space. Nothing here animates.
      ------------------------------------------------------------------- */
   .guide {
     --g-section: clamp(4.5rem, 3rem + 4vw, 7.5rem);
@@ -3652,38 +3654,29 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-navy) 18%, transparent);
   }
 
-  /* Contents links, shared by the rail and the strip. The current section
-     gets its number on the lime and a heavier, navy label: no line, no
-     progress bar, no motion. */
+  /* Contents links, shared by the rail and the strip, unnumbered. The
+     current section sits on a lime pill with a heavier navy label, as the
+     header's navigation marks the current page: no line, no progress bar,
+     no motion. */
   .guide-link {
     display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
+    align-items: center;
+    padding-inline: 0.875rem;
+    border-radius: 1.375rem;
     color: var(--muted);
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
   }
   .guide-link:hover {
     color: var(--fg);
-  }
-  .guide-link__num {
-    flex: none;
-    min-width: 1.75rem;
-    text-align: center;
-    padding: 0.05em 0.3em;
-    border-radius: 2px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.45;
+    background-color: color-mix(in srgb, var(--fg) 6%, transparent);
   }
   .guide-link[aria-current="true"] {
-    color: var(--fg);
-    font-weight: 600;
-  }
-  .guide-link[aria-current="true"] .guide-link__num {
     background-color: var(--color-lime);
     color: var(--color-navy);
+    font-weight: 600;
   }
 
   .guide-rail {
@@ -3695,10 +3688,12 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     scrollbar-width: none;
   }
   .guide-rail ol {
+    display: grid;
+    gap: 0.125rem;
     margin-top: 1.25rem;
   }
   .guide-rail .guide-link {
-    padding-block: 0.35rem;
+    padding-block: 0.5rem;
     font-size: 0.9375rem;
     line-height: 1.3;
   }
@@ -3713,7 +3708,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     margin-bottom: 2.5rem;
     margin-inline: -1.25rem;
     background-color: var(--bg);
-    border-bottom: 1px solid var(--line);
     transition: top 0.25s var(--ease-out-quart);
   }
   @media (min-width: 640px) {
@@ -3726,8 +3720,9 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   }
   .guide-strip ol {
     display: flex;
-    gap: 1.5rem;
+    gap: 0.25rem;
     overflow-x: auto;
+    padding-block: 0.5rem;
     padding-inline: 1.25rem;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
@@ -3744,8 +3739,8 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     flex: none;
   }
   .guide-strip .guide-link {
-    align-items: center;
-    min-height: 3rem;
+    min-height: 2.5rem;
+    border-radius: var(--radius-btn);
     font-size: 0.875rem;
     white-space: nowrap;
   }
@@ -3804,24 +3799,11 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
       align-items: start;
     }
     .chapter__intro {
-      /* Level with the title's first line, below the number. */
-      padding-top: 2.1rem;
+      /* Level with the title's first line. */
+      padding-top: 0.3rem;
     }
   }
-  .chapter__num {
-    display: inline-block;
-    padding: 0.1em 0.4em;
-    border-radius: 2px;
-    background-color: var(--color-lime);
-    color: var(--color-navy);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-  }
   .chapter__title {
-    margin-top: 0.75rem;
     /* Tops out at 40px: "MANUFACTURING?" is the longest word a chapter
        title holds, and it has to stay inside the title column. */
     font-size: clamp(1.75rem, 1.35rem + 1.1vw, 2.5rem);
@@ -3934,25 +3916,24 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     color: var(--muted);
   }
 
-  /* The quantity bands: three open columns under a rule, the sweet spot
-     marked by a heavier lime rule and a lime label. */
+  /* The quantity bands: three rounded colour panels, the sweet spot on
+     lime (its label names it too), the others on soft lilac. */
   .bands {
     display: grid;
-    gap: 1.75rem;
+    gap: 0.75rem;
   }
   .band {
     display: grid;
     gap: 0.6rem;
     align-content: start;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line-strong);
-  }
-  .band--sweet {
-    border-top: 5px solid var(--color-lime);
-    padding-top: calc(1rem - 4px);
+    padding: clamp(1.25rem, 1rem + 1.5cqi, 1.75rem);
+    border-radius: var(--radius-section);
   }
   .band__qty {
-    font-size: clamp(2rem, 1.2rem + 2.2cqi, 2.75rem);
+    font-size: clamp(1.75rem, 1rem + 1.8cqi, 2.375rem);
+  }
+  .band__num {
+    white-space: nowrap;
   }
   .band__qty small {
     margin-inline-start: 0.35em;
@@ -3984,17 +3965,16 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
   @container (min-width: 44rem) {
     .bands {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2rem;
     }
   }
 
-  /* Published prices: four quiet figures under a rule. */
+  /* Published prices: four quiet figures on one soft lilac panel. */
   .price-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line-strong);
+    padding: clamp(1.25rem, 1rem + 1.5cqi, 1.75rem);
+    border-radius: var(--radius-section);
   }
   @container (min-width: 40rem) {
     .price-list {
@@ -4049,13 +4029,22 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     transform: rotate(45deg);
   }
 
-  /* FAQ: question, thin divider, the lime + control. */
+  /* FAQ: each question on its own soft lilac panel with the lime +
+     control, the rows separated by space rather than lines. */
   .faq {
-    border-top: 1px solid var(--line-strong);
+    display: grid;
+    gap: 0.5rem;
   }
   .faq-item {
-    border-bottom: 1px solid var(--line-strong);
+    padding-inline: clamp(1.125rem, 0.9rem + 1vw, 1.75rem);
+    border-radius: var(--radius-section);
     scroll-margin-top: 5rem;
+    transition: background-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .faq-item:not([open]):hover {
+      background-color: color-mix(in srgb, var(--bg) 90%, var(--color-navy));
+    }
   }
   .faq-summary {
     display: flex;
@@ -4073,11 +4062,6 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
     text-wrap: pretty;
   }
-  .faq-summary:hover .faq-q {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
   .faq-a {
     max-width: var(--measure);
     padding-bottom: 1.75rem;
@@ -4086,31 +4070,25 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     margin-top: 0.9em;
   }
 
-  /* The short version's body: rules by quantity, then the principles. */
+  /* The short version's body: the rules by quantity as three panels
+     echoing the bands (the middle one on lime), then the principles as
+     short lines separated by space. */
   .rules {
     display: grid;
-    border-top: 1px solid var(--line-strong);
+    gap: 0.75rem;
   }
   .rules > li {
-    padding-block: 1.25rem;
-    padding-inline-end: 1.5rem;
-  }
-  .rules > li + li {
-    border-top: 1px solid var(--line-strong);
+    padding: clamp(1.25rem, 1rem + 1.5cqi, 1.75rem);
+    border-radius: var(--radius-section);
   }
   @container (min-width: 44rem) {
     .rules {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .rules > li + li {
-      border-top: 0;
-      border-inline-start: 1px solid var(--line-strong);
-      padding-inline-start: 1.5rem;
-    }
   }
   .principles {
     display: grid;
-    gap: 0 2.5rem;
+    gap: 1.25rem 2.5rem;
   }
   @container (min-width: 44rem) {
     .principles {
@@ -4118,10 +4096,13 @@ html:not([data-nav]):has(.sheet--hero[data-tone="navy"]) {
     }
   }
   .principles > li {
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--line-strong);
     font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
     text-wrap: pretty;
+  }
+  /* The guide's further reading uses the shared index rows without their
+     hairlines: space alone between the articles. */
+  .guide .index-row {
+    border-top: 0;
   }
   .short-close {
     font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);

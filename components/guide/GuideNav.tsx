@@ -1,5 +1,3 @@
-import { sectionNumber } from "./GuideSection";
-
 export type GuideNavEntry = { id: string; label: string; short: string };
 
 /**
@@ -7,8 +5,9 @@ export type GuideNavEntry = { id: string; label: string; short: string };
  * sticky rail beside the article from lg, and on phones and tablets a
  * compact strip that sticks under the site header and scrolls sideways.
  * Both live inside the guide, so they only appear once the reader reaches
- * it and leave when it ends. Plain fragment links; GuideSpy marks the
- * current section (aria-current) and keeps it in view within the strip.
+ * it and leave when it ends. Plain fragment links, unnumbered; GuideSpy
+ * marks the current section (aria-current, shown on a lime pill like the
+ * header's navigation) and keeps it in view within the strip.
  */
 export function GuideRail({ entries }: { entries: GuideNavEntry[] }) {
   return (
@@ -17,13 +16,10 @@ export function GuideRail({ entries }: { entries: GuideNavEntry[] }) {
         On this page
       </p>
       <ol>
-        {entries.map((entry, index) => (
+        {entries.map((entry) => (
           <li key={entry.id}>
             <a href={`#${entry.id}`} className="guide-link" data-guide-link="">
-              <span className="guide-link__num" aria-hidden="true">
-                {sectionNumber(index)}
-              </span>
-              <span>{entry.label}</span>
+              {entry.label}
             </a>
           </li>
         ))}
@@ -36,13 +32,10 @@ export function GuideStrip({ entries }: { entries: GuideNavEntry[] }) {
   return (
     <nav aria-label="On this page" className="guide-strip">
       <ol>
-        {entries.map((entry, index) => (
+        {entries.map((entry) => (
           <li key={entry.id}>
             <a href={`#${entry.id}`} className="guide-link" data-guide-link="">
-              <span className="guide-link__num" aria-hidden="true">
-                {sectionNumber(index)}
-              </span>
-              <span>{entry.short}</span>
+              {entry.short}
             </a>
           </li>
         ))}

@@ -272,11 +272,13 @@ public/brand/            madebyobra wordmark (PNG, used as a CSS mask)
   contents on the left from lg (a sticky rail), a sticky strip under the
   header on phones and tablets (both inside the guide, so they appear
   with it and leave before the closing CTA; `GuideSpy` marks the current
-  section), and sixteen numbered chapters on the right, each number,
-  title, introduction, body and at most one callout. One spacing system
-  (`--g-section`, `--g-open`, `--g-p`, `--g-block`), one lime callout
-  style, reading measure about 760px. The guide does not animate. FAQ rows
-  are native disclosures with the answers in the HTML.
+  section on a lime pill), and sixteen chapters on the right, each title,
+  introduction, body and at most one callout. No chapter numbers and no
+  divider lines: the quantity bands, the prices, the FAQ rows and the
+  short version's rules are rounded colour panels separated by space. One
+  spacing system (`--g-section`, `--g-open`, `--g-p`, `--g-block`), one
+  lime callout style, reading measure about 760px. The guide does not
+  animate. FAQ rows are native disclosures with the answers in the HTML.
 - **Motion**: two systems, both off under `prefers-reduced-motion`.
   `Reveal` (mounted on the homepage and the top of the agencies page)
   sets `html[data-reveal]` and marks elements `.is-in` as they enter the
